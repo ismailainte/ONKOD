@@ -195,18 +195,17 @@ private fun ManagementHeader(
         Box(Modifier.width(1.dp).height(22.dp).background(colors.line))
         SelectionChip("All", "selectallclips", colors, controller)
         Text(selectedCount.toString(), color = colors.fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Box(Modifier.width(1.dp).height(18.dp).background(colors.line))
-        if (deleteMode) {
-            Text(
-                "Delete",
-                color = if (selectedCount > 0) colors.fg else colors.fg2,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.keyPressGesture("clipdeleteselected", controller),
-            )
-        }
         Box(Modifier.weight(1f))
-        if (!deleteMode) {
+        if (deleteMode) {
+            HeaderIcon("clipdeleteselected", colors, controller) {
+                Icon(
+                    Icons.Filled.Delete,
+                    contentDescription = "Delete selected clips",
+                    tint = if (selectedCount > 0) colors.fg else colors.fg2,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        } else {
             HeaderIcon("cliptogglepinselected", colors, controller) {
                 Icon(
                     Icons.Filled.PushPin,
