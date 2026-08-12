@@ -78,7 +78,15 @@ fun PreviewScreen() {
     val fieldState = remember { mutableStateOf(TextFieldValue("")) }
     val target = remember { LocalTextTarget(fieldState) }
     val scope = rememberCoroutineScope()
-    val controller = remember { KeyboardController(state, target, feedback, scope) }
+    val controller = remember {
+        KeyboardController(
+            state = state,
+            target = target,
+            feedback = feedback,
+            scope = scope,
+            emojiVariantSaver = settings::setEmojiVariant,
+        )
+    }
 
     DisposableEffect(Unit) { onDispose { feedback.release() } }
 
@@ -87,6 +95,8 @@ fun PreviewScreen() {
     LaunchedEffect(Unit) {
         state.haptics = settings.haptics
         state.sound = settings.sound
+        state.preferredEmojiVariants.clear()
+        state.preferredEmojiVariants.putAll(settings.emojiVariants())
     }
     LaunchedEffect(state.haptics) { settings.haptics = state.haptics }
     LaunchedEffect(state.sound) { settings.sound = state.sound }

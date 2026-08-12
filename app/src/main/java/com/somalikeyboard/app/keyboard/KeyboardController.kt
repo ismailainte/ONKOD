@@ -28,6 +28,7 @@ class KeyboardController(
     /** Density-independent swipe threshold in raw pixels for the current display. */
     private val swipeThresholdPx: Float = SPACE_SWIPE_THRESHOLD_PX,
     private val clipboardTextProvider: (() -> String?)? = null,
+    private val emojiVariantSaver: ((String, String) -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -220,6 +221,17 @@ class KeyboardController(
     private fun insert(text: String) {
         target.insert(text)
         state.charCount = target.length
+    }
+
+    fun insertEmoji(emoji: String) {
+        feedback.trigger(state.haptics, state.sound)
+        insert(emoji)
+    }
+
+    fun selectEmojiVariant(base: String, variant: String) {
+        state.preferredEmojiVariants[base] = variant
+        emojiVariantSaver?.invoke(base, variant)
+        insertEmoji(variant)
     }
 
     private fun backspace() {

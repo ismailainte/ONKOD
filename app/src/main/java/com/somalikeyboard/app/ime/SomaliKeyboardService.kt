@@ -52,6 +52,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             feedback = feedback,
             scope = serviceScope,
             clipboardTextProvider = ::readClipboardText,
+            emojiVariantSaver = settings::setEmojiVariant,
         )
         syncSettings()
         settings.registerListener(prefsListener)
@@ -91,6 +92,8 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun syncSettings() {
         state.haptics = settings.haptics
         state.sound = settings.sound
+        state.preferredEmojiVariants.clear()
+        state.preferredEmojiVariants.putAll(settings.emojiVariants())
     }
 
     private fun applySystemDarkMode(config: Configuration) {

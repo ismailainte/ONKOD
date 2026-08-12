@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 private const val PREFS_NAME = "somali_keyboard_settings"
 private const val KEY_HAPTICS = "haptics"
 private const val KEY_SOUND = "sound"
+private const val KEY_EMOJI_VARIANTS = "emoji_variants"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -22,6 +23,26 @@ class SettingsStore(context: Context) {
     var sound: Boolean
         get() = prefs.getBoolean(KEY_SOUND, false)
         set(value) = prefs.edit().putBoolean(KEY_SOUND, value).apply()
+
+    fun emojiVariants(): Map<String, String> =
+        prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { line ->
+                val parts = line.split('\t', limit = 2)
+                if (parts.size == 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) {
+                    parts[0] to parts[1]
+                } else {
+                    null
+                }
+            }
+            .toMap()
+
+    fun setEmojiVariant(base: String, variant: String) {
+        val variants = emojiVariants().toMutableMap()
+        variants[base] = variant
+        val encoded = variants.entries.joinToString("\n") { (key, value) -> "$key\t$value" }
+        prefs.edit().putString(KEY_EMOJI_VARIANTS, encoded).apply()
+    }
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         prefs.registerOnSharedPreferenceChangeListener(listener)

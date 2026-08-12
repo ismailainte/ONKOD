@@ -2,6 +2,7 @@ package com.somalikeyboard.app.keyboard
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
@@ -55,6 +56,7 @@ class KeyboardState {
     var clipboardActionMode by mutableStateOf(ClipboardActionMode.DELETE)
 
     var category by mutableStateOf(EmojiCategory.SMILEY)
+    val preferredEmojiVariants = mutableStateMapOf<String, String>()
     var systemDark by mutableStateOf(true)
     var themeOverride by mutableStateOf<ThemeMode?>(null)
     var page by mutableStateOf(Page.ABC)
