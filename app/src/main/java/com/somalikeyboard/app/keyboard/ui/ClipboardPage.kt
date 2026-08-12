@@ -41,6 +41,8 @@ import com.somalikeyboard.app.keyboard.KeyboardState
 fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: KeyboardController) {
     val selectedCount = state.selectedClipIds.count { id -> state.clips.any { it.id == id } }
     val clips = state.clips.toList()
+    val recentClips = clips.filter { !it.pinned }
+    val pinnedClips = clips.filter { it.pinned }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         if (state.clipboardManagementMode) {
@@ -67,7 +69,7 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    "Show less",
+                    "Show more",
                     color = colors.fg2,
                     fontSize = 15.sp,
                     modifier = Modifier.keyPressGesture("abc", controller),
@@ -79,27 +81,47 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
                     .fillMaxWidth()
                     .height(206.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                clips.chunked(3).forEach { row ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        row.forEach { clip ->
-                            ClipCard(
-                                clip = clip,
-                                selected = state.selectedClipIds.contains(clip.id),
-                                managementMode = state.clipboardManagementMode,
-                                colors = colors,
-                                controller = controller,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        repeat(3 - row.size) { Box(Modifier.weight(1f)) }
-                    }
+                ClipGrid(recentClips, state, colors, controller)
+                if (pinnedClips.isNotEmpty()) {
+                    Text(
+                        "Pinned",
+                        color = colors.fg2,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    ClipGrid(pinnedClips, state, colors, controller)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ClipGrid(
+    clips: List<ClipItem>,
+    state: KeyboardState,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+) {
+    clips.chunked(3).forEach { row ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            row.forEach { clip ->
+                ClipCard(
+                    clip = clip,
+                    selected = state.selectedClipIds.contains(clip.id),
+                    managementMode = state.clipboardManagementMode,
+                    colors = colors,
+                    controller = controller,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            repeat(3 - row.size) { Box(Modifier.weight(1f)) }
         }
     }
 }
