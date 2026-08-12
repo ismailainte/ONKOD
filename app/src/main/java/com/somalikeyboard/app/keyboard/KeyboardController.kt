@@ -15,9 +15,6 @@ private const val SPACE_SWIPE_THRESHOLD_PX = 26f
 private const val BACKSPACE_REPEAT_DELAY_MS = 380L
 private const val BACKSPACE_REPEAT_INTERVAL_MS = 55L
 private const val MAX_RECENT_EMOJIS = 48
-private const val MAX_UNPINNED_CLIPS = 30
-private const val MAX_PINNED_CLIPS = 10
-private const val UNPINNED_CLIP_TTL_MS = 30L * 24L * 60L * 60L * 1000L
 
 /**
  * Port of the `press`/`insert`/`backspace`/`toggleLayout`/`saveClip`/`openClipboard` logic from
@@ -173,10 +170,6 @@ class KeyboardController(
                 val idx = state.clips.indexOfFirst { it.id == id }
                 if (idx >= 0) {
                     val c = state.clips[idx]
-                    if (!c.pinned && pinnedLimitReached(emptySet())) {
-                        showToast("Pinned limit reached")
-                        return
-                    }
                     state.clips[idx] = c.copy(pinned = !c.pinned)
                     normalizeAndSaveClips()
                 }
@@ -344,10 +337,6 @@ class KeyboardController(
             return
         }
         val allSelectedArePinned = state.clips.filter { it.id in selected }.all { it.pinned }
-        if (!allSelectedArePinned && pinnedLimitReached(selected)) {
-            showToast("Pinned limit reached")
-            return
-        }
         state.clips.replaceAll { clip ->
             if (clip.id in selected) clip.copy(pinned = !allSelectedArePinned) else clip
         }
@@ -359,14 +348,12 @@ class KeyboardController(
     }
 
     fun normalizeAndSaveClips() {
-        val now = System.currentTimeMillis()
         val pinned = state.clips
             .filter { it.pinned }
             .sortedByDescending { it.createdAt }
         val unpinned = state.clips
-            .filter { !it.pinned && now - it.createdAt <= UNPINNED_CLIP_TTL_MS }
+            .filter { !it.pinned }
             .sortedByDescending { it.createdAt }
-            .take(MAX_UNPINNED_CLIPS)
         val normalized = (unpinned + pinned).sortedByDescending { it.createdAt }
 
         if (state.clips.toList() != normalized) {
@@ -375,12 +362,6 @@ class KeyboardController(
             state.selectedClipIds.removeAll { id -> normalized.none { it.id == id } }
         }
         clipboardSaver?.invoke(normalized)
-    }
-
-    private fun pinnedLimitReached(selected: Set<String>): Boolean {
-        val currentPinned = state.clips.count { it.pinned }
-        val newlyPinned = state.clips.count { it.id in selected && !it.pinned }
-        return currentPinned + newlyPinned > MAX_PINNED_CLIPS
     }
 
     private fun showToast(msg: String) {

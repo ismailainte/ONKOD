@@ -61,6 +61,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             clipboardSaver = settings::mergeAndSetClips,
         )
         syncSettings()
+        controller.syncSystemClipboard()
         controller.normalizeAndSaveClips()
         settings.registerListener(prefsListener)
         clipboardManager.addPrimaryClipChangedListener(clipboardListener)
