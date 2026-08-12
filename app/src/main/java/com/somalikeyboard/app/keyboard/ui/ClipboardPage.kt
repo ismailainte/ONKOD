@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Icon
@@ -63,12 +63,6 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.Save, contentDescription = "Save current text", tint = colors.fg, modifier = Modifier.size(19.dp))
-            }
-            Box(
-                Modifier.size(30.dp).clip(CircleShape).keyPressGesture("clipclear", controller),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.DeleteSweep, contentDescription = "Clear recent clips", tint = colors.fg, modifier = Modifier.size(19.dp))
             }
         }
 
@@ -133,13 +127,26 @@ private fun ClipCard(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Text(
-            if (pinnedSection) "unpin" else "pin",
-            color = if (pinnedSection) colors.accent else colors.fg2,
-            fontSize = 11.sp,
-            modifier = Modifier
-                .align(Alignment.End)
-                .keyPressGesture("pin:${clip.id}", controller),
-        )
+        Row(
+            modifier = Modifier.align(Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .keyPressGesture("clipdelete:${clip.id}", controller),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = "Delete clip", tint = colors.fg2, modifier = Modifier.size(15.dp))
+            }
+            Text(
+                if (pinnedSection) "unpin" else "pin",
+                color = if (pinnedSection) colors.accent else colors.fg2,
+                fontSize = 11.sp,
+                modifier = Modifier.keyPressGesture("pin:${clip.id}", controller),
+            )
+        }
     }
 }

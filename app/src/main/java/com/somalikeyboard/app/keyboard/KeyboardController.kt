@@ -118,15 +118,14 @@ class KeyboardController(
                 }
                 return
             }
-            k == "clipsave" -> {
-                saveClip()
+            k.startsWith("clipdelete:") -> {
+                val id = k.removePrefix("clipdelete:")
+                val removed = state.clips.removeAll { it.id == id }
+                if (removed) showToast("Clip deleted")
                 return
             }
-            k == "clipclear" -> {
-                val kept = state.clips.filter { it.pinned }
-                state.clips.clear()
-                state.clips.addAll(kept)
-                showToast("Recent clips cleared")
+            k == "clipsave" -> {
+                saveClip()
                 return
             }
             k.startsWith("cat:") -> {
