@@ -4,8 +4,10 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.net.Uri
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import com.somalikeyboard.app.keyboard.ClipItem
 import androidx.compose.ui.platform.ComposeView
 import com.somalikeyboard.app.keyboard.EnterMode
 import com.somalikeyboard.app.keyboard.InputConnectionTextTarget
@@ -20,6 +22,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import java.io.File
+import java.security.MessageDigest
 
 /**
  * The real, system-wide Somali keyboard. Renders the same [KeyboardScreen] used by the
@@ -56,6 +60,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             feedback = feedback,
             scope = serviceScope,
             clipboardTextProvider = ::readClipboardText,
+            clipboardImageProvider = ::readClipboardImage,
             emojiVariantSaver = settings::setEmojiVariant,
             recentEmojiSaver = settings::setRecentEmojis,
             clipboardSaver = settings::mergeAndSetClips,
@@ -118,11 +123,54 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun readClipboardText(): String? {
         val clip = clipboardManager.primaryClip ?: return null
         if (clip.itemCount == 0) return null
+        if (readClipboardImage() != null) return null
         return clip.getItemAt(0)
             .coerceToText(this)
             ?.toString()
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
+    }
+
+    private fun readClipboardImage(): ClipItem? {
+        val clip = clipboardManager.primaryClip ?: return null
+        if (clip.itemCount == 0) return null
+        val item = clip.getItemAt(0)
+        val uri = item.uri ?: return null
+        val mimeType = imageMimeType(uri, clip.description) ?: return null
+        val imageFile = cacheClipboardImage(uri, mimeType) ?: return null
+        return ClipItem(
+            id = "img_${imageFile.nameWithoutExtension}",
+            text = "Image",
+            imagePath = imageFile.absolutePath,
+            mimeType = mimeType,
+        )
+    }
+
+    private fun imageMimeType(uri: Uri, description: android.content.ClipDescription): String? {
+        val resolverType = contentResolver.getType(uri)
+        if (resolverType?.startsWith("image/") == true) return resolverType
+        for (i in 0 until description.mimeTypeCount) {
+            val type = description.getMimeType(i)
+            if (type.startsWith("image/")) return type
+        }
+        return null
+    }
+
+    private fun cacheClipboardImage(uri: Uri, mimeType: String): File? {
+        val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+        val hash = MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        val ext = when (mimeType) {
+            "image/jpeg" -> "jpg"
+            "image/webp" -> "webp"
+            "image/gif" -> "gif"
+            else -> "png"
+        }
+        val dir = File(filesDir, "clipboard_images").apply { mkdirs() }
+        val file = File(dir, "$hash.$ext")
+        if (!file.exists()) file.writeBytes(bytes)
+        return file
     }
 
     /** A real keyboard should show a search glyph when the focused field asked for one. */

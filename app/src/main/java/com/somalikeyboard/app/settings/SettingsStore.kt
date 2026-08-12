@@ -62,24 +62,39 @@ class SettingsStore(context: Context) {
         prefs.getString(KEY_CLIPS, "").orEmpty()
             .lineSequence()
             .mapNotNull { line ->
-                val parts = line.split('\t', limit = 4)
-                if (parts.size != 4) return@mapNotNull null
-                val text = runCatching {
-                    String(Base64.decode(parts[3], Base64.NO_WRAP), Charsets.UTF_8)
-                }.getOrNull() ?: return@mapNotNull null
-                ClipItem(
-                    id = parts[0],
-                    text = text,
-                    pinned = parts[2] == "1",
-                    createdAt = parts[1].toLongOrNull() ?: System.currentTimeMillis(),
-                )
+                val parts = line.split('\t')
+                when (parts.size) {
+                    4 -> {
+                        val text = decode(parts[3]) ?: return@mapNotNull null
+                        ClipItem(
+                            id = parts[0],
+                            text = text,
+                            pinned = parts[2] == "1",
+                            createdAt = parts[1].toLongOrNull() ?: System.currentTimeMillis(),
+                        )
+                    }
+                    6 -> {
+                        val text = decode(parts[3]).orEmpty()
+                        ClipItem(
+                            id = parts[0],
+                            text = text,
+                            pinned = parts[2] == "1",
+                            createdAt = parts[1].toLongOrNull() ?: System.currentTimeMillis(),
+                            imagePath = decode(parts[4]),
+                            mimeType = decode(parts[5]),
+                        )
+                    }
+                    else -> null
+                }
             }
             .toList()
 
     fun setClips(clips: List<ClipItem>) {
         val encoded = clips.joinToString("\n") { clip ->
-            val text = Base64.encodeToString(clip.text.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
-            "${clip.id}\t${clip.createdAt}\t${if (clip.pinned) "1" else "0"}\t$text"
+            val text = encode(clip.text)
+            val imagePath = encode(clip.imagePath.orEmpty())
+            val mimeType = encode(clip.mimeType.orEmpty())
+            "${clip.id}\t${clip.createdAt}\t${if (clip.pinned) "1" else "0"}\t$text\t$imagePath\t$mimeType"
         }
         prefs.edit().putString(KEY_CLIPS, encoded).apply()
     }
@@ -98,4 +113,10 @@ class SettingsStore(context: Context) {
     fun unregisterListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
     }
+
+    private fun encode(value: String): String =
+        Base64.encodeToString(value.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+
+    private fun decode(value: String): String? =
+        runCatching { String(Base64.decode(value, Base64.NO_WRAP), Charsets.UTF_8) }.getOrNull()
 }

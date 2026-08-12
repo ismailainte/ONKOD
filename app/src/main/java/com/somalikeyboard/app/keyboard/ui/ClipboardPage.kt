@@ -1,5 +1,7 @@
 package com.somalikeyboard.app.keyboard.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +27,12 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -283,14 +288,31 @@ private fun ClipCard(
             .keyPressGesture("clip:${clip.id}", controller)
             .padding(9.dp),
     ) {
-        Text(
-            clip.text,
-            color = colors.fg,
-            fontSize = 14.sp,
-            lineHeight = 19.sp,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (clip.imagePath != null) {
+            val bitmap = remember(clip.imagePath) { BitmapFactory.decodeFile(clip.imagePath) }
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Clipboard image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(86.dp)
+                        .clip(RoundedCornerShape(8.dp)),
+                )
+            } else {
+                Text("Image", color = colors.fg, fontSize = 14.sp)
+            }
+        } else {
+            Text(
+                clip.text,
+                color = colors.fg,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (clip.pinned && !managementMode) {
             Icon(
                 Icons.Filled.PushPin,

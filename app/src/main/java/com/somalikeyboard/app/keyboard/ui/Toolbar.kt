@@ -1,28 +1,45 @@
 package com.somalikeyboard.app.keyboard.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
+import com.somalikeyboard.app.keyboard.KeyboardState
 
 /** The 3-icon row (emoji / tool shortcut / clipboard) shown above the key pages, always. */
 @Composable
-fun Toolbar(colors: KeyboardColors, controller: KeyboardController, modifier: Modifier = Modifier) {
+fun Toolbar(
+    state: KeyboardState,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+    modifier: Modifier = Modifier,
+) {
     val chipBackground = Color(0.5f, 0.5f, 0.5f, 0.18f)
+    val latestClip = state.clips.maxByOrNull { it.createdAt }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -35,9 +52,48 @@ fun Toolbar(colors: KeyboardColors, controller: KeyboardController, modifier: Mo
                 Icon(Icons.Filled.Mood, contentDescription = "Emoji", tint = colors.fg, modifier = Modifier.size(18.dp))
             }
         }
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            ToolbarIconChip("tool", controller, chipBackground) {
-                Icon(Icons.Filled.Settings, contentDescription = "Toolbar shortcut", tint = colors.fg, modifier = Modifier.size(19.dp))
+        if (latestClip != null) {
+            Box(Modifier.weight(2f), contentAlignment = Alignment.Center) {
+                Row(
+                    modifier = Modifier
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(chipBackground)
+                        .keyPressGesture("cliplatest", controller)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (latestClip.imagePath != null) {
+                        val bitmap = remember(latestClip.imagePath) {
+                            BitmapFactory.decodeFile(latestClip.imagePath)
+                        }
+                        if (bitmap != null) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "Latest image",
+                                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(4.dp)),
+                            )
+                        } else {
+                            Icon(Icons.Filled.ContentPaste, contentDescription = "Paste", tint = colors.fg, modifier = Modifier.size(18.dp))
+                        }
+                        Text(" Paste", color = colors.fg, fontSize = 18.sp, maxLines = 1)
+                    } else {
+                        Icon(Icons.Filled.ContentPaste, contentDescription = "Paste", tint = colors.fg, modifier = Modifier.size(18.dp))
+                        Text(
+                            " ${latestClip.text}",
+                            color = colors.fg,
+                            fontSize = 16.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        } else {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                ToolbarIconChip("tool", controller, chipBackground) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Toolbar shortcut", tint = colors.fg, modifier = Modifier.size(19.dp))
+                }
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {

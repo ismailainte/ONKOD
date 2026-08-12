@@ -29,6 +29,7 @@ class KeyboardController(
     /** Density-independent swipe threshold in raw pixels for the current display. */
     private val swipeThresholdPx: Float = SPACE_SWIPE_THRESHOLD_PX,
     private val clipboardTextProvider: (() -> String?)? = null,
+    private val clipboardImageProvider: (() -> ClipItem?)? = null,
     private val emojiVariantSaver: ((String, String) -> Unit)? = null,
     private val recentEmojiSaver: ((List<String>) -> Unit)? = null,
     private val clipboardSaver: ((List<ClipItem>) -> Unit)? = null,
@@ -114,8 +115,12 @@ class KeyboardController(
                 if (state.clipboardManagementMode) {
                     toggleClipSelection(id)
                 } else {
-                    state.clips.firstOrNull { it.id == id }?.let { insert(it.text) }
+                    state.clips.firstOrNull { it.id == id }?.let { insertClip(it) }
                 }
+                return
+            }
+            k == "cliplatest" -> {
+                state.clips.maxByOrNull { it.createdAt }?.let { insertClip(it) }
                 return
             }
             k == "clipmanage" -> {
@@ -278,6 +283,9 @@ class KeyboardController(
     }
 
     fun syncSystemClipboard(): Boolean {
+        clipboardImageProvider?.invoke()?.let { imageClip ->
+            return saveClip(imageClip)
+        }
         val text = clipboardTextProvider?.invoke()?.trim().orEmpty()
         if (text.isEmpty()) return false
         return saveTextClip(text)
@@ -285,8 +293,12 @@ class KeyboardController(
 
     /** Returns true if a new clip was actually appended. */
     private fun saveTextClip(text: String): Boolean {
-        if (state.clips.any { it.text == text }) return false
-        state.clips.add(0, ClipItem("c" + System.currentTimeMillis(), text, createdAt = System.currentTimeMillis()))
+        return saveClip(ClipItem("c" + System.currentTimeMillis(), text, createdAt = System.currentTimeMillis()))
+    }
+
+    private fun saveClip(clip: ClipItem): Boolean {
+        if (state.clips.any { it.contentKey() == clip.contentKey() }) return false
+        state.clips.add(0, clip)
         normalizeAndSaveClips()
         return true
     }
@@ -382,4 +394,15 @@ class KeyboardController(
     fun toggleSound() { state.sound = !state.sound }
 
     fun setEnterModeOverride(mode: EnterMode) { state.enterModeOverride = mode }
+
+    private fun insertClip(clip: ClipItem) {
+        if (clip.imagePath != null) {
+            target.insertImage(clip.imagePath, clip.mimeType ?: "image/png")
+        } else {
+            insert(clip.text)
+        }
+    }
+
+    private fun ClipItem.contentKey(): String =
+        imagePath ?: text
 }

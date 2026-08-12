@@ -41,6 +41,8 @@ data class ClipItem(
     val text: String,
     val pinned: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
+    val imagePath: String? = null,
+    val mimeType: String? = null,
 )
 
 /**

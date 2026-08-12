@@ -36,7 +36,7 @@ fun KeyboardScreen(
     Box(modifier = modifier.fillMaxWidth().background(colors.bg)) {
         Column(Modifier.fillMaxWidth()) {
             if (state.page != Page.CLIP) {
-                Toolbar(colors, controller)
+                Toolbar(state, colors, controller)
             }
 
             Column(

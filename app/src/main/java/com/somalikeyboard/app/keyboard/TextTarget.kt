@@ -2,9 +2,13 @@ package com.somalikeyboard.app.keyboard
 
 import android.icu.text.BreakIterator
 import android.inputmethodservice.InputMethodService
+import android.net.Uri
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.core.content.FileProvider
+import androidx.core.view.inputmethod.InputContentInfoCompat
+import java.io.File
 
 /**
  * Abstracts over "the field currently being typed into" so [KeyboardController] can drive
@@ -14,6 +18,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 interface TextTarget {
     val length: Int
     fun insert(text: String)
+    fun insertImage(imagePath: String, mimeType: String)
     fun backspace()
 
     /** Whole current field contents, used by the "save current draft as a clip" feature. */
@@ -56,6 +61,19 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         refreshCount()
     }
 
+    override fun insertImage(imagePath: String, mimeType: String) {
+        val file = File(imagePath)
+        if (!file.exists()) return
+        val uri = FileProvider.getUriForFile(service, "${service.packageName}.fileprovider", file)
+        val content = InputContentInfoCompat(uri, android.content.ClipDescription("Onkod image", arrayOf(mimeType)), null)
+        service.currentInputConnection?.commitContent(
+            content.unwrap() as android.view.inputmethod.InputContentInfo,
+            android.view.inputmethod.InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+            null,
+        )
+        refreshCount()
+    }
+
     override fun backspace() {
         val ic = service.currentInputConnection ?: return
         val selected = ic.getSelectedText(0)
@@ -90,6 +108,10 @@ class LocalTextTarget(private val fieldState: MutableState<TextFieldValue>) : Te
         val end = cur.selection.end.coerceIn(0, cur.text.length)
         val newText = cur.text.substring(0, start) + text + cur.text.substring(end)
         fieldState.value = TextFieldValue(newText, TextRange(start + text.length))
+    }
+
+    override fun insertImage(imagePath: String, mimeType: String) {
+        insert("[image]")
     }
 
     override fun backspace() {
