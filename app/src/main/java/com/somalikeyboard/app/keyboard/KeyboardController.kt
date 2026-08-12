@@ -106,7 +106,35 @@ class KeyboardController(
             }
             k.startsWith("clip:") -> {
                 val id = k.removePrefix("clip:")
-                state.clips.firstOrNull { it.id == id }?.let { insert(it.text) }
+                if (state.selectedClipIds.isNotEmpty()) {
+                    toggleClipSelection(id)
+                } else {
+                    state.clips.firstOrNull { it.id == id }?.let { insert(it.text) }
+                }
+                return
+            }
+            k.startsWith("selectclip:") -> {
+                toggleClipSelection(k.removePrefix("selectclip:"))
+                return
+            }
+            k == "selectallclips" -> {
+                selectClips(state.clips.map { it.id })
+                return
+            }
+            k == "selectrecentclips" -> {
+                selectClips(state.clips.filter { !it.pinned }.map { it.id })
+                return
+            }
+            k == "selectpinnedclips" -> {
+                selectClips(state.clips.filter { it.pinned }.map { it.id })
+                return
+            }
+            k == "clipselectionclear" -> {
+                state.selectedClipIds.clear()
+                return
+            }
+            k == "clipdeleteselected" -> {
+                deleteSelectedClips()
                 return
             }
             k.startsWith("pin:") -> {
@@ -121,6 +149,7 @@ class KeyboardController(
             k.startsWith("clipdelete:") -> {
                 val id = k.removePrefix("clipdelete:")
                 val removed = state.clips.removeAll { it.id == id }
+                state.selectedClipIds.remove(id)
                 if (removed) showToast("Clip deleted")
                 return
             }
@@ -202,6 +231,33 @@ class KeyboardController(
         val saved = saveClip()
         state.page = Page.CLIP
         if (saved) showToast("Saved to clipboard")
+    }
+
+    private fun toggleClipSelection(id: String) {
+        if (state.clips.none { it.id == id }) return
+        if (state.selectedClipIds.contains(id)) {
+            state.selectedClipIds.remove(id)
+        } else {
+            state.selectedClipIds.add(id)
+        }
+    }
+
+    private fun selectClips(ids: List<String>) {
+        state.selectedClipIds.clear()
+        state.selectedClipIds.addAll(ids)
+        showToast("${ids.size} selected")
+    }
+
+    private fun deleteSelectedClips() {
+        val selected = state.selectedClipIds.toSet()
+        if (selected.isEmpty()) {
+            showToast("Select clips first")
+            return
+        }
+        val deleted = state.clips.count { it.id in selected }
+        state.clips.removeAll { it.id in selected }
+        state.selectedClipIds.clear()
+        showToast("$deleted deleted")
     }
 
     private fun showToast(msg: String) {

@@ -52,6 +52,7 @@ class KeyboardState {
         ClipItem("c2", "https://kiiboodh.so/soomaali"),
         ClipItem("c3", "Waad ku mahadsan tahay!", pinned = true),
     )
+    val selectedClipIds = mutableStateListOf<String>()
 
     var category by mutableStateOf(EmojiCategory.SMILEY)
     var systemDark by mutableStateOf(true)
