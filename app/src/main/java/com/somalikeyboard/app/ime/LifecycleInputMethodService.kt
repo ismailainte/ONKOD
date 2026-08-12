@@ -6,11 +6,14 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
 
 /**
  * `InputMethodService` has no built-in [LifecycleOwner]/[SavedStateRegistryOwner], both of
@@ -21,12 +24,15 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 abstract class LifecycleInputMethodService :
     InputMethodService(),
     LifecycleOwner,
+    ViewModelStoreOwner,
     SavedStateRegistryOwner {
 
     private val lifecycleRegistry = LifecycleRegistry(this)
+    private val ownerViewModelStore = ViewModelStore()
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
 
     override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val viewModelStore: ViewModelStore get() = ownerViewModelStore
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
 
     override fun onCreate() {
@@ -34,11 +40,13 @@ abstract class LifecycleInputMethodService :
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         super.onCreate()
+        window?.window?.decorView?.attachComposeOwners()
     }
 
     /** Call after building the ComposeView, before returning it from [onCreateInputView]. */
     protected fun View.attachComposeOwners() {
         setViewTreeLifecycleOwner(this@LifecycleInputMethodService)
+        setViewTreeViewModelStoreOwner(this@LifecycleInputMethodService)
         setViewTreeSavedStateRegistryOwner(this@LifecycleInputMethodService)
     }
 
@@ -56,6 +64,7 @@ abstract class LifecycleInputMethodService :
 
     override fun onDestroy() {
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        ownerViewModelStore.clear()
         super.onDestroy()
     }
 }
