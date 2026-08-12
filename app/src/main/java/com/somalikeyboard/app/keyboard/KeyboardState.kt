@@ -47,11 +47,7 @@ class KeyboardState {
     var layout by mutableStateOf(KeyboardLayout.QWERTY)
     var lang by mutableStateOf(Lang.SO)
 
-    val clips = mutableStateListOf(
-        ClipItem("c1", "Salaan diiwaangelin: 0612345678"),
-        ClipItem("c2", "https://kiiboodh.so/soomaali"),
-        ClipItem("c3", "Waad ku mahadsan tahay!", pinned = true),
-    )
+    val clips = mutableStateListOf<ClipItem>()
     val selectedClipIds = mutableStateListOf<String>()
     var clipboardManagementMode by mutableStateOf(false)
 

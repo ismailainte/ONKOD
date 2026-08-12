@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.PushPin
@@ -50,53 +49,77 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
             ClipboardHeader(colors, controller)
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(42.dp)
-                .padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Recent",
-                color = colors.fg2,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                "Show less",
-                color = colors.fg2,
-                fontSize = 15.sp,
-                modifier = Modifier.keyPressGesture("abc", controller),
-            )
-        }
+        if (clips.isEmpty()) {
+            EmptyClipboard(colors)
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(42.dp)
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Recent",
+                    color = colors.fg2,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "Show less",
+                    color = colors.fg2,
+                    fontSize = 15.sp,
+                    modifier = Modifier.keyPressGesture("abc", controller),
+                )
+            }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(206.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            clips.chunked(3).forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    row.forEach { clip ->
-                        ClipCard(
-                            clip = clip,
-                            selected = state.selectedClipIds.contains(clip.id),
-                            managementMode = state.clipboardManagementMode,
-                            colors = colors,
-                            controller = controller,
-                            modifier = Modifier.weight(1f),
-                        )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(206.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                clips.chunked(3).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        row.forEach { clip ->
+                            ClipCard(
+                                clip = clip,
+                                selected = state.selectedClipIds.contains(clip.id),
+                                managementMode = state.clipboardManagementMode,
+                                colors = colors,
+                                controller = controller,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        repeat(3 - row.size) { Box(Modifier.weight(1f)) }
                     }
-                    repeat(3 - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EmptyClipboard(colors: KeyboardColors) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(248.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("No items", color = colors.fg2, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+            Text(
+                "Copied text and images will appear here.",
+                color = colors.fg,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 10.dp),
+            )
         }
     }
 }
