@@ -1,5 +1,7 @@
 package com.somalikeyboard.app.ime
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.view.View
@@ -31,6 +33,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private lateinit var feedback: FeedbackPlayer
     private lateinit var target: InputConnectionTextTarget
     private lateinit var controller: KeyboardController
+    private lateinit var clipboardManager: ClipboardManager
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
@@ -42,7 +45,14 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         settings = SettingsStore(this)
         feedback = FeedbackPlayer(this)
         target = InputConnectionTextTarget(this)
-        controller = KeyboardController(state, target, feedback, serviceScope)
+        clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        controller = KeyboardController(
+            state = state,
+            target = target,
+            feedback = feedback,
+            scope = serviceScope,
+            clipboardTextProvider = ::readClipboardText,
+        )
         syncSettings()
         settings.registerListener(prefsListener)
         applySystemDarkMode(resources.configuration)
@@ -86,6 +96,16 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun applySystemDarkMode(config: Configuration) {
         val nightMode = config.uiMode and Configuration.UI_MODE_NIGHT_MASK
         state.systemDark = nightMode == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun readClipboardText(): String? {
+        val clip = clipboardManager.primaryClip ?: return null
+        if (clip.itemCount == 0) return null
+        return clip.getItemAt(0)
+            .coerceToText(this)
+            ?.toString()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
     }
 
     /** A real keyboard should show a search glyph when the focused field asked for one. */

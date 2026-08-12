@@ -27,6 +27,7 @@ class KeyboardController(
     private val scope: CoroutineScope,
     /** Density-independent swipe threshold in raw pixels for the current display. */
     private val swipeThresholdPx: Float = SPACE_SWIPE_THRESHOLD_PX,
+    private val clipboardTextProvider: (() -> String?)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -164,7 +165,7 @@ class KeyboardController(
                 return
             }
             k == "clipsave" -> {
-                saveClip()
+                saveCurrentDraft()
                 return
             }
             k.startsWith("cat:") -> {
@@ -225,20 +226,30 @@ class KeyboardController(
         showToast(next.name)
     }
 
-    /** Returns true if a new clip was actually appended. */
-    private fun saveClip(): Boolean {
+    private fun saveCurrentDraft(): Boolean {
         val text = target.currentText().trim()
         if (text.isEmpty()) {
             showToast("Nothing to save")
             return false
         }
+        return saveTextClip(text)
+    }
+
+    private fun syncSystemClipboard(): Boolean {
+        val text = clipboardTextProvider?.invoke()?.trim().orEmpty()
+        if (text.isEmpty()) return false
+        return saveTextClip(text)
+    }
+
+    /** Returns true if a new clip was actually appended. */
+    private fun saveTextClip(text: String): Boolean {
         if (state.clips.any { it.text == text }) return false
         state.clips.add(0, ClipItem("c" + System.currentTimeMillis(), text))
         return true
     }
 
     private fun openClipboard() {
-        val saved = saveClip()
+        val saved = syncSystemClipboard()
         state.page = Page.CLIP
         if (saved) showToast("Saved to clipboard")
     }
