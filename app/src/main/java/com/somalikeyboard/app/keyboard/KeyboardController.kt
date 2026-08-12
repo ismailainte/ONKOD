@@ -123,6 +123,10 @@ class KeyboardController(
                 state.selectedClipIds.clear()
                 return
             }
+            k == "cliptoggleexpanded" -> {
+                state.clipboardExpanded = !state.clipboardExpanded
+                return
+            }
             k.startsWith("selectclip:") -> {
                 state.clipboardManagementMode = true
                 toggleClipSelection(k.removePrefix("selectclip:"))
@@ -143,6 +147,7 @@ class KeyboardController(
             k == "clipselectionclear" -> {
                 state.selectedClipIds.clear()
                 state.clipboardManagementMode = false
+                state.clipboardExpanded = false
                 return
             }
             k == "clipdeleteselected" -> {
@@ -283,6 +288,7 @@ class KeyboardController(
     private fun openClipboard() {
         val saved = syncSystemClipboard()
         state.page = Page.CLIP
+        state.clipboardExpanded = false
         if (saved) showToast("Saved to clipboard")
     }
 

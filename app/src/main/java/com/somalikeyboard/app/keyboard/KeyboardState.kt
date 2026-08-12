@@ -54,6 +54,7 @@ class KeyboardState {
     val selectedClipIds = mutableStateListOf<String>()
     var clipboardManagementMode by mutableStateOf(false)
     var clipboardActionMode by mutableStateOf(ClipboardActionMode.DELETE)
+    var clipboardExpanded by mutableStateOf(false)
 
     var category by mutableStateOf(EmojiCategory.SMILEY)
     val preferredEmojiVariants = mutableStateMapOf<String, String>()

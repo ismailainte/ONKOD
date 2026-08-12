@@ -44,6 +44,8 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
     val clips = state.clips.toList()
     val recentClips = clips.filter { !it.pinned }
     val pinnedClips = clips.filter { it.pinned }
+    val visibleRecentClips = if (state.clipboardExpanded) recentClips else recentClips.take(3)
+    val canToggleExpanded = clips.size > 3
 
     Column(modifier = Modifier.fillMaxWidth()) {
         if (state.clipboardManagementMode) {
@@ -70,23 +72,31 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(
-                        "Show more",
-                        color = colors.fg2,
-                        fontSize = 15.sp,
-                        modifier = Modifier.keyPressGesture("abc", controller),
-                    )
+                    if (canToggleExpanded) {
+                        Text(
+                            if (state.clipboardExpanded) "Show less" else "Show more",
+                            color = colors.fg2,
+                            fontSize = 15.sp,
+                            modifier = Modifier.keyPressGesture("cliptoggleexpanded", controller),
+                        )
+                    }
                 }
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(if (state.clipboardManagementMode) 248.dp else 206.dp)
+                    .height(
+                        when {
+                            state.clipboardManagementMode -> 248.dp
+                            state.clipboardExpanded -> 248.dp
+                            else -> 206.dp
+                        },
+                    )
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                ClipGrid(recentClips, state, colors, controller)
+                ClipGrid(visibleRecentClips, state, colors, controller)
                 if (pinnedClips.isNotEmpty()) {
                     if (!state.clipboardManagementMode) {
                         Text(
@@ -99,6 +109,7 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
                     }
                     ClipGrid(pinnedClips, state, colors, controller)
                 }
+                Box(Modifier.height(28.dp))
             }
         }
     }
