@@ -116,6 +116,8 @@ class KeyboardController(
             }
             k == "clipmanage" -> {
                 state.clipboardManagementMode = true
+                state.clipboardActionMode = ClipboardActionMode.DELETE
+                state.selectedClipIds.clear()
                 return
             }
             k.startsWith("selectclip:") -> {
@@ -145,7 +147,13 @@ class KeyboardController(
                 return
             }
             k == "cliptogglepinselected" -> {
-                togglePinSelectedClips()
+                if (!state.clipboardManagementMode) {
+                    state.clipboardManagementMode = true
+                    state.clipboardActionMode = ClipboardActionMode.PIN
+                    state.selectedClipIds.clear()
+                } else {
+                    togglePinSelectedClips()
+                }
                 return
             }
             k.startsWith("pin:") -> {
@@ -280,15 +288,11 @@ class KeyboardController(
         state.clips.removeAll { it.id in selected }
         state.selectedClipIds.clear()
         state.clipboardManagementMode = false
+        state.clipboardActionMode = ClipboardActionMode.DELETE
         showToast("$deleted deleted")
     }
 
     private fun togglePinSelectedClips() {
-        if (!state.clipboardManagementMode) {
-            val pinnedIds = state.clips.filter { it.pinned }.map { it.id }
-            selectClips(pinnedIds)
-            return
-        }
         val selected = state.selectedClipIds.toSet()
         if (selected.isEmpty()) {
             showToast("Select clips first")
@@ -298,6 +302,9 @@ class KeyboardController(
         state.clips.replaceAll { clip ->
             if (clip.id in selected) clip.copy(pinned = !allSelectedArePinned) else clip
         }
+        state.selectedClipIds.clear()
+        state.clipboardManagementMode = false
+        state.clipboardActionMode = ClipboardActionMode.DELETE
         showToast(if (allSelectedArePinned) "Unpinned" else "Pinned")
     }
 

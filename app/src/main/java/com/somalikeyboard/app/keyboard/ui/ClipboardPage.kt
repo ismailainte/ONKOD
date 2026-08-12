@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.somalikeyboard.app.keyboard.ClipItem
+import com.somalikeyboard.app.keyboard.ClipboardActionMode
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
@@ -46,7 +47,7 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
 
     Column(modifier = Modifier.fillMaxWidth()) {
         if (state.clipboardManagementMode) {
-            ManagementHeader(selectedCount, colors, controller)
+            ManagementHeader(state, selectedCount, colors, controller)
         } else {
             ClipboardHeader(colors, controller)
         }
@@ -54,44 +55,48 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
         if (clips.isEmpty()) {
             EmptyClipboard(colors)
         } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(42.dp)
-                    .padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Recent",
-                    color = colors.fg2,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    "Show more",
-                    color = colors.fg2,
-                    fontSize = 15.sp,
-                    modifier = Modifier.keyPressGesture("abc", controller),
-                )
+            if (!state.clipboardManagementMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(42.dp)
+                        .padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Recent",
+                        color = colors.fg2,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "Show more",
+                        color = colors.fg2,
+                        fontSize = 15.sp,
+                        modifier = Modifier.keyPressGesture("abc", controller),
+                    )
+                }
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(206.dp)
+                    .height(if (state.clipboardManagementMode) 248.dp else 206.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ClipGrid(recentClips, state, colors, controller)
                 if (pinnedClips.isNotEmpty()) {
-                    Text(
-                        "Pinned",
-                        color = colors.fg2,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
+                    if (!state.clipboardManagementMode) {
+                        Text(
+                            "Pinned",
+                            color = colors.fg2,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                    }
                     ClipGrid(pinnedClips, state, colors, controller)
                 }
             }
@@ -171,7 +176,14 @@ private fun ClipboardHeader(colors: KeyboardColors, controller: KeyboardControll
 }
 
 @Composable
-private fun ManagementHeader(selectedCount: Int, colors: KeyboardColors, controller: KeyboardController) {
+private fun ManagementHeader(
+    state: KeyboardState,
+    selectedCount: Int,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+) {
+    val deleteMode = state.clipboardActionMode == ClipboardActionMode.DELETE
+
     Row(
         modifier = Modifier.fillMaxWidth().height(44.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -182,20 +194,27 @@ private fun ManagementHeader(selectedCount: Int, colors: KeyboardColors, control
         }
         Box(Modifier.width(1.dp).height(22.dp).background(colors.line))
         SelectionChip("All", "selectallclips", colors, controller)
-        SelectionChip("Recent", "selectrecentclips", colors, controller)
-        SelectionChip("Pinned", "selectpinnedclips", colors, controller)
         Text(selectedCount.toString(), color = colors.fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Box(Modifier.width(1.dp).height(18.dp).background(colors.line))
-        Text(
-            "Delete",
-            color = if (selectedCount > 0) colors.fg else colors.fg2,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.keyPressGesture("clipdeleteselected", controller),
-        )
+        if (deleteMode) {
+            Text(
+                "Delete",
+                color = if (selectedCount > 0) colors.fg else colors.fg2,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.keyPressGesture("clipdeleteselected", controller),
+            )
+        }
         Box(Modifier.weight(1f))
-        HeaderIcon("cliptogglepinselected", colors, controller) {
-            Icon(Icons.Filled.PushPin, contentDescription = "Pin selected clips", tint = colors.fg, modifier = Modifier.size(22.dp))
+        if (!deleteMode) {
+            HeaderIcon("cliptogglepinselected", colors, controller) {
+                Icon(
+                    Icons.Filled.PushPin,
+                    contentDescription = "Pin selected clips",
+                    tint = if (selectedCount > 0) colors.fg else colors.fg2,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
     }
 }

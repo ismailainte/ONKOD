@@ -11,6 +11,8 @@ enum class Lang { SO, EN }
 
 enum class Page { ABC, SYM1, SYM2, EMOJI, CLIP }
 
+enum class ClipboardActionMode { DELETE, PIN }
+
 enum class ShiftState { NONE, SINGLE, CAPS }
 
 enum class ThemeMode { DARK, LIGHT }
@@ -50,6 +52,7 @@ class KeyboardState {
     val clips = mutableStateListOf<ClipItem>()
     val selectedClipIds = mutableStateListOf<String>()
     var clipboardManagementMode by mutableStateOf(false)
+    var clipboardActionMode by mutableStateOf(ClipboardActionMode.DELETE)
 
     var category by mutableStateOf(EmojiCategory.SMILEY)
     var systemDark by mutableStateOf(true)
