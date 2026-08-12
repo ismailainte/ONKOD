@@ -89,7 +89,6 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
                     .height(
                         when {
                             state.clipboardManagementMode -> 248.dp
-                            state.clipboardExpanded -> 248.dp
                             else -> 206.dp
                         },
                     )
