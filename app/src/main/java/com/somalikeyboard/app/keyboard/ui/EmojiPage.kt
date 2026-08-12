@@ -36,7 +36,6 @@ import com.somalikeyboard.app.keyboard.EmojiData
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
-import com.somalikeyboard.app.keyboard.Layouts
 
 private fun iconFor(category: EmojiCategory): ImageVector = when (category) {
     EmojiCategory.RECENT -> Icons.Filled.History
@@ -83,7 +82,7 @@ fun EmojiPage(state: KeyboardState, colors: KeyboardColors, controller: Keyboard
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(8),
-            modifier = Modifier.fillMaxWidth().height(166.dp),
+            modifier = Modifier.fillMaxWidth().height(218.dp),
         ) {
             items(EmojiData.forCategory(state.category)) { emoji ->
                 Box(
@@ -96,7 +95,5 @@ fun EmojiPage(state: KeyboardState, colors: KeyboardColors, controller: Keyboard
                 }
             }
         }
-
-        KeyRow(Layouts.emojiBottomRow, state, colors, controller, applyCase = false)
     }
 }
