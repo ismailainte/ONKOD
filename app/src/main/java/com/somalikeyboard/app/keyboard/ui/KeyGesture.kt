@@ -2,6 +2,7 @@ package com.somalikeyboard.app.keyboard.ui
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import com.somalikeyboard.app.keyboard.KeyboardController
@@ -40,5 +41,15 @@ fun Modifier.keyPressGesture(
         }
         onPressChange(false)
         if (lost) controller.onKeyCancel() else controller.onKeyUp(id, lastX)
+    }
+}
+
+fun Modifier.tapKeyGesture(
+    id: String,
+    controller: KeyboardController,
+): Modifier = pointerInput(id) {
+    detectTapGestures {
+        controller.onKeyDown(id, 0f)
+        controller.onKeyUp(id, 0f)
     }
 }

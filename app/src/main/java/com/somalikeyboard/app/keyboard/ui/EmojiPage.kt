@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Flag
@@ -78,6 +79,14 @@ fun EmojiPage(state: KeyboardState, colors: KeyboardColors, controller: Keyboard
                     )
                 }
             }
+            TabChip("bs", controller) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Backspace,
+                    contentDescription = "Backspace",
+                    tint = colors.fg.copy(alpha = 0.76f),
+                    modifier = Modifier.size(19.dp),
+                )
+            }
         }
 
         LazyVerticalGrid(
@@ -88,7 +97,7 @@ fun EmojiPage(state: KeyboardState, colors: KeyboardColors, controller: Keyboard
                 Box(
                     modifier = Modifier
                         .height(36.dp)
-                        .keyPressGesture(emoji, controller),
+                        .tapKeyGesture(emoji, controller),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(emoji, fontSize = 23.sp)
