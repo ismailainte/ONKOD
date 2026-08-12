@@ -15,6 +15,9 @@ private const val SPACE_SWIPE_THRESHOLD_PX = 26f
 private const val BACKSPACE_REPEAT_DELAY_MS = 380L
 private const val BACKSPACE_REPEAT_INTERVAL_MS = 55L
 private const val MAX_RECENT_EMOJIS = 48
+private const val MAX_UNPINNED_CLIPS = 30
+private const val MAX_PINNED_CLIPS = 10
+private const val UNPINNED_CLIP_TTL_MS = 30L * 24L * 60L * 60L * 1000L
 
 /**
  * Port of the `press`/`insert`/`backspace`/`toggleLayout`/`saveClip`/`openClipboard` logic from
@@ -31,6 +34,7 @@ class KeyboardController(
     private val clipboardTextProvider: (() -> String?)? = null,
     private val emojiVariantSaver: ((String, String) -> Unit)? = null,
     private val recentEmojiSaver: ((List<String>) -> Unit)? = null,
+    private val clipboardSaver: ((List<ClipItem>) -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -170,6 +174,7 @@ class KeyboardController(
                 if (idx >= 0) {
                     val c = state.clips[idx]
                     state.clips[idx] = c.copy(pinned = !c.pinned)
+                    normalizeAndSaveClips()
                 }
                 return
             }
@@ -177,7 +182,10 @@ class KeyboardController(
                 val id = k.removePrefix("clipdelete:")
                 val removed = state.clips.removeAll { it.id == id }
                 state.selectedClipIds.remove(id)
-                if (removed) showToast("Clip deleted")
+                if (removed) {
+                    normalizeAndSaveClips()
+                    showToast("Clip deleted")
+                }
                 return
             }
             k == "clipsave" -> {
@@ -281,12 +289,14 @@ class KeyboardController(
     /** Returns true if a new clip was actually appended. */
     private fun saveTextClip(text: String): Boolean {
         if (state.clips.any { it.text == text }) return false
-        state.clips.add(0, ClipItem("c" + System.currentTimeMillis(), text))
+        state.clips.add(0, ClipItem("c" + System.currentTimeMillis(), text, createdAt = System.currentTimeMillis()))
+        normalizeAndSaveClips()
         return true
     }
 
     private fun openClipboard() {
         val saved = syncSystemClipboard()
+        normalizeAndSaveClips()
         state.page = Page.CLIP
         state.clipboardExpanded = false
         if (saved) showToast("Saved to clipboard")
@@ -319,6 +329,7 @@ class KeyboardController(
         state.selectedClipIds.clear()
         state.clipboardManagementMode = false
         state.clipboardActionMode = ClipboardActionMode.DELETE
+        normalizeAndSaveClips()
         showToast("$deleted deleted")
     }
 
@@ -335,7 +346,28 @@ class KeyboardController(
         state.selectedClipIds.clear()
         state.clipboardManagementMode = false
         state.clipboardActionMode = ClipboardActionMode.DELETE
+        normalizeAndSaveClips()
         showToast(if (allSelectedArePinned) "Unpinned" else "Pinned")
+    }
+
+    fun normalizeAndSaveClips() {
+        val now = System.currentTimeMillis()
+        val pinned = state.clips
+            .filter { it.pinned }
+            .sortedByDescending { it.createdAt }
+            .take(MAX_PINNED_CLIPS)
+        val unpinned = state.clips
+            .filter { !it.pinned && now - it.createdAt <= UNPINNED_CLIP_TTL_MS }
+            .sortedByDescending { it.createdAt }
+            .take(MAX_UNPINNED_CLIPS)
+        val normalized = (unpinned + pinned).sortedByDescending { it.createdAt }
+
+        if (state.clips.toList() != normalized) {
+            state.clips.clear()
+            state.clips.addAll(normalized)
+            state.selectedClipIds.removeAll { id -> normalized.none { it.id == id } }
+        }
+        clipboardSaver?.invoke(normalized)
     }
 
     private fun showToast(msg: String) {

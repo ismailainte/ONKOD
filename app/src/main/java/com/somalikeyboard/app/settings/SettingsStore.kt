@@ -2,12 +2,15 @@ package com.somalikeyboard.app.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Base64
+import com.somalikeyboard.app.keyboard.ClipItem
 
 private const val PREFS_NAME = "somali_keyboard_settings"
 private const val KEY_HAPTICS = "haptics"
 private const val KEY_SOUND = "sound"
 private const val KEY_EMOJI_VARIANTS = "emoji_variants"
 private const val KEY_RECENT_EMOJIS = "recent_emojis"
+private const val KEY_CLIPS = "clips"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -53,6 +56,32 @@ class SettingsStore(context: Context) {
 
     fun setRecentEmojis(emojis: List<String>) {
         prefs.edit().putString(KEY_RECENT_EMOJIS, emojis.joinToString("\n")).apply()
+    }
+
+    fun clips(): List<ClipItem> =
+        prefs.getString(KEY_CLIPS, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { line ->
+                val parts = line.split('\t', limit = 4)
+                if (parts.size != 4) return@mapNotNull null
+                val text = runCatching {
+                    String(Base64.decode(parts[3], Base64.NO_WRAP), Charsets.UTF_8)
+                }.getOrNull() ?: return@mapNotNull null
+                ClipItem(
+                    id = parts[0],
+                    text = text,
+                    pinned = parts[2] == "1",
+                    createdAt = parts[1].toLongOrNull() ?: System.currentTimeMillis(),
+                )
+            }
+            .toList()
+
+    fun setClips(clips: List<ClipItem>) {
+        val encoded = clips.joinToString("\n") { clip ->
+            val text = Base64.encodeToString(clip.text.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+            "${clip.id}\t${clip.createdAt}\t${if (clip.pinned) "1" else "0"}\t$text"
+        }
+        prefs.edit().putString(KEY_CLIPS, encoded).apply()
     }
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {

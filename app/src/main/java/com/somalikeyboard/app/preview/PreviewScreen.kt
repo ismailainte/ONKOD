@@ -86,6 +86,7 @@ fun PreviewScreen() {
             scope = scope,
             emojiVariantSaver = settings::setEmojiVariant,
             recentEmojiSaver = settings::setRecentEmojis,
+            clipboardSaver = settings::setClips,
         )
     }
 
@@ -100,6 +101,9 @@ fun PreviewScreen() {
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()
         state.recentEmojis.addAll(settings.recentEmojis())
+        state.clips.clear()
+        state.clips.addAll(settings.clips())
+        controller.normalizeAndSaveClips()
     }
     LaunchedEffect(state.haptics) { settings.haptics = state.haptics }
     LaunchedEffect(state.sound) { settings.sound = state.sound }
