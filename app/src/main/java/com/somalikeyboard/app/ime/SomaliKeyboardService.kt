@@ -36,6 +36,10 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private lateinit var clipboardManager: ClipboardManager
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
+    private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
+        controller.syncSystemClipboard()
+    }
+
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         syncSettings()
     }
@@ -54,11 +58,12 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             clipboardTextProvider = ::readClipboardText,
             emojiVariantSaver = settings::setEmojiVariant,
             recentEmojiSaver = settings::setRecentEmojis,
-            clipboardSaver = settings::setClips,
+            clipboardSaver = settings::mergeAndSetClips,
         )
         syncSettings()
         controller.normalizeAndSaveClips()
         settings.registerListener(prefsListener)
+        clipboardManager.addPrimaryClipChangedListener(clipboardListener)
         applySystemDarkMode(resources.configuration)
     }
 
@@ -87,6 +92,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
 
     override fun onDestroy() {
         settings.unregisterListener(prefsListener)
+        clipboardManager.removePrimaryClipChangedListener(clipboardListener)
         feedback.release()
         serviceScope.cancel()
         super.onDestroy()

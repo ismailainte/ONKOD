@@ -86,7 +86,7 @@ fun PreviewScreen() {
             scope = scope,
             emojiVariantSaver = settings::setEmojiVariant,
             recentEmojiSaver = settings::setRecentEmojis,
-            clipboardSaver = settings::setClips,
+            clipboardSaver = settings::mergeAndSetClips,
         )
     }
 

@@ -280,7 +280,7 @@ class KeyboardController(
         return saveTextClip(text)
     }
 
-    private fun syncSystemClipboard(): Boolean {
+    fun syncSystemClipboard(): Boolean {
         val text = clipboardTextProvider?.invoke()?.trim().orEmpty()
         if (text.isEmpty()) return false
         return saveTextClip(text)

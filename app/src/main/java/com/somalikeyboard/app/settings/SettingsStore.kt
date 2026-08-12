@@ -11,6 +11,9 @@ private const val KEY_SOUND = "sound"
 private const val KEY_EMOJI_VARIANTS = "emoji_variants"
 private const val KEY_RECENT_EMOJIS = "recent_emojis"
 private const val KEY_CLIPS = "clips"
+private const val MAX_UNPINNED_CLIPS = 30
+private const val MAX_PINNED_CLIPS = 10
+private const val UNPINNED_CLIP_TTL_MS = 30L * 24L * 60L * 60L * 1000L
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -82,6 +85,18 @@ class SettingsStore(context: Context) {
             "${clip.id}\t${clip.createdAt}\t${if (clip.pinned) "1" else "0"}\t$text"
         }
         prefs.edit().putString(KEY_CLIPS, encoded).apply()
+    }
+
+    fun mergeAndSetClips(clips: List<ClipItem>) {
+        val now = System.currentTimeMillis()
+        val merged = (clips + clips())
+            .distinctBy { it.text }
+            .sortedByDescending { it.createdAt }
+        val pinned = merged.filter { it.pinned }.take(MAX_PINNED_CLIPS)
+        val unpinned = merged
+            .filter { !it.pinned && now - it.createdAt <= UNPINNED_CLIP_TTL_MS }
+            .take(MAX_UNPINNED_CLIPS)
+        setClips((unpinned + pinned).sortedByDescending { it.createdAt })
     }
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
