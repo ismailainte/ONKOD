@@ -1,5 +1,6 @@
 package com.somalikeyboard.app.keyboard
 
+import android.icu.text.BreakIterator
 import android.inputmethodservice.InputMethodService
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.text.TextRange
@@ -20,6 +21,16 @@ interface TextTarget {
 }
 
 private const val SURROUNDING_TEXT_LIMIT = 4000
+private const val BACKSPACE_LOOKBEHIND_LIMIT = 128
+
+private fun previousGraphemeLength(text: CharSequence): Int {
+    if (text.isEmpty()) return 0
+    val value = text.toString()
+    val iterator = BreakIterator.getCharacterInstance()
+    iterator.setText(value)
+    val boundary = iterator.preceding(value.length)
+    return if (boundary == BreakIterator.DONE) 1 else value.length - boundary
+}
 
 class InputConnectionTextTarget(private val service: InputMethodService) : TextTarget {
     override var length: Int = 0
@@ -51,7 +62,11 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         if (!selected.isNullOrEmpty()) {
             ic.commitText("", 1)
         } else {
-            ic.deleteSurroundingText(1, 0)
+            val before = ic.getTextBeforeCursor(BACKSPACE_LOOKBEHIND_LIMIT, 0)?.toString().orEmpty()
+            val deleteLength = previousGraphemeLength(before)
+            if (deleteLength > 0) {
+                ic.deleteSurroundingText(deleteLength, 0)
+            }
         }
         refreshCount()
     }
@@ -85,8 +100,10 @@ class LocalTextTarget(private val fieldState: MutableState<TextFieldValue>) : Te
             val newText = cur.text.removeRange(start, end)
             fieldState.value = TextFieldValue(newText, TextRange(start))
         } else if (start > 0) {
-            val newText = cur.text.removeRange(start - 1, start)
-            fieldState.value = TextFieldValue(newText, TextRange(start - 1))
+            val deleteLength = previousGraphemeLength(cur.text.substring(0, start))
+            val deleteStart = (start - deleteLength).coerceAtLeast(0)
+            val newText = cur.text.removeRange(deleteStart, start)
+            fieldState.value = TextFieldValue(newText, TextRange(deleteStart))
         }
     }
 
