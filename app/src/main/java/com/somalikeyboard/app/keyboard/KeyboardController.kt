@@ -33,6 +33,7 @@ class KeyboardController(
     private val emojiVariantSaver: ((String, String) -> Unit)? = null,
     private val recentEmojiSaver: ((List<String>) -> Unit)? = null,
     private val clipboardSaver: ((List<ClipItem>) -> Unit)? = null,
+    private val usedRecommendationSaver: ((List<String>) -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -120,7 +121,13 @@ class KeyboardController(
                 return
             }
             k == "cliplatest" -> {
-                state.clips.maxByOrNull { it.createdAt }?.let { insertClip(it) }
+                state.clips
+                    .filterNot { it.id in state.usedRecommendationClipIds }
+                    .maxByOrNull { it.createdAt }
+                    ?.let {
+                        insertClip(it)
+                        markRecommendationUsed(it.id)
+                    }
                 return
             }
             k == "clipmanage" -> {
@@ -401,6 +408,20 @@ class KeyboardController(
         } else {
             insert(clip.text)
         }
+    }
+
+    private fun markRecommendationUsed(id: String) {
+        if (id in state.usedRecommendationClipIds) return
+        state.usedRecommendationClipIds.add(0, id)
+        val liveIds = state.clips.map { it.id }.toSet()
+        val normalized = state.usedRecommendationClipIds
+            .filter { it in liveIds }
+            .distinct()
+        if (state.usedRecommendationClipIds.toList() != normalized) {
+            state.usedRecommendationClipIds.clear()
+            state.usedRecommendationClipIds.addAll(normalized)
+        }
+        usedRecommendationSaver?.invoke(normalized)
     }
 
     private fun ClipItem.contentKey(): String =

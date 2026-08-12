@@ -1,6 +1,8 @@
 package com.somalikeyboard.app.ime
 
 import android.content.ClipboardManager
+import android.content.ClipData
+import android.content.ClipDescription
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
@@ -64,6 +66,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             emojiVariantSaver = settings::setEmojiVariant,
             recentEmojiSaver = settings::setRecentEmojis,
             clipboardSaver = settings::mergeAndSetClips,
+            usedRecommendationSaver = settings::setUsedRecommendationClipIds,
         )
         syncSettings()
         controller.syncSystemClipboard()
@@ -111,6 +114,8 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()
         state.recentEmojis.addAll(settings.recentEmojis())
+        state.usedRecommendationClipIds.clear()
+        state.usedRecommendationClipIds.addAll(settings.usedRecommendationClipIds())
         state.clips.clear()
         state.clips.addAll(settings.clips())
     }
@@ -134,20 +139,36 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun readClipboardImage(): ClipItem? {
         val clip = clipboardManager.primaryClip ?: return null
         if (clip.itemCount == 0) return null
-        val item = clip.getItemAt(0)
-        val uri = item.uri ?: return null
-        val mimeType = imageMimeType(uri, clip.description) ?: return null
-        val imageFile = cacheClipboardImage(uri, mimeType) ?: return null
-        return ClipItem(
-            id = "img_${imageFile.nameWithoutExtension}",
-            text = "Image",
-            imagePath = imageFile.absolutePath,
-            mimeType = mimeType,
-        )
+        return imageUrisFrom(clip)
+            .firstNotNullOfOrNull { uri ->
+                val mimeType = imageMimeType(uri, clip.description) ?: return@firstNotNullOfOrNull null
+                val imageFile = cacheClipboardImage(uri, mimeType) ?: return@firstNotNullOfOrNull null
+                ClipItem(
+                    id = "img_${imageFile.nameWithoutExtension}",
+                    text = "Image",
+                    imagePath = imageFile.absolutePath,
+                    mimeType = mimeType,
+                )
+            }
     }
 
-    private fun imageMimeType(uri: Uri, description: android.content.ClipDescription): String? {
-        val resolverType = contentResolver.getType(uri)
+    private fun imageUrisFrom(clip: ClipData): Sequence<Uri> = sequence {
+        for (i in 0 until clip.itemCount) {
+            val item = clip.getItemAt(i)
+            item.uri?.let { yield(it) }
+            item.intent?.data?.let { yield(it) }
+            item.intent?.clipData?.let { nested -> yieldAll(imageUrisFrom(nested)) }
+            item.text
+                ?.toString()
+                ?.trim()
+                ?.takeIf { it.startsWith("content://") || it.startsWith("file://") }
+                ?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                ?.let { yield(it) }
+        }
+    }.distinctBy { it.toString() }
+
+    private fun imageMimeType(uri: Uri, description: ClipDescription): String? {
+        val resolverType = runCatching { contentResolver.getType(uri) }.getOrNull()
         if (resolverType?.startsWith("image/") == true) return resolverType
         for (i in 0 until description.mimeTypeCount) {
             val type = description.getMimeType(i)
@@ -157,7 +178,9 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     }
 
     private fun cacheClipboardImage(uri: Uri, mimeType: String): File? {
-        val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+        val bytes = runCatching {
+            contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        }.getOrNull() ?: return null
         val hash = MessageDigest.getInstance("SHA-256")
             .digest(bytes)
             .joinToString("") { "%02x".format(it) }

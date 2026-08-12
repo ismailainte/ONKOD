@@ -11,6 +11,7 @@ private const val KEY_SOUND = "sound"
 private const val KEY_EMOJI_VARIANTS = "emoji_variants"
 private const val KEY_RECENT_EMOJIS = "recent_emojis"
 private const val KEY_CLIPS = "clips"
+private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -58,6 +59,16 @@ class SettingsStore(context: Context) {
         prefs.edit().putString(KEY_RECENT_EMOJIS, emojis.joinToString("\n")).apply()
     }
 
+    fun usedRecommendationClipIds(): List<String> =
+        prefs.getString(KEY_USED_RECOMMENDATION_CLIPS, "").orEmpty()
+            .lineSequence()
+            .filter { it.isNotEmpty() }
+            .toList()
+
+    fun setUsedRecommendationClipIds(ids: List<String>) {
+        prefs.edit().putString(KEY_USED_RECOMMENDATION_CLIPS, ids.joinToString("\n")).apply()
+    }
+
     fun clips(): List<ClipItem> =
         prefs.getString(KEY_CLIPS, "").orEmpty()
             .lineSequence()
@@ -101,7 +112,7 @@ class SettingsStore(context: Context) {
 
     fun mergeAndSetClips(clips: List<ClipItem>) {
         val merged = (clips + clips())
-            .distinctBy { it.text }
+            .distinctBy { it.imagePath ?: it.text }
             .sortedByDescending { it.createdAt }
         setClips(merged)
     }

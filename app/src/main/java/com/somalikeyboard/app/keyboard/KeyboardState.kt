@@ -55,6 +55,7 @@ class KeyboardState {
 
     val clips = mutableStateListOf<ClipItem>()
     val selectedClipIds = mutableStateListOf<String>()
+    val usedRecommendationClipIds = mutableStateListOf<String>()
     var clipboardManagementMode by mutableStateOf(false)
     var clipboardActionMode by mutableStateOf(ClipboardActionMode.DELETE)
     var clipboardExpanded by mutableStateOf(false)

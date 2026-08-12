@@ -39,7 +39,9 @@ fun Toolbar(
     modifier: Modifier = Modifier,
 ) {
     val chipBackground = Color(0.5f, 0.5f, 0.5f, 0.18f)
-    val latestClip = state.clips.maxByOrNull { it.createdAt }
+    val latestClip = state.clips
+        .filterNot { it.id in state.usedRecommendationClipIds }
+        .maxByOrNull { it.createdAt }
     Row(
         modifier = modifier
             .fillMaxWidth()
