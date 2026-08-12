@@ -16,11 +16,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,55 +40,133 @@ import com.somalikeyboard.app.keyboard.KeyboardState
 
 @Composable
 fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: KeyboardController) {
-    val recent = state.clips.filter { !it.pinned }
-    val pinned = state.clips.filter { it.pinned }
     val selectedCount = state.selectedClipIds.count { id -> state.clips.any { it.id == id } }
+    val clips = state.clips.toList()
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        if (state.clipboardManagementMode) {
+            ManagementHeader(selectedCount, colors, controller)
+        } else {
+            ClipboardHeader(colors, controller)
+        }
+
         Row(
-            modifier = Modifier.fillMaxWidth().height(40.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(42.dp)
+                .padding(top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                Modifier.size(30.dp).clip(CircleShape).keyPressGesture("abc", controller),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.Keyboard, contentDescription = "Back to keyboard", tint = colors.fg, modifier = Modifier.size(20.dp))
-            }
-            Box(Modifier.width(1.dp).height(18.dp).background(colors.line))
-            SelectionChip("All", "selectallclips", colors, controller)
-            SelectionChip("Recent", "selectrecentclips", colors, controller)
-            SelectionChip("Pinned", "selectpinnedclips", colors, controller)
-            Text(selectedCount.toString(), color = colors.fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Box(Modifier.width(1.dp).height(18.dp).background(colors.line))
             Text(
-                "Delete",
-                color = if (selectedCount > 0) colors.fg else colors.fg2,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.keyPressGesture("clipdeleteselected", controller),
+                "Recent",
+                color = colors.fg2,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
             )
-            Box(Modifier.weight(1f))
-            Box(
-                Modifier.size(30.dp).clip(CircleShape).keyPressGesture("clipsave", controller),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.Save, contentDescription = "Save current text", tint = colors.fg, modifier = Modifier.size(19.dp))
-            }
+            Text(
+                "Show less",
+                color = colors.fg2,
+                fontSize = 15.sp,
+                modifier = Modifier.keyPressGesture("abc", controller),
+            )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(212.dp)
+                .height(206.dp)
                 .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Recent", color = colors.fg2, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
-            ClipGrid(recent, state.selectedClipIds, colors, controller, pinnedSection = false)
-            Text("Pinned", color = colors.fg2, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
-            ClipGrid(pinned, state.selectedClipIds, colors, controller, pinnedSection = true)
+            clips.chunked(3).forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    row.forEach { clip ->
+                        ClipCard(
+                            clip = clip,
+                            selected = state.selectedClipIds.contains(clip.id),
+                            managementMode = state.clipboardManagementMode,
+                            colors = colors,
+                            controller = controller,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun ClipboardHeader(colors: KeyboardColors, controller: KeyboardController) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(44.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier.size(31.dp).clip(RoundedCornerShape(7.dp)).keyPressGesture("abc", controller),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.Keyboard, contentDescription = "Back to keyboard", tint = colors.fg, modifier = Modifier.size(22.dp))
+        }
+        Box(Modifier.width(1.dp).height(22.dp).background(colors.line))
+        Text("Clipboard", color = colors.fg, fontSize = 24.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
+        HeaderIcon("cliptogglepinselected", colors, controller) {
+            Icon(Icons.Filled.PushPin, contentDescription = "Manage pinned clips", tint = colors.fg, modifier = Modifier.size(27.dp))
+        }
+        HeaderIcon("clipmanage", colors, controller) {
+            Icon(Icons.Filled.Delete, contentDescription = "Manage clips", tint = colors.fg, modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+@Composable
+private fun ManagementHeader(selectedCount: Int, colors: KeyboardColors, controller: KeyboardController) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(44.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        HeaderIcon("clipselectionclear", colors, controller) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Exit selection", tint = colors.fg, modifier = Modifier.size(23.dp))
+        }
+        Box(Modifier.width(1.dp).height(22.dp).background(colors.line))
+        SelectionChip("All", "selectallclips", colors, controller)
+        SelectionChip("Recent", "selectrecentclips", colors, controller)
+        SelectionChip("Pinned", "selectpinnedclips", colors, controller)
+        Text(selectedCount.toString(), color = colors.fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Box(Modifier.width(1.dp).height(18.dp).background(colors.line))
+        Text(
+            "Delete",
+            color = if (selectedCount > 0) colors.fg else colors.fg2,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.keyPressGesture("clipdeleteselected", controller),
+        )
+        Box(Modifier.weight(1f))
+        HeaderIcon("cliptogglepinselected", colors, controller) {
+            Icon(Icons.Filled.PushPin, contentDescription = "Pin selected clips", tint = colors.fg, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+@Composable
+private fun HeaderIcon(
+    action: String,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier.size(32.dp).clip(CircleShape).keyPressGesture(action, controller),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 
@@ -113,99 +193,54 @@ private fun SelectionChip(
 }
 
 @Composable
-private fun ClipGrid(
-    clips: List<ClipItem>,
-    selectedClipIds: List<String>,
-    colors: KeyboardColors,
-    controller: KeyboardController,
-    pinnedSection: Boolean,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        clips.chunked(2).forEach { pair ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                pair.forEach { clip ->
-                    ClipCard(
-                        clip,
-                        selected = selectedClipIds.contains(clip.id),
-                        colors,
-                        controller,
-                        pinnedSection,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (pair.size == 1) Box(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
 private fun ClipCard(
     clip: ClipItem,
     selected: Boolean,
+    managementMode: Boolean,
     colors: KeyboardColors,
     controller: KeyboardController,
-    pinnedSection: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
-            .height(76.dp)
+            .height(104.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(colors.app2)
-            .then(
-                if (selected) Modifier.border(1.dp, colors.accent, RoundedCornerShape(12.dp)) else Modifier
-            )
+            .then(if (selected) Modifier.border(1.dp, colors.accent, RoundedCornerShape(12.dp)) else Modifier)
             .keyPressGesture("clip:${clip.id}", controller)
             .padding(9.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(colors.app.copy(alpha = 0.72f))
-                .keyPressGesture("selectclip:${clip.id}", controller),
-            contentAlignment = Alignment.Center,
-        ) {
+        Text(
+            clip.text,
+            color = colors.fg,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (clip.pinned && !managementMode) {
             Icon(
-                if (selected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                contentDescription = if (selected) "Selected" else "Select clip",
-                tint = if (selected) colors.accent else colors.fg,
-                modifier = Modifier.size(20.dp),
+                Icons.Filled.PushPin,
+                contentDescription = "Pinned",
+                tint = colors.fg2,
+                modifier = Modifier.align(Alignment.BottomEnd).size(15.dp),
             )
         }
-        Column(Modifier.padding(start = 22.dp)) {
-            Text(
-                clip.text,
-                color = colors.fg,
-                fontSize = 12.5.sp,
-                lineHeight = 17.sp,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Row(
-                modifier = Modifier.align(Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+        if (managementMode) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .size(25.dp)
+                    .clip(CircleShape)
+                    .background(colors.app.copy(alpha = 0.72f))
+                    .keyPressGesture("selectclip:${clip.id}", controller),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .keyPressGesture("clipdelete:${clip.id}", controller),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Delete clip", tint = colors.fg2, modifier = Modifier.size(15.dp))
-                }
-                Text(
-                    if (pinnedSection) "unpin" else "pin",
-                    color = if (pinnedSection) colors.accent else colors.fg2,
-                    fontSize = 11.sp,
-                    modifier = Modifier.keyPressGesture("pin:${clip.id}", controller),
+                Icon(
+                    if (selected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                    contentDescription = if (selected) "Selected" else "Select clip",
+                    tint = if (selected) colors.accent else colors.fg,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }

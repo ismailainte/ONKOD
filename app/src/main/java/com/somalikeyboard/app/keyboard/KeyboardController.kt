@@ -106,14 +106,19 @@ class KeyboardController(
             }
             k.startsWith("clip:") -> {
                 val id = k.removePrefix("clip:")
-                if (state.selectedClipIds.isNotEmpty()) {
+                if (state.clipboardManagementMode) {
                     toggleClipSelection(id)
                 } else {
                     state.clips.firstOrNull { it.id == id }?.let { insert(it.text) }
                 }
                 return
             }
+            k == "clipmanage" -> {
+                state.clipboardManagementMode = true
+                return
+            }
             k.startsWith("selectclip:") -> {
+                state.clipboardManagementMode = true
                 toggleClipSelection(k.removePrefix("selectclip:"))
                 return
             }
@@ -131,10 +136,15 @@ class KeyboardController(
             }
             k == "clipselectionclear" -> {
                 state.selectedClipIds.clear()
+                state.clipboardManagementMode = false
                 return
             }
             k == "clipdeleteselected" -> {
                 deleteSelectedClips()
+                return
+            }
+            k == "cliptogglepinselected" -> {
+                togglePinSelectedClips()
                 return
             }
             k.startsWith("pin:") -> {
@@ -243,6 +253,7 @@ class KeyboardController(
     }
 
     private fun selectClips(ids: List<String>) {
+        state.clipboardManagementMode = true
         state.selectedClipIds.clear()
         state.selectedClipIds.addAll(ids)
         showToast("${ids.size} selected")
@@ -257,7 +268,26 @@ class KeyboardController(
         val deleted = state.clips.count { it.id in selected }
         state.clips.removeAll { it.id in selected }
         state.selectedClipIds.clear()
+        state.clipboardManagementMode = false
         showToast("$deleted deleted")
+    }
+
+    private fun togglePinSelectedClips() {
+        if (!state.clipboardManagementMode) {
+            val pinnedIds = state.clips.filter { it.pinned }.map { it.id }
+            selectClips(pinnedIds)
+            return
+        }
+        val selected = state.selectedClipIds.toSet()
+        if (selected.isEmpty()) {
+            showToast("Select clips first")
+            return
+        }
+        val allSelectedArePinned = state.clips.filter { it.id in selected }.all { it.pinned }
+        state.clips.replaceAll { clip ->
+            if (clip.id in selected) clip.copy(pinned = !allSelectedArePinned) else clip
+        }
+        showToast(if (allSelectedArePinned) "Unpinned" else "Pinned")
     }
 
     private fun showToast(msg: String) {
