@@ -85,6 +85,7 @@ fun PreviewScreen() {
             feedback = feedback,
             scope = scope,
             emojiVariantSaver = settings::setEmojiVariant,
+            recentEmojiSaver = settings::setRecentEmojis,
         )
     }
 
@@ -97,6 +98,8 @@ fun PreviewScreen() {
         state.sound = settings.sound
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
+        state.recentEmojis.clear()
+        state.recentEmojis.addAll(settings.recentEmojis())
     }
     LaunchedEffect(state.haptics) { settings.haptics = state.haptics }
     LaunchedEffect(state.sound) { settings.sound = state.sound }

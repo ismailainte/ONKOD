@@ -14,6 +14,7 @@ private const val SPACE_LONG_PRESS_MS = 500L
 private const val SPACE_SWIPE_THRESHOLD_PX = 26f
 private const val BACKSPACE_REPEAT_DELAY_MS = 380L
 private const val BACKSPACE_REPEAT_INTERVAL_MS = 55L
+private const val MAX_RECENT_EMOJIS = 48
 
 /**
  * Port of the `press`/`insert`/`backspace`/`toggleLayout`/`saveClip`/`openClipboard` logic from
@@ -29,6 +30,7 @@ class KeyboardController(
     private val swipeThresholdPx: Float = SPACE_SWIPE_THRESHOLD_PX,
     private val clipboardTextProvider: (() -> String?)? = null,
     private val emojiVariantSaver: ((String, String) -> Unit)? = null,
+    private val recentEmojiSaver: ((List<String>) -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -226,12 +228,22 @@ class KeyboardController(
     fun insertEmoji(emoji: String) {
         feedback.trigger(state.haptics, state.sound)
         insert(emoji)
+        rememberRecentEmoji(emoji)
     }
 
     fun selectEmojiVariant(base: String, variant: String) {
         state.preferredEmojiVariants[base] = variant
         emojiVariantSaver?.invoke(base, variant)
         insertEmoji(variant)
+    }
+
+    private fun rememberRecentEmoji(emoji: String) {
+        state.recentEmojis.remove(emoji)
+        state.recentEmojis.add(0, emoji)
+        while (state.recentEmojis.size > MAX_RECENT_EMOJIS) {
+            state.recentEmojis.removeAt(state.recentEmojis.lastIndex)
+        }
+        recentEmojiSaver?.invoke(state.recentEmojis.toList())
     }
 
     private fun backspace() {

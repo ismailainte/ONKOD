@@ -67,7 +67,11 @@ private data class EmojiVariantPicker(val base: String, val variants: List<Strin
 @Composable
 fun EmojiPage(state: KeyboardState, colors: KeyboardColors, controller: KeyboardController) {
     var variantPicker by remember { mutableStateOf<EmojiVariantPicker?>(null) }
-    val displayEmojis = EmojiVariants.displayForCategory(state.category, state.preferredEmojiVariants)
+    val displayEmojis = EmojiVariants.displayForCategory(
+        state.category,
+        state.preferredEmojiVariants,
+        state.recentEmojis,
+    )
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

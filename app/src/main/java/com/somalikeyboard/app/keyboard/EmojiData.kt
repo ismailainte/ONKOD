@@ -3,11 +3,7 @@ package com.somalikeyboard.app.keyboard
 /** Emoji lists generated from the Unicode Emoji 17.0 fully-qualified emoji-test data. */
 object EmojiData {
 
-    val recent = listOf(
-        "😀", "👍", "❤️", "😂", "🙏", "😍", "🎉", "😊", "✅", "💯", "🥰", "😅",
-        "🙌", "👏", "😎", "🤣", "😘", "😭", "💔", "🤔", "🤩", "😋", "🤲", "👌",
-        "💪", "✨", "💙", "💚", "💛", "🫶",
-    )
+    val recent = emptyList<String>()
 
     val smiley = listOf(
         "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "🙃", "🫠", "😉",

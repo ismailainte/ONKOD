@@ -7,6 +7,7 @@ private const val PREFS_NAME = "somali_keyboard_settings"
 private const val KEY_HAPTICS = "haptics"
 private const val KEY_SOUND = "sound"
 private const val KEY_EMOJI_VARIANTS = "emoji_variants"
+private const val KEY_RECENT_EMOJIS = "recent_emojis"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -42,6 +43,16 @@ class SettingsStore(context: Context) {
         variants[base] = variant
         val encoded = variants.entries.joinToString("\n") { (key, value) -> "$key\t$value" }
         prefs.edit().putString(KEY_EMOJI_VARIANTS, encoded).apply()
+    }
+
+    fun recentEmojis(): List<String> =
+        prefs.getString(KEY_RECENT_EMOJIS, "").orEmpty()
+            .lineSequence()
+            .filter { it.isNotEmpty() }
+            .toList()
+
+    fun setRecentEmojis(emojis: List<String>) {
+        prefs.edit().putString(KEY_RECENT_EMOJIS, emojis.joinToString("\n")).apply()
     }
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {

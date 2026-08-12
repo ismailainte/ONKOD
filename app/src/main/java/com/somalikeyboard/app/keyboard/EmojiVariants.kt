@@ -13,7 +13,10 @@ object EmojiVariants {
     fun displayForCategory(
         category: EmojiCategory,
         preferredVariants: Map<String, String>,
+        recentEmojis: List<String>,
     ): List<String> {
+        if (category == EmojiCategory.RECENT) return recentEmojis
+
         val seen = LinkedHashSet<String>()
         val display = mutableListOf<String>()
         EmojiData.forCategory(category).forEach { emoji ->
@@ -32,7 +35,9 @@ object EmojiVariants {
 
     fun variantsFor(category: EmojiCategory, emoji: String): List<String> {
         val base = baseFor(emoji)
-        val variants = variantsByCategory[category]?.get(base).orEmpty()
+        val variants = variantsByCategory[category]?.get(base)
+            ?: variantsByCategory.values.firstNotNullOfOrNull { it[base] }
+            ?: emptyList()
         return variants.takeIf { it.size > 1 }.orEmpty()
     }
 }
