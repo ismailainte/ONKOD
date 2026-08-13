@@ -386,7 +386,8 @@ class KeyboardController(
         if (clip.text == "Image" && clip.imagePath == null) return false
         val key = clip.contentKey()
         val existingIndex = state.clips.indexOfFirst { it.contentKey() == key }
-        if (recommendForSuggestion) {
+        val alreadyUsed = key in state.usedRecommendationClipIds
+        if (recommendForSuggestion && !alreadyUsed) {
             state.usedRecommendationClipIds.remove(key)
             usedRecommendationSaver?.invoke(state.usedRecommendationClipIds.toList())
             state.clipboardSuggestionSuppressed = false
@@ -399,6 +400,7 @@ class KeyboardController(
                 createdAt = System.currentTimeMillis(),
             )
             normalizeAndSaveClips()
+            if (alreadyUsed) state.clipboardSuggestionSuppressed = true
             return true
         }
         state.clips.add(0, clip)
