@@ -129,11 +129,11 @@ class KeyboardController(
             }
             k == "cliplatest" -> {
                 state.clips
-                    .filterNot { it.id in state.usedRecommendationClipIds }
+                    .filterNot { it.contentKey() in state.usedRecommendationClipIds }
                     .maxByOrNull { it.createdAt }
                     ?.let {
                         insertClip(it)
-                        markRecommendationUsed(it.id)
+                        markRecommendationUsed(it)
                     }
                 return
             }
@@ -484,12 +484,13 @@ class KeyboardController(
         }
     }
 
-    private fun markRecommendationUsed(id: String) {
-        if (id in state.usedRecommendationClipIds) return
-        state.usedRecommendationClipIds.add(0, id)
-        val liveIds = state.clips.map { it.id }.toSet()
+    private fun markRecommendationUsed(clip: ClipItem) {
+        val key = clip.contentKey()
+        if (key in state.usedRecommendationClipIds) return
+        state.usedRecommendationClipIds.add(0, key)
+        val liveKeys = state.clips.map { it.contentKey() }.toSet()
         val normalized = state.usedRecommendationClipIds
-            .filter { it in liveIds }
+            .filter { it in liveKeys }
             .distinct()
         if (state.usedRecommendationClipIds.toList() != normalized) {
             state.usedRecommendationClipIds.clear()

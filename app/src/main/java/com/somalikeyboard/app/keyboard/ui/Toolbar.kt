@@ -43,7 +43,7 @@ fun Toolbar(
         state.textShortcutToken.isNotEmpty() && it.shortcut.startsWith(state.textShortcutToken, ignoreCase = true)
     }
     val latestClip = state.clips
-        .filterNot { it.id in state.usedRecommendationClipIds }
+        .filterNot { (it.imagePath ?: it.text) in state.usedRecommendationClipIds }
         .maxByOrNull { it.createdAt }
     Row(
         modifier = modifier
