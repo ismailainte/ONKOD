@@ -300,8 +300,6 @@ private fun ClipCard(
                         .height(86.dp)
                         .clip(RoundedCornerShape(8.dp)),
                 )
-            } else {
-                Text("Image", color = colors.fg, fontSize = 14.sp)
             }
         } else {
             Text(

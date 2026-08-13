@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.util.Base64
 import com.somalikeyboard.app.keyboard.ClipItem
 import com.somalikeyboard.app.keyboard.TextShortcut
+import java.io.File
 
 private const val PREFS_NAME = "somali_keyboard_settings"
 private const val KEY_HAPTICS = "haptics"
@@ -108,13 +109,17 @@ class SettingsStore(context: Context) {
                     }
                     6 -> {
                         val text = decode(parts[3]).orEmpty()
+                        val imagePath = decode(parts[4]).orEmpty()
+                        val mimeType = decode(parts[5]).orEmpty()
+                        if (text == "Image" && imagePath.isEmpty()) return@mapNotNull null
+                        if (imagePath.isNotEmpty() && !File(imagePath).exists()) return@mapNotNull null
                         ClipItem(
                             id = parts[0],
                             text = text,
                             pinned = parts[2] == "1",
                             createdAt = parts[1].toLongOrNull() ?: System.currentTimeMillis(),
-                            imagePath = decode(parts[4]),
-                            mimeType = decode(parts[5]),
+                            imagePath = imagePath.takeIf { it.isNotEmpty() },
+                            mimeType = mimeType.takeIf { it.isNotEmpty() },
                         )
                     }
                     else -> null
@@ -123,7 +128,14 @@ class SettingsStore(context: Context) {
             .toList()
 
     fun setClips(clips: List<ClipItem>) {
-        val encoded = clips.joinToString("\n") { clip ->
+        val validClips = clips.filter { clip ->
+            when {
+                clip.imagePath != null -> File(clip.imagePath).exists()
+                clip.text == "Image" -> false
+                else -> clip.text.isNotBlank()
+            }
+        }
+        val encoded = validClips.joinToString("\n") { clip ->
             val text = encode(clip.text)
             val imagePath = encode(clip.imagePath.orEmpty())
             val mimeType = encode(clip.mimeType.orEmpty())
@@ -134,6 +146,13 @@ class SettingsStore(context: Context) {
 
     fun mergeAndSetClips(clips: List<ClipItem>) {
         val merged = (clips + clips())
+            .filter { clip ->
+                when {
+                    clip.imagePath != null -> File(clip.imagePath).exists()
+                    clip.text == "Image" -> false
+                    else -> clip.text.isNotBlank()
+                }
+            }
             .distinctBy { it.imagePath ?: it.text }
             .sortedByDescending { it.createdAt }
         setClips(merged)

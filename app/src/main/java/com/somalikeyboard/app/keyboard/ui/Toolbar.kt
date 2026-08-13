@@ -45,6 +45,7 @@ fun Toolbar(
     val latestClip = state.clips
         .takeUnless { state.clipboardSuggestionSuppressed }
         .orEmpty()
+        .filterNot { it.text == "Image" && it.imagePath == null }
         .filterNot { (it.imagePath ?: it.text) in state.usedRecommendationClipIds }
         .maxByOrNull { it.createdAt }
     Row(

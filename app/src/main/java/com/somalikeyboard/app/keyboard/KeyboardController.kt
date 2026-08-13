@@ -370,7 +370,7 @@ class KeyboardController(
             return saveClip(imageClip, recommendForSuggestion)
         }
         val text = clipboardTextProvider?.invoke()?.trim().orEmpty()
-        if (text.isEmpty()) return false
+        if (text.isEmpty() || text == "Image") return false
         return saveTextClip(text, recommendForSuggestion)
     }
 
@@ -383,6 +383,7 @@ class KeyboardController(
     }
 
     private fun saveClip(clip: ClipItem, recommendForSuggestion: Boolean = true): Boolean {
+        if (clip.text == "Image" && clip.imagePath == null) return false
         val key = clip.contentKey()
         val existingIndex = state.clips.indexOfFirst { it.contentKey() == key }
         if (recommendForSuggestion) {
@@ -462,10 +463,11 @@ class KeyboardController(
     }
 
     fun normalizeAndSaveClips() {
-        val pinned = state.clips
+        val valid = state.clips.filterNot { it.text == "Image" && it.imagePath == null }
+        val pinned = valid
             .filter { it.pinned }
             .sortedByDescending { it.createdAt }
-        val unpinned = state.clips
+        val unpinned = valid
             .filter { !it.pinned }
             .sortedByDescending { it.createdAt }
         val normalized = (unpinned + pinned).sortedByDescending { it.createdAt }
