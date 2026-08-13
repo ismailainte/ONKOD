@@ -70,6 +70,7 @@ class KeyboardState {
     val preferredEmojiVariants = mutableStateMapOf<String, String>()
     val recentEmojis = mutableStateListOf<String>()
     val textShortcuts = mutableStateListOf<TextShortcut>()
+    var textShortcutToken by mutableStateOf("")
     var systemDark by mutableStateOf(true)
     var themeOverride by mutableStateOf<ThemeMode?>(null)
     var page by mutableStateOf(Page.ABC)

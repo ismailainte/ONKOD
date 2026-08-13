@@ -39,6 +39,9 @@ fun Toolbar(
     modifier: Modifier = Modifier,
 ) {
     val chipBackground = Color(0.5f, 0.5f, 0.5f, 0.18f)
+    val textShortcut = state.textShortcuts.firstOrNull {
+        state.textShortcutToken.isNotEmpty() && it.shortcut.startsWith(state.textShortcutToken, ignoreCase = true)
+    }
     val latestClip = state.clips
         .filterNot { it.id in state.usedRecommendationClipIds }
         .maxByOrNull { it.createdAt }
@@ -50,11 +53,32 @@ fun Toolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            ToolbarIconChip("emoji", controller, chipBackground) {
-                Icon(Icons.Filled.Mood, contentDescription = "Emoji", tint = colors.fg, modifier = Modifier.size(18.dp))
+            if (textShortcut != null) {
+                Text(
+                    textShortcut.shortcut,
+                    color = colors.fg,
+                    fontSize = 20.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                ToolbarIconChip("emoji", controller, chipBackground) {
+                    Icon(Icons.Filled.Mood, contentDescription = "Emoji", tint = colors.fg, modifier = Modifier.size(18.dp))
+                }
             }
         }
-        if (latestClip != null) {
+        if (textShortcut != null) {
+            Box(Modifier.weight(2f), contentAlignment = Alignment.Center) {
+                Text(
+                    textShortcut.phrase,
+                    color = colors.fg,
+                    fontSize = 18.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.keyPressGesture("shortcut:${textShortcut.id}", controller),
+                )
+            }
+        } else if (latestClip != null) {
             Box(Modifier.weight(2f), contentAlignment = Alignment.Center) {
                 Row(
                     modifier = Modifier
@@ -99,8 +123,18 @@ fun Toolbar(
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            ToolbarIconChip("clipboard", controller, chipBackground) {
-                Icon(Icons.Filled.ContentPaste, contentDescription = "Clipboard", tint = colors.fg, modifier = Modifier.size(19.dp))
+            if (textShortcut != null) {
+                Text(
+                    textShortcut.shortcut,
+                    color = colors.fg,
+                    fontSize = 20.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                ToolbarIconChip("clipboard", controller, chipBackground) {
+                    Icon(Icons.Filled.ContentPaste, contentDescription = "Clipboard", tint = colors.fg, modifier = Modifier.size(19.dp))
+                }
             }
         }
     }

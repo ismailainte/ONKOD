@@ -123,6 +123,10 @@ class KeyboardController(
                 }
                 return
             }
+            k.startsWith("shortcut:") -> {
+                acceptTextShortcut(k.removePrefix("shortcut:"))
+                return
+            }
             k == "cliplatest" -> {
                 state.clips
                     .filterNot { it.id in state.usedRecommendationClipIds }
@@ -247,6 +251,7 @@ class KeyboardController(
     private fun insert(text: String) {
         target.insert(text)
         state.charCount = target.length
+        refreshTextShortcutSuggestion()
     }
 
     private fun insertBoundary(id: String) {
@@ -262,7 +267,17 @@ class KeyboardController(
         val match = state.textShortcuts.firstOrNull { it.shortcut == token } ?: return false
         target.replaceBeforeCursor(token.length, match.phrase)
         state.charCount = target.length
+        state.textShortcutToken = ""
         return true
+    }
+
+    private fun acceptTextShortcut(id: String) {
+        val shortcut = state.textShortcuts.firstOrNull { it.id == id } ?: return
+        val token = currentTextShortcutToken()
+        if (token.isEmpty()) return
+        target.replaceBeforeCursor(token.length, shortcut.phrase)
+        state.charCount = target.length
+        state.textShortcutToken = ""
     }
 
     fun addTextShortcut(shortcut: String, phrase: String): Boolean {
@@ -320,6 +335,16 @@ class KeyboardController(
     private fun backspace() {
         target.backspace()
         state.charCount = target.length
+        refreshTextShortcutSuggestion()
+    }
+
+    private fun refreshTextShortcutSuggestion() {
+        state.textShortcutToken = currentTextShortcutToken()
+    }
+
+    private fun currentTextShortcutToken(): String {
+        val before = target.textBeforeCursor(96)
+        return before.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
     }
 
     private fun toggleLayout() {
