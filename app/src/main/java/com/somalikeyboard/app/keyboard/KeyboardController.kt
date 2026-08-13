@@ -34,6 +34,7 @@ class KeyboardController(
     private val recentEmojiSaver: ((List<String>) -> Unit)? = null,
     private val clipboardSaver: ((List<ClipItem>) -> Unit)? = null,
     private val usedRecommendationSaver: ((List<String>) -> Unit)? = null,
+    private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -41,6 +42,8 @@ class KeyboardController(
 
     private var spaceDownX: Float? = null
     private var spaceLongPressed = false
+
+    private val shortcutBoundaries = setOf("space", "enter", ".", ",", "!", "?", ":", ";")
 
     fun onKeyDown(id: String, x: Float) {
         feedback.trigger(state.haptics, state.sound)
@@ -82,7 +85,7 @@ class KeyboardController(
                 if (abs(dx) > swipeThresholdPx) {
                     toggleLayout()
                 } else {
-                    insert(" ")
+                    insertBoundary("space")
                     if (state.shift == ShiftState.SINGLE) state.shift = ShiftState.NONE
                 }
             }
@@ -229,8 +232,7 @@ class KeyboardController(
         }
 
         when (k) {
-            "space" -> insert(" ")
-            "enter" -> insert("\n")
+            in shortcutBoundaries -> insertBoundary(k)
             else -> {
                 val mapped = ENGLISH_DIGRAPH_MAP[k]
                 val out = if (state.lang == Lang.EN && mapped != null) mapped else k
@@ -245,6 +247,53 @@ class KeyboardController(
     private fun insert(text: String) {
         target.insert(text)
         state.charCount = target.length
+    }
+
+    private fun insertBoundary(id: String) {
+        expandTextShortcut()
+        insert(if (id == "space") " " else if (id == "enter") "\n" else id)
+    }
+
+    private fun expandTextShortcut(): Boolean {
+        if (state.textShortcuts.isEmpty()) return false
+        val before = target.textBeforeCursor(96)
+        val token = before.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
+        if (token.isEmpty()) return false
+        val match = state.textShortcuts.firstOrNull { it.shortcut == token } ?: return false
+        target.replaceBeforeCursor(token.length, match.phrase)
+        state.charCount = target.length
+        return true
+    }
+
+    fun addTextShortcut(shortcut: String, phrase: String): Boolean {
+        val cleanShortcut = shortcut.trim()
+        val cleanPhrase = phrase.trim()
+        if (cleanShortcut.isEmpty() || cleanPhrase.isEmpty()) {
+            showToast("Add shortcut and text")
+            return false
+        }
+        val updated = TextShortcut(
+            id = state.textShortcuts.firstOrNull { it.shortcut == cleanShortcut }?.id ?: "ts${System.currentTimeMillis()}",
+            shortcut = cleanShortcut,
+            phrase = cleanPhrase,
+        )
+        val next = state.textShortcuts
+            .filterNot { it.shortcut == cleanShortcut }
+            .toMutableList()
+        next.add(0, updated)
+        state.textShortcuts.clear()
+        state.textShortcuts.addAll(next)
+        textShortcutsSaver?.invoke(next)
+        showToast("Shortcut saved")
+        return true
+    }
+
+    fun deleteTextShortcut(id: String) {
+        val removed = state.textShortcuts.removeAll { it.id == id }
+        if (removed) {
+            textShortcutsSaver?.invoke(state.textShortcuts.toList())
+            showToast("Shortcut deleted")
+        }
     }
 
     fun insertEmoji(emoji: String) {

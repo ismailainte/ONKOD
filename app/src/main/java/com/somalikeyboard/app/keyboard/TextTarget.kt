@@ -19,6 +19,8 @@ interface TextTarget {
     val length: Int
     fun insert(text: String)
     fun insertImage(imagePath: String, mimeType: String)
+    fun textBeforeCursor(maxChars: Int): String
+    fun replaceBeforeCursor(deleteChars: Int, replacement: String)
     fun backspace()
 
     /** Whole current field contents, used by the "save current draft as a clip" feature. */
@@ -74,6 +76,21 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         refreshCount()
     }
 
+    override fun textBeforeCursor(maxChars: Int): String =
+        service.currentInputConnection
+            ?.getTextBeforeCursor(maxChars, 0)
+            ?.toString()
+            .orEmpty()
+
+    override fun replaceBeforeCursor(deleteChars: Int, replacement: String) {
+        val ic = service.currentInputConnection ?: return
+        if (deleteChars > 0) {
+            ic.deleteSurroundingText(deleteChars, 0)
+        }
+        ic.commitText(replacement, 1)
+        refreshCount()
+    }
+
     override fun backspace() {
         val ic = service.currentInputConnection ?: return
         val selected = ic.getSelectedText(0)
@@ -112,6 +129,21 @@ class LocalTextTarget(private val fieldState: MutableState<TextFieldValue>) : Te
 
     override fun insertImage(imagePath: String, mimeType: String) {
         insert("[image]")
+    }
+
+    override fun textBeforeCursor(maxChars: Int): String {
+        val cur = fieldState.value
+        val start = cur.selection.start.coerceIn(0, cur.text.length)
+        return cur.text.substring(0, start).takeLast(maxChars)
+    }
+
+    override fun replaceBeforeCursor(deleteChars: Int, replacement: String) {
+        val cur = fieldState.value
+        val start = cur.selection.start.coerceIn(0, cur.text.length)
+        val end = cur.selection.end.coerceIn(0, cur.text.length)
+        val deleteStart = (start - deleteChars).coerceAtLeast(0)
+        val newText = cur.text.substring(0, deleteStart) + replacement + cur.text.substring(end)
+        fieldState.value = TextFieldValue(newText, TextRange(deleteStart + replacement.length))
     }
 
     override fun backspace() {

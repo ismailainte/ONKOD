@@ -45,6 +45,12 @@ data class ClipItem(
     val mimeType: String? = null,
 )
 
+data class TextShortcut(
+    val id: String,
+    val shortcut: String,
+    val phrase: String,
+)
+
 /**
  * Mirrors the `state` object of the original design's Component class
  * (Somali Keyboard.dc.html) so the interaction logic can be ported 1:1.
@@ -63,6 +69,7 @@ class KeyboardState {
     var category by mutableStateOf(EmojiCategory.SMILEY)
     val preferredEmojiVariants = mutableStateMapOf<String, String>()
     val recentEmojis = mutableStateListOf<String>()
+    val textShortcuts = mutableStateListOf<TextShortcut>()
     var systemDark by mutableStateOf(true)
     var themeOverride by mutableStateOf<ThemeMode?>(null)
     var page by mutableStateOf(Page.ABC)

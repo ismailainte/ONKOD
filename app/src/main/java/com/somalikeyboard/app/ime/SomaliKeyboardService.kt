@@ -67,6 +67,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             recentEmojiSaver = settings::setRecentEmojis,
             clipboardSaver = settings::mergeAndSetClips,
             usedRecommendationSaver = settings::setUsedRecommendationClipIds,
+            textShortcutsSaver = settings::setTextShortcuts,
         )
         syncSettings()
         controller.syncSystemClipboard()
@@ -114,6 +115,8 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()
         state.recentEmojis.addAll(settings.recentEmojis())
+        state.textShortcuts.clear()
+        state.textShortcuts.addAll(settings.textShortcuts())
         state.usedRecommendationClipIds.clear()
         state.usedRecommendationClipIds.addAll(settings.usedRecommendationClipIds())
         state.clips.clear()

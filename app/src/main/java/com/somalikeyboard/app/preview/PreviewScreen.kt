@@ -27,11 +27,16 @@ import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.SignalCellularAlt
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -52,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.somalikeyboard.app.keyboard.EnterMode
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
@@ -87,6 +93,8 @@ fun PreviewScreen() {
             emojiVariantSaver = settings::setEmojiVariant,
             recentEmojiSaver = settings::setRecentEmojis,
             clipboardSaver = settings::mergeAndSetClips,
+            usedRecommendationSaver = settings::setUsedRecommendationClipIds,
+            textShortcutsSaver = settings::setTextShortcuts,
         )
     }
 
@@ -101,6 +109,10 @@ fun PreviewScreen() {
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()
         state.recentEmojis.addAll(settings.recentEmojis())
+        state.textShortcuts.clear()
+        state.textShortcuts.addAll(settings.textShortcuts())
+        state.usedRecommendationClipIds.clear()
+        state.usedRecommendationClipIds.addAll(settings.usedRecommendationClipIds())
         state.clips.clear()
         state.clips.addAll(settings.clips())
         controller.normalizeAndSaveClips()
@@ -120,6 +132,12 @@ fun PreviewScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         EnableKeyboardBanner(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
+        TextShortcutsSettings(
+            state = state,
+            controller = controller,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
 
         Spacer(Modifier.height(16.dp))
 
@@ -141,6 +159,141 @@ fun PreviewScreen() {
                     modifier = Modifier.weight(1f),
                 )
                 KeyboardScreen(state = state, controller = controller)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TextShortcutsSettings(
+    state: KeyboardState,
+    controller: KeyboardController,
+    modifier: Modifier = Modifier,
+) {
+    var shortcut by remember { mutableStateOf("") }
+    var phrase by remember { mutableStateOf("") }
+    var showAddDialog by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF1C1C1E))
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFFAEAEB2), modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(12.dp))
+            Text("Text shortcuts", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Box(
+                Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .clickable { showAddDialog = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Add shortcut", tint = Color.White, modifier = Modifier.size(27.dp))
+            }
+            Box(
+                Modifier
+                    .size(42.dp)
+                    .clip(CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = "Delete shortcuts", tint = Color(0xFF8E8E93), modifier = Modifier.size(25.dp))
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            "Create shortcuts for frequently used phrases. Type a shortcut and press space to expand it.",
+            color = Color(0xFF8E8E93),
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+        )
+        if (state.textShortcuts.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.textShortcuts.forEach { item ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFF2C2C2E))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(item.shortcut, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(item.phrase, color = Color(0xFFAEAEB2), fontSize = 12.sp, maxLines = 1)
+                        }
+                        Box(
+                            Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .clickable { controller.deleteTextShortcut(item.id) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Delete shortcut", tint = Color.White, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        Dialog(onDismissRequest = { showAddDialog = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Color(0xFF242426))
+                    .padding(horizontal = 26.dp, vertical = 24.dp),
+            ) {
+                Text("Add shortcut", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(20.dp))
+                OutlinedTextField(
+                    value = shortcut,
+                    onValueChange = { shortcut = it },
+                    label = { Text("Shortcut") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = phrase,
+                    onValueChange = { phrase = it },
+                    label = { Text("Expanded phrase") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(22.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { showAddDialog = false }) {
+                        Text("Cancel", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Box(Modifier.width(1.dp).height(26.dp).background(Color(0xFF4A4A4C)))
+                    TextButton(
+                        enabled = shortcut.isNotBlank() && phrase.isNotBlank(),
+                        onClick = {
+                            if (controller.addTextShortcut(shortcut, phrase)) {
+                                shortcut = ""
+                                phrase = ""
+                                showAddDialog = false
+                            }
+                        },
+                    ) {
+                        Text(
+                            "Add",
+                            color = if (shortcut.isNotBlank() && phrase.isNotBlank()) Color.White else Color(0xFF8E8E93),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
             }
         }
     }

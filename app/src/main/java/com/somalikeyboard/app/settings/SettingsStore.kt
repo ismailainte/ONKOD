@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
 import com.somalikeyboard.app.keyboard.ClipItem
+import com.somalikeyboard.app.keyboard.TextShortcut
 
 private const val PREFS_NAME = "somali_keyboard_settings"
 private const val KEY_HAPTICS = "haptics"
@@ -12,6 +13,7 @@ private const val KEY_EMOJI_VARIANTS = "emoji_variants"
 private const val KEY_RECENT_EMOJIS = "recent_emojis"
 private const val KEY_CLIPS = "clips"
 private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
+private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -67,6 +69,26 @@ class SettingsStore(context: Context) {
 
     fun setUsedRecommendationClipIds(ids: List<String>) {
         prefs.edit().putString(KEY_USED_RECOMMENDATION_CLIPS, ids.joinToString("\n")).apply()
+    }
+
+    fun textShortcuts(): List<TextShortcut> =
+        prefs.getString(KEY_TEXT_SHORTCUTS, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { line ->
+                val parts = line.split('\t')
+                if (parts.size != 3) return@mapNotNull null
+                val shortcut = decode(parts[1]).orEmpty()
+                val phrase = decode(parts[2]).orEmpty()
+                if (shortcut.isBlank() || phrase.isBlank()) return@mapNotNull null
+                TextShortcut(parts[0], shortcut, phrase)
+            }
+            .toList()
+
+    fun setTextShortcuts(shortcuts: List<TextShortcut>) {
+        val encoded = shortcuts.joinToString("\n") { item ->
+            "${item.id}\t${encode(item.shortcut)}\t${encode(item.phrase)}"
+        }
+        prefs.edit().putString(KEY_TEXT_SHORTCUTS, encoded).apply()
     }
 
     fun clips(): List<ClipItem> =
