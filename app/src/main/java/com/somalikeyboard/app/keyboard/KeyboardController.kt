@@ -374,6 +374,12 @@ class KeyboardController(
         return saveTextClip(text, recommendForSuggestion)
     }
 
+    fun saveExternalClip(
+        clip: ClipItem,
+        recommendForSuggestion: Boolean = false,
+        updateExistingTimestamp: Boolean = false,
+    ): Boolean = saveClip(clip, recommendForSuggestion, updateExistingTimestamp)
+
     /** Returns true if a new clip was actually appended. */
     private fun saveTextClip(text: String, recommendForSuggestion: Boolean = true): Boolean {
         return saveClip(
@@ -382,7 +388,11 @@ class KeyboardController(
         )
     }
 
-    private fun saveClip(clip: ClipItem, recommendForSuggestion: Boolean = true): Boolean {
+    private fun saveClip(
+        clip: ClipItem,
+        recommendForSuggestion: Boolean = true,
+        updateExistingTimestamp: Boolean = true,
+    ): Boolean {
         if (clip.text == "Image" && clip.imagePath == null) return false
         val key = clip.contentKey()
         val existingIndex = state.clips.indexOfFirst { it.contentKey() == key }
@@ -397,7 +407,7 @@ class KeyboardController(
             state.clips[existingIndex] = clip.copy(
                 id = existing.id,
                 pinned = existing.pinned,
-                createdAt = System.currentTimeMillis(),
+                createdAt = if (updateExistingTimestamp) System.currentTimeMillis() else existing.createdAt,
             )
             normalizeAndSaveClips()
             if (alreadyUsed) state.clipboardSuggestionSuppressed = true

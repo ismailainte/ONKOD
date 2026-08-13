@@ -67,7 +67,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             feedback = feedback,
             scope = serviceScope,
             clipboardTextProvider = ::readClipboardText,
-            clipboardImageProvider = ::readClipboardImage,
+            clipboardImageProvider = ::readPrimaryClipboardImage,
             emojiVariantSaver = settings::setEmojiVariant,
             recentEmojiSaver = settings::setRecentEmojis,
             clipboardSaver = settings::mergeAndSetClips,
@@ -75,6 +75,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             textShortcutsSaver = settings::setTextShortcuts,
         )
         syncSettings()
+        importScreenshotsToClipboard()
         controller.syncSystemClipboard()
         controller.normalizeAndSaveClips()
         settings.registerListener(prefsListener)
@@ -98,6 +99,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.toast = ""
         state.defaultEnterMode = enterModeFor(info)
         target.refreshCount()
+        importScreenshotsToClipboard()
         controller.syncSystemClipboard()
     }
 
@@ -145,10 +147,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             ?.takeIf { it.isNotEmpty() }
     }
 
-    private fun readClipboardImage(): ClipItem? {
-        return readPrimaryClipboardImage() ?: readLatestScreenshotImage()
-    }
-
     private fun readPrimaryClipboardImage(): ClipItem? {
         val clip = clipboardManager.primaryClip ?: return null
         if (clip.itemCount == 0) return null
@@ -165,10 +163,18 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             }
     }
 
-    private fun readLatestScreenshotImage(): ClipItem? {
-        if (!hasImageReadPermission()) return null
-        val nowSeconds = System.currentTimeMillis() / 1000
-        val minDateAdded = nowSeconds - SCREENSHOT_LOOKBACK_SECONDS
+    private fun importScreenshotsToClipboard() {
+        readScreenshotImages().forEachIndexed { index, clip ->
+            controller.saveExternalClip(
+                clip = clip,
+                recommendForSuggestion = index == 0,
+                updateExistingTimestamp = false,
+            )
+        }
+    }
+
+    private fun readScreenshotImages(): List<ClipItem> {
+        if (!hasImageReadPermission()) return emptyList()
         val projection = mutableListOf(
             MediaStore.Images.Media._ID,
             MediaStore.Images.Media.DATE_ADDED,
@@ -179,13 +185,12 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             projection.add(MediaStore.Images.Media.RELATIVE_PATH)
         }
         val uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        val selection = "${MediaStore.Images.Media.DATE_ADDED}>=?"
-        val selectionArgs = arrayOf(minDateAdded.toString())
         val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
 
         return runCatching {
-            contentResolver.query(uri, projection.toTypedArray(), selection, selectionArgs, sortOrder)?.use { cursor ->
+            contentResolver.query(uri, projection.toTypedArray(), null, null, sortOrder)?.use { cursor ->
                 val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+                val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
                 val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
                 val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
                 val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -193,6 +198,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                 } else {
                     -1
                 }
+                val screenshots = mutableListOf<ClipItem>()
                 while (cursor.moveToNext()) {
                     val displayName = cursor.getString(nameColumn).orEmpty()
                     val relativePath = if (pathColumn >= 0) cursor.getString(pathColumn).orEmpty() else ""
@@ -200,16 +206,17 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                     val mimeType = cursor.getString(mimeColumn)?.takeIf { it.startsWith("image/") } ?: "image/png"
                     val imageUri = ContentUris.withAppendedId(uri, cursor.getLong(idColumn))
                     val imageFile = cacheClipboardImage(imageUri, mimeType) ?: continue
-                    return@use ClipItem(
+                    screenshots.add(ClipItem(
                         id = "img_${imageFile.nameWithoutExtension}",
                         text = "Image",
+                        createdAt = (cursor.getLong(dateColumn) * 1000).coerceAtLeast(1L),
                         imagePath = imageFile.absolutePath,
                         mimeType = mimeType,
-                    )
+                    ))
                 }
-                null
+                screenshots
             }
-        }.getOrNull()
+        }.getOrNull().orEmpty()
     }
 
     private fun hasImageReadPermission(): Boolean {
@@ -268,10 +275,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         val file = File(dir, "$hash.$ext")
         if (!file.exists()) file.writeBytes(bytes)
         return file
-    }
-
-    private companion object {
-        private const val SCREENSHOT_LOOKBACK_SECONDS = 10 * 60L
     }
 
     /** A real keyboard should show a search glyph when the focused field asked for one. */
