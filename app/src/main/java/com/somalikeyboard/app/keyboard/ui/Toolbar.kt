@@ -43,6 +43,8 @@ fun Toolbar(
         state.textShortcutToken.isNotEmpty() && it.shortcut.startsWith(state.textShortcutToken, ignoreCase = true)
     }
     val latestClip = state.clips
+        .takeUnless { state.clipboardSuggestionSuppressed }
+        .orEmpty()
         .filterNot { (it.imagePath ?: it.text) in state.usedRecommendationClipIds }
         .maxByOrNull { it.createdAt }
     Row(

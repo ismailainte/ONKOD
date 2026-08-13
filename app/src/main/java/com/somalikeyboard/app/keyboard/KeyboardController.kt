@@ -134,6 +134,7 @@ class KeyboardController(
                     ?.let {
                         insertClip(it)
                         markRecommendationUsed(it)
+                        state.clipboardSuggestionSuppressed = true
                     }
                 return
             }
@@ -278,6 +279,7 @@ class KeyboardController(
         target.replaceBeforeCursor(token.length, shortcut.phrase)
         state.charCount = target.length
         state.textShortcutToken = ""
+        state.clipboardSuggestionSuppressed = true
     }
 
     fun addTextShortcut(shortcut: String, phrase: String): Boolean {
@@ -380,6 +382,7 @@ class KeyboardController(
     private fun saveClip(clip: ClipItem): Boolean {
         if (state.clips.any { it.contentKey() == clip.contentKey() }) return false
         state.clips.add(0, clip)
+        state.clipboardSuggestionSuppressed = false
         normalizeAndSaveClips()
         return true
     }
