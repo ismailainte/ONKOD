@@ -43,7 +43,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
-        controller.syncSystemClipboard()
+        controller.syncSystemClipboard(recommendForSuggestion = false)
     }
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->

@@ -365,24 +365,42 @@ class KeyboardController(
         return saveTextClip(text)
     }
 
-    fun syncSystemClipboard(): Boolean {
+    fun syncSystemClipboard(recommendForSuggestion: Boolean = true): Boolean {
         clipboardImageProvider?.invoke()?.let { imageClip ->
-            return saveClip(imageClip)
+            return saveClip(imageClip, recommendForSuggestion)
         }
         val text = clipboardTextProvider?.invoke()?.trim().orEmpty()
         if (text.isEmpty()) return false
-        return saveTextClip(text)
+        return saveTextClip(text, recommendForSuggestion)
     }
 
     /** Returns true if a new clip was actually appended. */
-    private fun saveTextClip(text: String): Boolean {
-        return saveClip(ClipItem("c" + System.currentTimeMillis(), text, createdAt = System.currentTimeMillis()))
+    private fun saveTextClip(text: String, recommendForSuggestion: Boolean = true): Boolean {
+        return saveClip(
+            ClipItem("c" + System.currentTimeMillis(), text, createdAt = System.currentTimeMillis()),
+            recommendForSuggestion,
+        )
     }
 
-    private fun saveClip(clip: ClipItem): Boolean {
-        if (state.clips.any { it.contentKey() == clip.contentKey() }) return false
+    private fun saveClip(clip: ClipItem, recommendForSuggestion: Boolean = true): Boolean {
+        val key = clip.contentKey()
+        val existingIndex = state.clips.indexOfFirst { it.contentKey() == key }
+        if (recommendForSuggestion) {
+            state.usedRecommendationClipIds.remove(key)
+            usedRecommendationSaver?.invoke(state.usedRecommendationClipIds.toList())
+            state.clipboardSuggestionSuppressed = false
+        }
+        if (existingIndex >= 0) {
+            val existing = state.clips[existingIndex]
+            state.clips[existingIndex] = clip.copy(
+                id = existing.id,
+                pinned = existing.pinned,
+                createdAt = System.currentTimeMillis(),
+            )
+            normalizeAndSaveClips()
+            return true
+        }
         state.clips.add(0, clip)
-        state.clipboardSuggestionSuppressed = false
         normalizeAndSaveClips()
         return true
     }
