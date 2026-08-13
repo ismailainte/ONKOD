@@ -1,12 +1,17 @@
 package com.somalikeyboard.app.ime
 
+import android.Manifest
+import android.content.ContentUris
 import android.content.ClipboardManager
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.os.Build
 import android.net.Uri
+import android.provider.MediaStore
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import com.somalikeyboard.app.keyboard.ClipItem
@@ -93,6 +98,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.toast = ""
         state.defaultEnterMode = enterModeFor(info)
         target.refreshCount()
+        controller.syncSystemClipboard()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -131,7 +137,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun readClipboardText(): String? {
         val clip = clipboardManager.primaryClip ?: return null
         if (clip.itemCount == 0) return null
-        if (readClipboardImage() != null) return null
+        if (readPrimaryClipboardImage() != null) return null
         return clip.getItemAt(0)
             .coerceToText(this)
             ?.toString()
@@ -140,6 +146,10 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     }
 
     private fun readClipboardImage(): ClipItem? {
+        return readPrimaryClipboardImage() ?: readLatestScreenshotImage()
+    }
+
+    private fun readPrimaryClipboardImage(): ClipItem? {
         val clip = clipboardManager.primaryClip ?: return null
         if (clip.itemCount == 0) return null
         return imageUrisFrom(clip)
@@ -147,12 +157,73 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                 val mimeType = imageMimeType(uri, clip.description) ?: return@firstNotNullOfOrNull null
                 val imageFile = cacheClipboardImage(uri, mimeType) ?: return@firstNotNullOfOrNull null
                 ClipItem(
-                    id = "img_${imageFile.nameWithoutExtension}",
-                    text = "Image",
-                    imagePath = imageFile.absolutePath,
-                    mimeType = mimeType,
-                )
+                        id = "img_${imageFile.nameWithoutExtension}",
+                        text = "Image",
+                        imagePath = imageFile.absolutePath,
+                        mimeType = mimeType,
+                    )
             }
+    }
+
+    private fun readLatestScreenshotImage(): ClipItem? {
+        if (!hasImageReadPermission()) return null
+        val nowSeconds = System.currentTimeMillis() / 1000
+        val minDateAdded = nowSeconds - SCREENSHOT_LOOKBACK_SECONDS
+        val projection = mutableListOf(
+            MediaStore.Images.Media._ID,
+            MediaStore.Images.Media.DATE_ADDED,
+            MediaStore.Images.Media.DISPLAY_NAME,
+            MediaStore.Images.Media.MIME_TYPE,
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            projection.add(MediaStore.Images.Media.RELATIVE_PATH)
+        }
+        val uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val selection = "${MediaStore.Images.Media.DATE_ADDED}>=?"
+        val selectionArgs = arrayOf(minDateAdded.toString())
+        val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
+
+        return runCatching {
+            contentResolver.query(uri, projection.toTypedArray(), selection, selectionArgs, sortOrder)?.use { cursor ->
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+                val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
+                val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
+                val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    cursor.getColumnIndexOrThrow(MediaStore.Images.Media.RELATIVE_PATH)
+                } else {
+                    -1
+                }
+                while (cursor.moveToNext()) {
+                    val displayName = cursor.getString(nameColumn).orEmpty()
+                    val relativePath = if (pathColumn >= 0) cursor.getString(pathColumn).orEmpty() else ""
+                    if (!isScreenshotImage(displayName, relativePath)) continue
+                    val mimeType = cursor.getString(mimeColumn)?.takeIf { it.startsWith("image/") } ?: "image/png"
+                    val imageUri = ContentUris.withAppendedId(uri, cursor.getLong(idColumn))
+                    val imageFile = cacheClipboardImage(imageUri, mimeType) ?: continue
+                    return@use ClipItem(
+                        id = "img_${imageFile.nameWithoutExtension}",
+                        text = "Image",
+                        imagePath = imageFile.absolutePath,
+                        mimeType = mimeType,
+                    )
+                }
+                null
+            }
+        }.getOrNull()
+    }
+
+    private fun hasImageReadPermission(): Boolean {
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_IMAGES
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun isScreenshotImage(displayName: String, relativePath: String): Boolean {
+        val haystack = "$relativePath/$displayName".lowercase()
+        return haystack.contains("screenshot") || haystack.contains("screenshots")
     }
 
     private fun imageUrisFrom(clip: ClipData): Sequence<Uri> = sequence {
@@ -197,6 +268,10 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         val file = File(dir, "$hash.$ext")
         if (!file.exists()) file.writeBytes(bytes)
         return file
+    }
+
+    private companion object {
+        private const val SCREENSHOT_LOOKBACK_SECONDS = 10 * 60L
     }
 
     /** A real keyboard should show a search glyph when the focused field asked for one. */
