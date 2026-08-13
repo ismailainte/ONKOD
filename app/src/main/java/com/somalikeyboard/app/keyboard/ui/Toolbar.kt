@@ -99,16 +99,14 @@ fun Toolbar(
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
                                 contentDescription = "Latest image",
-                                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(4.dp)),
+                                modifier = Modifier.size(28.dp).clip(RoundedCornerShape(5.dp)),
                             )
                         } else {
-                            Icon(Icons.Filled.ContentPaste, contentDescription = "Paste", tint = colors.fg, modifier = Modifier.size(18.dp))
+                            Text("Image", color = colors.fg, fontSize = 16.sp, maxLines = 1)
                         }
-                        Text(" Paste", color = colors.fg, fontSize = 18.sp, maxLines = 1)
                     } else {
-                        Icon(Icons.Filled.ContentPaste, contentDescription = "Paste", tint = colors.fg, modifier = Modifier.size(18.dp))
                         Text(
-                            " ${latestClip.text}",
+                            latestClip.text,
                             color = colors.fg,
                             fontSize = 16.sp,
                             maxLines = 1,
