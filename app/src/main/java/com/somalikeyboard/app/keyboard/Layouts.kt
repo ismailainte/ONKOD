@@ -35,6 +35,18 @@ object Layouts {
     val numberRow: List<RowItem> = (1..9).map { key(it.toString(), it.toString()) } +
         key("0", "0")
 
+    private val arabicNumberRow: List<RowItem> =
+        listOf("١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "٠").map { key(it, it) }
+
+    private val persianNumberRow: List<RowItem> =
+        listOf("۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "۰").map { key(it, it) }
+
+    fun numberRow(lang: Lang): List<RowItem> = when (lang) {
+        Lang.AR -> arabicNumberRow
+        Lang.FA -> persianNumberRow
+        else -> numberRow
+    }
+
     val qwerty: List<List<RowItem>> = listOf(
         listOf(
             key("q", "Q"), key("w", "W"), key("e", "E"), key("r", "R"), key("t", "T"),
@@ -57,9 +69,9 @@ object Layouts {
 
     val azerty: List<List<RowItem>> = listOf(
         listOf(
-            key("a", "A"), digraph("sh", "SH", "Z"), key("e", "E"), key("r", "R"), key("t", "T"),
+            key("a", "A"), key("z", "Z"), key("e", "E"), key("r", "R"), key("t", "T"),
             key("y", "Y"), key("u", "U"), key("i", "I"), key("o", "O"),
-            digraph("kh", "KH", "P"),
+            key("p", "P"),
         ),
         listOf(
             key("q", "Q"), key("s", "S"), key("d", "D"), key("f", "F"), key("g", "G"),
@@ -68,7 +80,7 @@ object Layouts {
         listOf(
             RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
             blank(0.5f),
-            key("w", "W"), key("x", "X"), key("c", "C"), digraph("dh", "DH", "V"),
+            key("w", "W"), key("x", "X"), key("c", "C"), key("v", "V"),
             key("b", "B"), key("n", "N"),
             blank(0.5f),
             RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
@@ -146,10 +158,68 @@ object Layouts {
         ),
     )
 
+    val greek: List<List<RowItem>> = listOf(
+        listOf(
+            key("ς", "ς"), key("ε", "ε"), key("ρ", "ρ"), key("τ", "τ"), key("υ", "υ"),
+            key("θ", "θ"), key("ι", "ι"), key("ο", "ο"), key("π", "π"), key("ω", "ω"),
+        ),
+        listOf(
+            blank(0.5f),
+            key("α", "α"), key("σ", "σ"), key("δ", "δ"), key("φ", "φ"), key("γ", "γ"),
+            key("η", "η"), key("ξ", "ξ"), key("κ", "κ"), key("λ", "λ"),
+            blank(0.5f),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("ζ", "ζ"), key("χ", "χ"), key("ψ", "ψ"), key("β", "β"),
+            key("ν", "ν"), key("μ", "μ"), key("ά", "ά"), key("έ", "έ"),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
+    val hindi: List<List<RowItem>> = listOf(
+        listOf(
+            key("ौ", "ौ"), key("ै", "ै"), key("ा", "ा"), key("ी", "ी"), key("ू", "ू"),
+            key("ब", "ब"), key("ह", "ह"), key("ग", "ग"), key("द", "द"), key("ज", "ज"),
+        ),
+        listOf(
+            key("ो", "ो"), key("े", "े"), key("्", "्"), key("ि", "ि"), key("ु", "ु"),
+            key("प", "प"), key("र", "र"), key("क", "क"), key("त", "त"), key("च", "च"),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("ं", "ं"), key("म", "म"), key("न", "न"), key("व", "व"),
+            key("ल", "ल"), key("स", "स"), key("य", "य"), key("ष", "ष"),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
+    val turkish: List<List<RowItem>> = listOf(
+        listOf(
+            key("q", "Q"), key("w", "W"), key("e", "E"), key("r", "R"), key("t", "T"),
+            key("y", "Y"), key("u", "U"), key("ı", "I"), key("o", "O"), key("p", "P"),
+        ),
+        listOf(
+            blank(0.5f),
+            key("a", "A"), key("s", "S"), key("d", "D"), key("f", "F"), key("g", "G"),
+            key("h", "H"), key("j", "J"), key("k", "K"), key("l", "L"),
+            blank(0.5f),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("z", "Z"), key("x", "X"), key("c", "C"), key("v", "V"),
+            key("b", "B"), key("n", "N"), key("m", "M"), key("ğ", "Ğ"),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
     fun layoutRows(lang: Lang, layout: KeyboardLayout): List<List<RowItem>> = when (lang) {
         Lang.AR -> arabic
         Lang.FA -> persian
         Lang.JA -> japaneseKana
+        Lang.EL -> greek
+        Lang.HI -> hindi
+        Lang.TR -> turkish
         Lang.FR -> azerty
         else -> layoutRows(layout)
     }

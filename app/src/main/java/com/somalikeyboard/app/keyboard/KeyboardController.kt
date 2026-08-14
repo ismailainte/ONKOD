@@ -66,10 +66,78 @@ private val SYMBOL_VARIANTS = mapOf(
 )
 
 private fun symbolVariantsFor(id: String, lang: Lang): List<String>? {
-    val variants = SYMBOL_VARIANTS[id] ?: return null
+    val variants = SYMBOL_VARIANTS[id] ?: letterVariantsFor(id, lang) ?: return null
     if (id != "$") return variants
     val currency = defaultCurrencySymbol(lang)
     return (listOf(currency) + variants).distinct()
+}
+
+private fun letterVariantsFor(id: String, lang: Lang): List<String>? {
+    val latin = when (id.lowercase()) {
+        "a" -> listOf("a", "à", "á", "â", "ä", "æ", "ã", "å", "ā")
+        "c" -> listOf("c", "ç", "ć", "č")
+        "e" -> listOf("e", "é", "è", "ê", "ë", "ē", "ė", "ę")
+        "i" -> listOf("i", "î", "ï", "í", "ì", "į", "ī", "ı")
+        "o" -> listOf("o", "ô", "ö", "ò", "ó", "œ", "ø", "õ", "ō")
+        "u" -> listOf("u", "ù", "û", "ü", "ú", "ū")
+        "y" -> listOf("y", "ÿ", "ý")
+        "n" -> listOf("n", "ñ", "ń")
+        "s" -> listOf("s", "ş", "š", "ß")
+        "g" -> listOf("g", "ğ")
+        else -> null
+    }
+    val native = when (lang) {
+        Lang.AR -> when (id) {
+            "ا" -> listOf("ا", "أ", "إ", "آ", "ى")
+            "ه" -> listOf("ه", "ة")
+            "ي" -> listOf("ي", "ئ", "ى")
+            "و" -> listOf("و", "ؤ")
+            else -> null
+        }
+        Lang.FA -> when (id) {
+            "ا" -> listOf("ا", "آ", "أ", "إ")
+            "ه" -> listOf("ه", "ۀ")
+            "ی" -> listOf("ی", "ي", "ئ")
+            "ک" -> listOf("ک", "ك")
+            "گ" -> listOf("گ", "ك")
+            else -> null
+        }
+        Lang.EL -> when (id) {
+            "α" -> listOf("α", "ά")
+            "ε" -> listOf("ε", "έ")
+            "η" -> listOf("η", "ή")
+            "ι" -> listOf("ι", "ί", "ϊ", "ΐ")
+            "ο" -> listOf("ο", "ό")
+            "υ" -> listOf("υ", "ύ", "ϋ", "ΰ")
+            "ω" -> listOf("ω", "ώ")
+            "σ" -> listOf("σ", "ς")
+            else -> null
+        }
+        Lang.HI -> when (id) {
+            "क" -> listOf("क", "ख", "क़", "ख़")
+            "ग" -> listOf("ग", "घ", "ग़")
+            "ज" -> listOf("ज", "झ", "ज़")
+            "ड" -> listOf("ड", "ढ", "ड़", "ढ़")
+            "न" -> listOf("न", "ण", "ञ")
+            "स" -> listOf("स", "श", "ष")
+            "र" -> listOf("र", "ऱ")
+            else -> null
+        }
+        Lang.JA -> when (id) {
+            "あ" -> listOf("あ", "ぁ", "ア", "ァ")
+            "い" -> listOf("い", "ぃ", "イ", "ィ")
+            "う" -> listOf("う", "ぅ", "ウ", "ゥ")
+            "え" -> listOf("え", "ぇ", "エ", "ェ")
+            "お" -> listOf("お", "ぉ", "オ", "ォ")
+            "か" -> listOf("か", "が", "カ", "ガ")
+            "さ" -> listOf("さ", "ざ", "サ", "ザ")
+            "た" -> listOf("た", "だ", "タ", "ダ")
+            "は" -> listOf("は", "ば", "ぱ", "ハ", "バ", "パ")
+            else -> null
+        }
+        else -> latin
+    }
+    return native ?: latin
 }
 
 /**

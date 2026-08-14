@@ -1,6 +1,7 @@
 package com.somalikeyboard.app.keyboard.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,22 +102,20 @@ private fun SymbolVariantPopup(
     controller: KeyboardController,
     modifier: Modifier = Modifier,
 ) {
-    val rows = symbols.chunked(7)
     Column(
         modifier = modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(colors.keySpecial)
+            .horizontalScroll(rememberScrollState())
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        rows.forEachIndexed { index, row ->
-            Row {
-                row.forEach { symbol ->
-                    SymbolVariantKey(symbol, colors, controller)
-                    Spacer(Modifier.width(6.dp))
-                }
+        Row {
+            symbols.forEach { symbol ->
+                SymbolVariantKey(symbol, colors, controller)
+                Spacer(Modifier.width(6.dp))
             }
-            if (index != rows.lastIndex) Spacer(Modifier.height(6.dp))
         }
     }
 }
