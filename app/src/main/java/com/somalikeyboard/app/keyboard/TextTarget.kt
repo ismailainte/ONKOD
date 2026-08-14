@@ -84,6 +84,12 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
     override fun enter(mode: EnterMode) {
         val ic = service.currentInputConnection ?: return
         val info = service.currentInputEditorInfo
+        if (mode == EnterMode.ENTER && isMultilineText(info)) {
+            ic.commitText("\n", 1)
+            refreshCount()
+            return
+        }
+
         val editorAction = editorAction(info)
         val requestedAction = when {
             editorAction != EditorInfo.IME_ACTION_UNSPECIFIED && editorAction != EditorInfo.IME_ACTION_NONE -> editorAction
