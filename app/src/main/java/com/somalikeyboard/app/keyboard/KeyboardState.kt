@@ -73,6 +73,7 @@ data class TextShortcut(
 class KeyboardState {
     var layout by mutableStateOf(KeyboardLayout.QWERTY)
     var lang by mutableStateOf(Lang.SO)
+    val selectedLanguages = mutableStateListOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL)
 
     val clips = mutableStateListOf<ClipItem>()
     val selectedClipIds = mutableStateListOf<String>()

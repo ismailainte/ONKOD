@@ -31,11 +31,14 @@ import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -98,6 +101,7 @@ fun PreviewScreen() {
             usedRecommendationSaver = settings::setUsedRecommendationClipIds,
             textShortcutsSaver = settings::setTextShortcuts,
             languageSaver = { settings.language = it },
+            selectedLanguagesSaver = settings::setSelectedLanguages,
         )
     }
 
@@ -109,6 +113,9 @@ fun PreviewScreen() {
         state.haptics = settings.haptics
         state.sound = settings.sound
         state.lang = settings.language
+        state.selectedLanguages.clear()
+        state.selectedLanguages.addAll(settings.selectedLanguages())
+        if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()
@@ -148,8 +155,10 @@ private fun LanguageSettings(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val languageSummary = Lang.entries.joinToString(", ") { it.label }
+    val languageSummary = state.selectedLanguages.joinToString(", ") { it.label }
     var showTextShortcuts by remember { mutableStateOf(false) }
+    var showLanguageTypes by remember { mutableStateOf(false) }
+    var showManageLanguages by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -162,16 +171,29 @@ private fun LanguageSettings(
             )
             return@Column
         }
+        if (showManageLanguages) {
+            ManageInputLanguagesPage(
+                state = state,
+                controller = controller,
+                onBack = { showManageLanguages = false },
+            )
+            return@Column
+        }
+        if (showLanguageTypes) {
+            LanguagesAndTypesPage(
+                state = state,
+                onBack = { showLanguageTypes = false },
+                onManageLanguages = { showManageLanguages = true },
+            )
+            return@Column
+        }
 
         Text("Onkod Keyboard", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Normal)
         SettingsCard {
             SettingsRow(
                 title = "Languages and types",
                 subtitle = languageSummary,
-                onClick = {
-                    val next = Lang.entries[(Lang.entries.indexOf(state.lang) + 1) % Lang.entries.size]
-                    controller.setLanguage(next)
-                },
+                onClick = { showLanguageTypes = true },
             )
         }
         Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -180,7 +202,7 @@ private fun LanguageSettings(
             SettingsDivider()
             SettingsRow("Auto replace", languageSummary)
             SettingsDivider()
-            SettingsRow("Auto spell check", Lang.entries.take(5).joinToString(", ") { it.label })
+            SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
             SettingsDivider()
             SettingsRow("Suggest emojis", "English (US), Français (FR)", trailing = "On")
             SettingsDivider()
@@ -215,6 +237,127 @@ private fun LanguageSettings(
             SettingsRow("About Onkod Keyboard", "")
         }
     }
+}
+
+@Composable
+private fun LanguagesAndTypesPage(
+    state: KeyboardState,
+    onBack: () -> Unit,
+    onManageLanguages: () -> Unit,
+) {
+    SettingsHeader(title = "Languages and types", onBack = onBack, showMore = true)
+    SettingsCard {
+        state.selectedLanguages.forEachIndexed { index, lang ->
+            LanguageTypeRow(lang)
+            if (index != state.selectedLanguages.lastIndex) SettingsDivider()
+        }
+    }
+    SettingsCard {
+        SettingsRow("Manage input languages", "", onClick = onManageLanguages)
+    }
+    SettingsCard {
+        SettingsRow("Numbers and symbols", "Language dependent")
+    }
+    SettingsCard {
+        SettingsRow("Language switching method", "Language key")
+    }
+}
+
+@Composable
+private fun ManageInputLanguagesPage(
+    state: KeyboardState,
+    controller: KeyboardController,
+    onBack: () -> Unit,
+) {
+    SettingsHeader(title = "Manage input lan...", onBack = onBack, showSearch = true, showMore = true)
+    Text(
+        "Downloaded languages",
+        color = Color(0xFF8E8E93),
+        fontSize = 16.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(start = 18.dp),
+    )
+    SettingsCard {
+        val orderedLanguages = Lang.entries.sortedBy { if (it in state.selectedLanguages) 0 else 1 }
+        orderedLanguages.forEachIndexed { index, lang ->
+            ManageLanguageRow(
+                lang = lang,
+                checked = lang in state.selectedLanguages,
+                onToggle = { controller.toggleSelectedLanguage(lang) },
+            )
+            if (index != orderedLanguages.lastIndex) SettingsDivider()
+        }
+    }
+}
+
+@Composable
+private fun SettingsHeader(
+    title: String,
+    onBack: () -> Unit,
+    showSearch: Boolean = false,
+    showMore: Boolean = false,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(46.dp).clip(CircleShape).clickable(onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
+        }
+        Text(title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (showSearch) {
+            Icon(Icons.Filled.Search, contentDescription = "Search", tint = Color.White, modifier = Modifier.size(31.dp))
+            Spacer(Modifier.width(16.dp))
+        }
+        if (showMore) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = Color.White, modifier = Modifier.size(30.dp))
+        }
+    }
+}
+
+@Composable
+private fun LanguageTypeRow(lang: Lang) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+        Text(lang.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Normal)
+        Spacer(Modifier.height(4.dp))
+        Text(languageLayoutName(lang), color = Color(0xFF5F8DEF), fontSize = 15.sp)
+    }
+}
+
+@Composable
+private fun ManageLanguageRow(lang: Lang, checked: Boolean, onToggle: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(lang.label, color = Color.White, fontSize = 22.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(languageNativeName(lang), color = Color(0xFF8E8E93), fontSize = 17.sp)
+        }
+        Switch(checked = checked, onCheckedChange = { onToggle() })
+    }
+}
+
+private fun languageLayoutName(lang: Lang): String = when (lang) {
+    Lang.FR -> "Azerty"
+    else -> "Qwerty"
+}
+
+private fun languageNativeName(lang: Lang): String = when (lang) {
+    Lang.SO -> "Somali"
+    Lang.EN -> "English (US)"
+    Lang.FR -> "French (FR)"
+    Lang.EL -> "Greek"
+    Lang.TR -> "Turkish"
+    Lang.FA -> "Persian"
+    Lang.ES -> "Spanish"
+    Lang.AR -> "Arabic"
+    Lang.HI -> "Hindi"
+    Lang.PT -> "Portuguese"
 }
 
 @Composable

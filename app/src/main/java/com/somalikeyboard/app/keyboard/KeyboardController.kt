@@ -36,6 +36,7 @@ class KeyboardController(
     private val usedRecommendationSaver: ((List<String>) -> Unit)? = null,
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
     private val languageSaver: ((Lang) -> Unit)? = null,
+    private val selectedLanguagesSaver: ((List<Lang>) -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -519,12 +520,30 @@ class KeyboardController(
 
     fun setLanguage(lang: Lang) {
         state.lang = lang
+        if (lang !in state.selectedLanguages) {
+            state.selectedLanguages.add(lang)
+            selectedLanguagesSaver?.invoke(state.selectedLanguages.toList())
+        }
         languageSaver?.invoke(lang)
         showToast(lang.label)
     }
 
+    fun toggleSelectedLanguage(lang: Lang) {
+        if (lang in state.selectedLanguages) {
+            if (state.selectedLanguages.size == 1) {
+                showToast("Keep at least one language")
+                return
+            }
+            state.selectedLanguages.remove(lang)
+            if (state.lang == lang) setLanguage(state.selectedLanguages.first())
+        } else {
+            state.selectedLanguages.add(lang)
+        }
+        selectedLanguagesSaver?.invoke(state.selectedLanguages.toList())
+    }
+
     private fun cycleLanguage() {
-        val languages = Lang.entries
+        val languages = state.selectedLanguages.ifEmpty { listOf(Lang.SO) }
         val next = languages[(languages.indexOf(state.lang) + 1) % languages.size]
         setLanguage(next)
     }

@@ -17,6 +17,7 @@ private const val KEY_CLIPS = "clips"
 private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
 private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 private const val KEY_LANGUAGE = "language"
+private const val KEY_SELECTED_LANGUAGES = "selected_languages"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -37,6 +38,20 @@ class SettingsStore(context: Context) {
     var language: Lang
         get() = Lang.fromName(prefs.getString(KEY_LANGUAGE, Lang.SO.name))
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value.name).apply()
+
+    fun selectedLanguages(): List<Lang> =
+        prefs.getString(KEY_SELECTED_LANGUAGES, "").orEmpty()
+            .lineSequence()
+            .map { Lang.fromName(it) }
+            .distinct()
+            .toList()
+            .ifEmpty { listOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL) }
+
+    fun setSelectedLanguages(languages: List<Lang>) {
+        val safeLanguages = languages.distinct().ifEmpty { listOf(Lang.SO) }
+        prefs.edit().putString(KEY_SELECTED_LANGUAGES, safeLanguages.joinToString("\n") { it.name }).apply()
+        if (language !in safeLanguages) language = safeLanguages.first()
+    }
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()
