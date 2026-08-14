@@ -164,17 +164,17 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     }
 
     private fun importScreenshotsToClipboard() {
-        readScreenshotImages().forEachIndexed { index, clip ->
+        readLatestScreenshotImage()?.let { clip ->
             controller.saveExternalClip(
                 clip = clip,
-                recommendForSuggestion = index == 0,
+                recommendForSuggestion = true,
                 updateExistingTimestamp = false,
             )
         }
     }
 
-    private fun readScreenshotImages(): List<ClipItem> {
-        if (!hasImageReadPermission()) return emptyList()
+    private fun readLatestScreenshotImage(): ClipItem? {
+        if (!hasImageReadPermission()) return null
         val projection = mutableListOf(
             MediaStore.Images.Media._ID,
             MediaStore.Images.Media.DATE_ADDED,
@@ -198,25 +198,24 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                 } else {
                     -1
                 }
-                val screenshots = mutableListOf<ClipItem>()
                 while (cursor.moveToNext()) {
                     val displayName = cursor.getString(nameColumn).orEmpty()
                     val relativePath = if (pathColumn >= 0) cursor.getString(pathColumn).orEmpty() else ""
                     if (!isScreenshotImage(displayName, relativePath)) continue
                     val mimeType = cursor.getString(mimeColumn)?.takeIf { it.startsWith("image/") } ?: "image/png"
                     val imageUri = ContentUris.withAppendedId(uri, cursor.getLong(idColumn))
-                    val imageFile = cacheClipboardImage(imageUri, mimeType) ?: continue
-                    screenshots.add(ClipItem(
+                    val imageFile = cacheClipboardImage(imageUri, mimeType) ?: return@use null
+                    return@use ClipItem(
                         id = "img_${imageFile.nameWithoutExtension}",
                         text = "Image",
                         createdAt = (cursor.getLong(dateColumn) * 1000).coerceAtLeast(1L),
                         imagePath = imageFile.absolutePath,
                         mimeType = mimeType,
-                    ))
+                    )
                 }
-                screenshots
+                null
             }
-        }.getOrNull().orEmpty()
+        }.getOrNull()
     }
 
     private fun hasImageReadPermission(): Boolean {
