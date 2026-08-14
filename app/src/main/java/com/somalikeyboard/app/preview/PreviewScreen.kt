@@ -9,6 +9,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -179,55 +180,93 @@ private fun LanguageSettings(
     controller: KeyboardController,
     modifier: Modifier = Modifier,
 ) {
+    val languageSummary = Lang.entries.joinToString(", ") { it.label }
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF1C1C1E))
-            .padding(16.dp),
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Keyboard languages", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Choose the active keyboard language. The globe key cycles through all available languages.",
-            color = Color(0xFF8E8E93),
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
-        )
-        Spacer(Modifier.height(14.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Lang.entries.forEach { lang ->
-                val selected = state.lang == lang
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) Color(0xFF2F5FAD) else Color(0xFF2C2C2E))
-                        .clickable { controller.setLanguage(lang) }
-                        .padding(horizontal = 12.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        lang.shortLabel,
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(36.dp),
-                    )
-                    Text(
-                        lang.label,
-                        color = Color.White,
-                        fontSize = 15.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (selected) {
-                        Text("Selected", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
+        Text("Onkod Keyboard", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Normal)
+        SettingsCard {
+            SettingsRow(
+                title = "Languages and types",
+                subtitle = languageSummary,
+                onClick = {
+                    val next = Lang.entries[(Lang.entries.indexOf(state.lang) + 1) % Lang.entries.size]
+                    controller.setLanguage(next)
+                },
+            )
+        }
+        Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        SettingsCard {
+            SettingsRow("Predictive text", languageSummary)
+            SettingsDivider()
+            SettingsRow("Auto replace", languageSummary)
+            SettingsDivider()
+            SettingsRow("Auto spell check", Lang.entries.take(5).joinToString(", ") { it.label })
+            SettingsDivider()
+            SettingsRow("Suggest emojis", "English (US), Français (FR)", trailing = "On")
+            SettingsDivider()
+            SettingsRow("Suggest stickers", "Emoji pairs, Galaxy Avatar, Preloaded and downloaded stickers", trailing = "On")
+            SettingsDivider()
+            SettingsRow("Text shortcuts", "Create shortcuts for frequently used phrases")
+            SettingsDivider()
+            SettingsRow("More typing options", "")
+        }
+        SettingsCard {
+            SettingsRow("Reset to default settings", "")
+            SettingsDivider()
+            SettingsRow("About Onkod Keyboard", "")
         }
     }
+}
+
+@Composable
+private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(Color(0xFF1C1C1E))
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun SettingsRow(
+    title: String,
+    subtitle: String,
+    trailing: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Normal)
+            if (subtitle.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, color = Color(0xFF5F8DEF), fontSize = 13.5.sp, lineHeight = 18.sp, maxLines = 2)
+            }
+        }
+        if (trailing != null) {
+            Text(trailing, color = Color(0xFF5F8DEF), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun SettingsDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(Color(0xFF3A3A3C)),
+    )
 }
 
 @Composable
