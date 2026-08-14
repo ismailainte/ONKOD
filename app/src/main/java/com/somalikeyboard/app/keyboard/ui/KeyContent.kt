@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.somalikeyboard.app.keyboard.EnterMode
 import com.somalikeyboard.app.keyboard.KeyboardColors
+import com.somalikeyboard.app.keyboard.KeyboardLayout
 import com.somalikeyboard.app.keyboard.KeySpec
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Lang
@@ -60,7 +61,7 @@ fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, appl
                 state.lang == Lang.EN && spec.enLabel != null -> spec.enLabel
                 else -> spec.label
             }
-            val label = if (applyCase && state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA)) {
+            val label = if (applyCase && state.layout != KeyboardLayout.OSMANYA && state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA)) {
                 if (state.shift == ShiftState.NONE) base.lowercase() else base.uppercase()
             } else {
                 base

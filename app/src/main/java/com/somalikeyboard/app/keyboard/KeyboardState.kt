@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-enum class KeyboardLayout { QWERTY, AZERTY, BTJ }
+enum class KeyboardLayout { QWERTY, AZERTY, BTJ, OSMANYA }
 
 enum class Lang(val label: String, val shortLabel: String) {
     SO("Soomaaliga", "SO"),

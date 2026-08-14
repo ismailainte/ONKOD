@@ -415,6 +415,7 @@ class KeyboardController(
                 val out = if (state.lang != Lang.SO && mapped != null) mapped else k
                 val upper = state.page == Page.ABC &&
                     state.shift != ShiftState.NONE &&
+                    state.layout != KeyboardLayout.OSMANYA &&
                     state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA)
                 insert(if (upper) out.uppercase() else out)
             }
@@ -530,10 +531,10 @@ class KeyboardController(
     }
 
     private fun toggleLayout() {
-        val order = listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.BTJ)
+        val order = listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.BTJ, KeyboardLayout.OSMANYA)
         val next = order[(order.indexOf(state.layout) + 1) % order.size]
         state.layout = next
-        showToast(next.name)
+        showToast(if (next == KeyboardLayout.OSMANYA) "Osmanya" else next.name)
     }
 
     private fun saveCurrentDraft(): Boolean {

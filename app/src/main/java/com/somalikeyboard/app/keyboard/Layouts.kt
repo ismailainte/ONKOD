@@ -41,6 +41,16 @@ object Layouts {
     private val persianNumberRow: List<RowItem> =
         listOf("۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "۰").map { key(it, it) }
 
+    private val osmanyaNumberRow: List<RowItem> =
+        listOf("𐒡", "𐒢", "𐒣", "𐒤", "𐒥", "𐒦", "𐒧", "𐒨", "𐒩", "𐒠").map { key(it, it, fontSize = 18f) }
+
+    fun numberRow(lang: Lang, layout: KeyboardLayout): List<RowItem> = when {
+        lang == Lang.SO && layout == KeyboardLayout.OSMANYA -> osmanyaNumberRow
+        lang == Lang.AR -> arabicNumberRow
+        lang == Lang.FA -> persianNumberRow
+        else -> numberRow
+    }
+
     fun numberRow(lang: Lang): List<RowItem> = when (lang) {
         Lang.AR -> arabicNumberRow
         Lang.FA -> persianNumberRow
@@ -103,6 +113,29 @@ object Layouts {
             key("y", "Y"), key("a", "A"), key("e", "E"), key("i", "I"), key("o", "O"),
             key("u", "U"),
             blank(0.5f),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
+    val osmanya: List<List<RowItem>> = listOf(
+        listOf(
+            key("𐒎", "𐒎", fontSize = 18f), key("𐒓", "𐒓", fontSize = 18f), key("𐒗", "𐒗", fontSize = 18f),
+            key("𐒇", "𐒇", fontSize = 18f), key("𐒂", "𐒂", fontSize = 18f), key("𐒕", "𐒕", fontSize = 18f),
+            key("𐒚", "𐒚", fontSize = 18f), key("𐒘", "𐒘", fontSize = 18f), key("𐒙", "𐒙", fontSize = 18f),
+            key("𐒅", "𐒅", fontSize = 18f),
+        ),
+        listOf(
+            blank(0.5f),
+            key("𐒖", "𐒖", fontSize = 18f), key("𐒈", "𐒈", fontSize = 18f), key("𐒆", "𐒆", fontSize = 18f),
+            key("𐒍", "𐒍", fontSize = 18f), key("𐒌", "𐒌", fontSize = 18f), key("𐒔", "𐒔", fontSize = 18f),
+            key("𐒃", "𐒃", fontSize = 18f), key("𐒏", "𐒏", fontSize = 18f), key("𐒐", "𐒐", fontSize = 18f),
+            blank(0.5f),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("𐒉", "𐒉", fontSize = 18f), key("𐒄", "𐒄", fontSize = 18f), key("𐒋", "𐒋", fontSize = 18f),
+            key("𐒊", "𐒊", fontSize = 18f), key("𐒁", "𐒁", fontSize = 18f), key("𐒒", "𐒒", fontSize = 18f),
+            key("𐒑", "𐒑", fontSize = 18f), key("𐒀", "𐒀", fontSize = 18f),
             RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
         ),
     )
@@ -213,21 +246,27 @@ object Layouts {
         ),
     )
 
-    fun layoutRows(lang: Lang, layout: KeyboardLayout): List<List<RowItem>> = when (lang) {
-        Lang.AR -> arabic
-        Lang.FA -> persian
-        Lang.JA -> japaneseKana
-        Lang.EL -> greek
-        Lang.HI -> hindi
-        Lang.TR -> turkish
-        Lang.FR -> azerty
-        else -> layoutRows(layout)
-    }
+    fun layoutRows(lang: Lang, layout: KeyboardLayout): List<List<RowItem>> =
+        if (lang == Lang.SO && layout == KeyboardLayout.OSMANYA) {
+            osmanya
+        } else {
+            when (lang) {
+                Lang.AR -> arabic
+                Lang.FA -> persian
+                Lang.JA -> japaneseKana
+                Lang.EL -> greek
+                Lang.HI -> hindi
+                Lang.TR -> turkish
+                Lang.FR -> azerty
+                else -> layoutRows(layout)
+            }
+        }
 
     fun layoutRows(layout: KeyboardLayout): List<List<RowItem>> = when (layout) {
         KeyboardLayout.QWERTY -> qwerty
         KeyboardLayout.AZERTY -> azerty
         KeyboardLayout.BTJ -> btj
+        KeyboardLayout.OSMANYA -> osmanya
     }
 
     /** Bottom row shared by the "abc" page: sym / globe / , / space / . / enter. */
