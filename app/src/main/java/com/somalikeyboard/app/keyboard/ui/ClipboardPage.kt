@@ -20,10 +20,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -182,10 +182,10 @@ private fun ClipboardHeader(colors: KeyboardColors, controller: KeyboardControll
         Box(Modifier.width(1.dp).height(22.dp).background(colors.line))
         Text("Clipboard", color = colors.fg, fontSize = 24.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
         HeaderIcon("cliptogglepinselected", colors, controller) {
-            Icon(Icons.Filled.PushPin, contentDescription = "Manage pinned clips", tint = colors.fg, modifier = Modifier.size(27.dp))
+            Icon(Icons.Outlined.PushPin, contentDescription = "Manage pinned clips", tint = colors.fg, modifier = Modifier.size(27.dp))
         }
         HeaderIcon("clipmanage", colors, controller) {
-            Icon(Icons.Filled.Delete, contentDescription = "Manage clips", tint = colors.fg, modifier = Modifier.size(28.dp))
+            Icon(Icons.Outlined.Delete, contentDescription = "Manage clips", tint = colors.fg, modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -214,7 +214,7 @@ private fun ManagementHeader(
         if (deleteMode) {
             HeaderIcon("clipdeleteselected", colors, controller) {
                 Icon(
-                    Icons.Filled.Delete,
+                    Icons.Outlined.Delete,
                     contentDescription = "Delete selected clips",
                     tint = if (selectedCount > 0) colors.fg else colors.fg2,
                     modifier = Modifier.size(28.dp),
@@ -223,7 +223,7 @@ private fun ManagementHeader(
         } else {
             HeaderIcon("cliptogglepinselected", colors, controller) {
                 Icon(
-                    Icons.Filled.PushPin,
+                    Icons.Outlined.PushPin,
                     contentDescription = "Pin selected clips",
                     tint = if (selectedCount > 0) colors.fg else colors.fg2,
                     modifier = Modifier.size(22.dp),
@@ -313,7 +313,7 @@ private fun ClipCard(
         }
         if (clip.pinned && !managementMode) {
             Icon(
-                Icons.Filled.PushPin,
+                Icons.Outlined.PushPin,
                 contentDescription = "Pinned",
                 tint = colors.fg2,
                 modifier = Modifier.align(Alignment.BottomEnd).size(15.dp),
