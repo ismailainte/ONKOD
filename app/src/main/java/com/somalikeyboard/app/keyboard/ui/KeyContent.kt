@@ -26,6 +26,7 @@ import com.somalikeyboard.app.keyboard.KeySpec
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.ShiftState
+import com.somalikeyboard.app.keyboard.defaultCurrencySymbol
 
 /**
  * Resolves what to draw inside a [KeyCell] for a given [KeySpec]: an icon for the action
@@ -54,7 +55,11 @@ fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, appl
         "enter" -> EnterIcon(state.resolvedEnterMode, colors)
         "space" -> Text(state.spaceLabel, color = colors.fg2, fontSize = 13.5.sp)
         else -> {
-            val base = if (state.lang == Lang.EN && spec.enLabel != null) spec.enLabel else spec.label
+            val base = when {
+                spec.id == "$" -> defaultCurrencySymbol(state.lang)
+                state.lang == Lang.EN && spec.enLabel != null -> spec.enLabel
+                else -> spec.label
+            }
             val label = if (applyCase) {
                 if (state.shift == ShiftState.NONE) base.lowercase() else base.uppercase()
             } else {

@@ -65,6 +65,13 @@ private val SYMBOL_VARIANTS = mapOf(
     "》" to listOf("》", "»", "›", "〉"),
 )
 
+private fun symbolVariantsFor(id: String, lang: Lang): List<String>? {
+    val variants = SYMBOL_VARIANTS[id] ?: return null
+    if (id != "$") return variants
+    val currency = defaultCurrencySymbol(lang)
+    return (listOf(currency) + variants).distinct()
+}
+
 /**
  * Port of the `press`/`insert`/`backspace`/`toggleLayout`/`saveClip`/`openClipboard` logic from
  * the `Component` class in the original design (Somali Keyboard.dc.html), operating against a
@@ -116,7 +123,7 @@ class KeyboardController(
             return
         }
 
-        SYMBOL_VARIANTS[id]?.let { variants ->
+        symbolVariantsFor(id, state.lang)?.let { variants ->
             pendingLongPressKey = id
             symbolPopupShownForKey = null
             holdJob?.cancel()
@@ -322,6 +329,10 @@ class KeyboardController(
             k.startsWith("symbolvariant:") -> {
                 insert(k.removePrefix("symbolvariant:"))
                 dismissSymbolPopup()
+                return
+            }
+            k == "$" -> {
+                insert(defaultCurrencySymbol(state.lang))
                 return
             }
             // Decorative search field in the emoji panel — not wired up in the source design.

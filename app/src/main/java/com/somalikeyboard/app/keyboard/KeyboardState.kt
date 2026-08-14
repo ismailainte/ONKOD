@@ -46,6 +46,15 @@ enum class LanguageSwitchMethod(val label: String) {
     }
 }
 
+fun defaultCurrencySymbol(lang: Lang): String = when (lang) {
+    Lang.FR, Lang.EL, Lang.ES, Lang.PT -> "€"
+    Lang.TR -> "₺"
+    Lang.FA -> "﷼"
+    Lang.HI -> "₹"
+    Lang.AR -> "ر.س"
+    else -> "$"
+}
+
 enum class EmojiCategory(val id: String) {
     RECENT("recent"),
     SMILEY("smiley"),
