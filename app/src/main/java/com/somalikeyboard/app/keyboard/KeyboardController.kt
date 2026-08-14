@@ -135,6 +135,37 @@ private fun letterVariantsFor(id: String, lang: Lang): List<String>? {
             "は" -> listOf("は", "ば", "ぱ", "ハ", "バ", "パ")
             else -> null
         }
+        Lang.ZH -> when (id) {
+            "我" -> listOf("我", "找", "哦")
+            "你" -> listOf("你", "您")
+            "他" -> listOf("他", "她", "它")
+            "是" -> listOf("是", "时", "事")
+            "的" -> listOf("的", "地", "得")
+            "吗" -> listOf("吗", "嘛", "妈")
+            else -> null
+        }
+        Lang.KO -> when (id) {
+            "ㅂ" -> listOf("ㅂ", "ㅃ")
+            "ㅈ" -> listOf("ㅈ", "ㅉ")
+            "ㄷ" -> listOf("ㄷ", "ㄸ")
+            "ㄱ" -> listOf("ㄱ", "ㄲ")
+            "ㅅ" -> listOf("ㅅ", "ㅆ")
+            "ㅐ" -> listOf("ㅐ", "ㅒ")
+            "ㅔ" -> listOf("ㅔ", "ㅖ")
+            else -> null
+        }
+        Lang.RU -> when (id) {
+            "е" -> listOf("е", "ё")
+            "ь" -> listOf("ь", "ъ")
+            "и" -> listOf("и", "й")
+            else -> null
+        }
+        Lang.UK -> when (id) {
+            "г" -> listOf("г", "ґ")
+            "е" -> listOf("е", "є")
+            "и" -> listOf("и", "і", "ї", "й")
+            else -> null
+        }
         else -> latin
     }
     return native ?: latin
@@ -416,7 +447,7 @@ class KeyboardController(
                 val upper = state.page == Page.ABC &&
                     state.shift != ShiftState.NONE &&
                     state.layout != KeyboardLayout.OSMANYA &&
-                    state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA)
+                    state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO, Lang.RU, Lang.UK)
                 insert(if (upper) out.uppercase() else out)
             }
         }

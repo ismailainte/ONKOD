@@ -11,6 +11,7 @@ enum class KeyboardLayout { QWERTY, AZERTY, BTJ, OSMANYA }
 enum class Lang(val label: String, val shortLabel: String) {
     SO("Soomaaliga", "SO"),
     EN("English (US)", "EN"),
+    EN_UK("English (UK)", "UK"),
     FR("Français (FR)", "FR"),
     EL("Ελληνικά", "EL"),
     TR("Türkçe", "TR"),
@@ -19,7 +20,11 @@ enum class Lang(val label: String, val shortLabel: String) {
     AR("العربية", "AR"),
     HI("हिन्दी", "HI"),
     PT("Português", "PT"),
-    JA("日本語", "JA");
+    JA("日本語", "JA"),
+    ZH("中文", "ZH"),
+    KO("한국어", "KO"),
+    RU("Русский", "RU"),
+    UK("Українська", "UKR");
 
     companion object {
         fun fromName(value: String?): Lang = entries.firstOrNull { it.name == value } ?: SO
@@ -54,6 +59,10 @@ fun defaultCurrencySymbol(lang: Lang): String = when (lang) {
     Lang.HI -> "₹"
     Lang.AR -> "ر.س"
     Lang.JA -> "¥"
+    Lang.ZH -> "¥"
+    Lang.KO -> "₩"
+    Lang.RU -> "₽"
+    Lang.UK -> "₴"
     else -> "$"
 }
 

@@ -246,6 +246,76 @@ object Layouts {
         ),
     )
 
+    val russian: List<List<RowItem>> = listOf(
+        listOf(
+            key("й", "й"), key("ц", "ц"), key("у", "у"), key("к", "к"), key("е", "е"),
+            key("н", "н"), key("г", "г"), key("ш", "ш"), key("щ", "щ"), key("з", "з"),
+        ),
+        listOf(
+            key("ф", "ф"), key("ы", "ы"), key("в", "в"), key("а", "а"), key("п", "п"),
+            key("р", "р"), key("о", "о"), key("л", "л"), key("д", "д"), key("ж", "ж"),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("я", "я"), key("ч", "ч"), key("с", "с"), key("м", "м"),
+            key("и", "и"), key("т", "т"), key("ь", "ь"), key("б", "б"),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
+    val ukrainian: List<List<RowItem>> = listOf(
+        listOf(
+            key("й", "й"), key("ц", "ц"), key("у", "у"), key("к", "к"), key("е", "е"),
+            key("н", "н"), key("г", "г"), key("ш", "ш"), key("щ", "щ"), key("з", "з"),
+        ),
+        listOf(
+            key("ф", "ф"), key("і", "і"), key("в", "в"), key("а", "а"), key("п", "п"),
+            key("р", "р"), key("о", "о"), key("л", "л"), key("д", "д"), key("ж", "ж"),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("я", "я"), key("ч", "ч"), key("с", "с"), key("м", "м"),
+            key("и", "и"), key("т", "т"), key("ь", "ь"), key("б", "б"),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
+    val chinese: List<List<RowItem>> = listOf(
+        listOf(
+            key("我", "我"), key("你", "你"), key("他", "他"), key("她", "她"), key("们", "们"),
+            key("是", "是"), key("在", "在"), key("有", "有"), key("不", "不"), key("了", "了"),
+        ),
+        listOf(
+            key("的", "的"), key("一", "一"), key("中", "中"), key("国", "国"), key("人", "人"),
+            key("大", "大"), key("小", "小"), key("上", "上"), key("下", "下"), key("好", "好"),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("这", "这"), key("那", "那"), key("来", "来"), key("去", "去"),
+            key("看", "看"), key("说", "说"), key("吗", "吗"), key("呢", "呢"),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
+    val korean: List<List<RowItem>> = listOf(
+        listOf(
+            key("ㅂ", "ㅂ"), key("ㅈ", "ㅈ"), key("ㄷ", "ㄷ"), key("ㄱ", "ㄱ"), key("ㅅ", "ㅅ"),
+            key("ㅛ", "ㅛ"), key("ㅕ", "ㅕ"), key("ㅑ", "ㅑ"), key("ㅐ", "ㅐ"), key("ㅔ", "ㅔ"),
+        ),
+        listOf(
+            blank(0.5f),
+            key("ㅁ", "ㅁ"), key("ㄴ", "ㄴ"), key("ㅇ", "ㅇ"), key("ㄹ", "ㄹ"), key("ㅎ", "ㅎ"),
+            key("ㅗ", "ㅗ"), key("ㅓ", "ㅓ"), key("ㅏ", "ㅏ"), key("ㅣ", "ㅣ"),
+            blank(0.5f),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("ㅋ", "ㅋ"), key("ㅌ", "ㅌ"), key("ㅊ", "ㅊ"), key("ㅍ", "ㅍ"),
+            key("ㅠ", "ㅠ"), key("ㅜ", "ㅜ"), key("ㅡ", "ㅡ"), key("ㅃ", "ㅃ"),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
     fun layoutRows(lang: Lang, layout: KeyboardLayout): List<List<RowItem>> =
         if (lang == Lang.SO && layout == KeyboardLayout.OSMANYA) {
             osmanya
@@ -257,8 +327,12 @@ object Layouts {
                 Lang.EL -> greek
                 Lang.HI -> hindi
                 Lang.TR -> turkish
+                Lang.RU -> russian
+                Lang.UK -> ukrainian
+                Lang.ZH -> chinese
+                Lang.KO -> korean
                 Lang.FR -> azerty
-                else -> layoutRows(layout)
+                else -> layoutRows(if (layout == KeyboardLayout.OSMANYA) KeyboardLayout.QWERTY else layout)
             }
         }
 
@@ -266,7 +340,7 @@ object Layouts {
         KeyboardLayout.QWERTY -> qwerty
         KeyboardLayout.AZERTY -> azerty
         KeyboardLayout.BTJ -> btj
-        KeyboardLayout.OSMANYA -> osmanya
+        KeyboardLayout.OSMANYA -> qwerty
     }
 
     /** Bottom row shared by the "abc" page: sym / globe / , / space / . / enter. */
