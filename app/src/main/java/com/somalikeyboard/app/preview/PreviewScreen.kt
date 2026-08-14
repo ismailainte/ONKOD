@@ -180,6 +180,15 @@ private fun LanguageSettings(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (showTextShortcuts) {
+            TextShortcutsSettings(
+                state = state,
+                controller = controller,
+                onBack = { showTextShortcuts = false },
+            )
+            return@Column
+        }
+
         Text("Onkod Keyboard", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Normal)
         SettingsCard {
             SettingsRow(
@@ -206,11 +215,8 @@ private fun LanguageSettings(
             SettingsRow(
                 title = "Text shortcuts",
                 subtitle = "Create shortcuts for frequently used phrases",
-                onClick = { showTextShortcuts = !showTextShortcuts },
+                onClick = { showTextShortcuts = true },
             )
-            if (showTextShortcuts) {
-                TextShortcutsSettings(state = state, controller = controller)
-            }
             SettingsDivider()
             SettingsRow("More typing options", "")
         }
@@ -275,6 +281,7 @@ private fun SettingsDivider() {
 private fun TextShortcutsSettings(
     state: KeyboardState,
     controller: KeyboardController,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var shortcut by remember { mutableStateOf("") }
@@ -282,50 +289,67 @@ private fun TextShortcutsSettings(
     var showAddDialog by remember { mutableStateOf(false) }
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp),
+        modifier = modifier.fillMaxWidth(),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Text shortcuts", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 Modifier
-                    .size(34.dp)
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
+            }
+            Text("Text shortcuts", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Box(
+                Modifier
+                    .size(46.dp)
                     .clip(CircleShape)
                     .clickable { showAddDialog = true },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add shortcut", tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.Add, contentDescription = "Add shortcut", tint = Color.White, modifier = Modifier.size(31.dp))
             }
             Box(
                 Modifier
-                    .size(34.dp)
+                    .size(46.dp)
                     .clip(CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete shortcuts", tint = Color(0xFF8E8E93), modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.Delete, contentDescription = "Delete shortcuts", tint = Color.White, modifier = Modifier.size(28.dp))
             }
         }
-        Spacer(Modifier.height(10.dp))
         Text(
-            "Create shortcuts for frequently used phrases. Type a shortcut and press space to expand it.",
-            color = Color(0xFF8E8E93),
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
+            "Create shortcuts for frequently used phrases.\nType a shortcut to see it as a text suggestion. For example, you could set “example@samsung.com” to be suggested whenever you type “email.”",
+            color = Color(0xFFE5E5EA),
+            fontSize = 18.sp,
+            lineHeight = 27.sp,
         )
         if (state.textShortcuts.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.textShortcuts.forEach { item ->
-                    Row(
+            Spacer(Modifier.height(32.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                state.textShortcuts
+                    .sortedBy { it.shortcut.lowercase() }
+                    .groupBy { it.shortcut.firstOrNull()?.uppercaseChar()?.toString() ?: "#" }
+                    .forEach { (letter, items) ->
+                        Text(letter, color = Color(0xFF8E8E93), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        items.forEach { item ->
+                            Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF2C2C2E))
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(Color(0xFF1C1C1E))
+                            .padding(horizontal = 22.dp, vertical = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(item.shortcut, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            Text(item.phrase, color = Color(0xFFAEAEB2), fontSize = 12.sp, maxLines = 1)
+                            Text(item.shortcut, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Normal)
+                            Spacer(Modifier.height(8.dp))
+                            Text(item.phrase, color = Color(0xFFAEAEB2), fontSize = 17.sp, maxLines = 2)
                         }
                         Box(
                             Modifier
@@ -337,6 +361,7 @@ private fun TextShortcutsSettings(
                             Icon(Icons.Filled.Delete, contentDescription = "Delete shortcut", tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
+                        }
                 }
             }
         }
