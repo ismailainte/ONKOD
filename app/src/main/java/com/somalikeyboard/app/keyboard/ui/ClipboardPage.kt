@@ -241,47 +241,62 @@ private fun TiltedPinIcon(tint: Color, modifier: Modifier = Modifier) {
 @Composable
 private fun LineTrashIcon(tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val strokeWidth = size.minDimension * 0.095f
+        val strokeWidth = size.minDimension * 0.09f
         val stroke = Stroke(
             width = strokeWidth,
             cap = StrokeCap.Round,
             join = StrokeJoin.Round,
         )
-        drawLine(
-            color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.31f, size.height * 0.28f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.69f, size.height * 0.28f),
-            strokeWidth = strokeWidth,
-            cap = StrokeCap.Round,
-        )
-        drawLine(
-            color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.42f, size.height * 0.18f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.58f, size.height * 0.18f),
-            strokeWidth = strokeWidth,
-            cap = StrokeCap.Round,
-        )
         drawPath(
             path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(size.width * 0.34f, size.height * 0.36f)
-                lineTo(size.width * 0.39f, size.height * 0.82f)
-                lineTo(size.width * 0.61f, size.height * 0.82f)
-                lineTo(size.width * 0.66f, size.height * 0.36f)
+                moveTo(size.width * 0.42f, size.height * 0.19f)
+                lineTo(size.width * 0.42f, size.height * 0.12f)
+                lineTo(size.width * 0.58f, size.height * 0.12f)
+                lineTo(size.width * 0.58f, size.height * 0.19f)
             },
             color = tint,
             style = stroke,
         )
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.46f, size.height * 0.43f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.46f, size.height * 0.74f),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.28f, size.height * 0.24f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.72f, size.height * 0.24f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawPath(
+            path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(size.width * 0.33f, size.height * 0.32f)
+                lineTo(size.width * 0.37f, size.height * 0.84f)
+                quadraticTo(
+                    size.width * 0.37f,
+                    size.height * 0.88f,
+                    size.width * 0.41f,
+                    size.height * 0.88f,
+                )
+                lineTo(size.width * 0.59f, size.height * 0.88f)
+                quadraticTo(
+                    size.width * 0.63f,
+                    size.height * 0.88f,
+                    size.width * 0.63f,
+                    size.height * 0.84f,
+                )
+                lineTo(size.width * 0.67f, size.height * 0.32f)
+            },
+            color = tint,
+            style = stroke,
+        )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.45f, size.height * 0.42f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.45f, size.height * 0.76f),
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.54f, size.height * 0.43f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.54f, size.height * 0.74f),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.55f, size.height * 0.42f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.55f, size.height * 0.76f),
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
