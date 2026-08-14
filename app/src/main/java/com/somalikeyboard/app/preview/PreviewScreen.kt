@@ -410,16 +410,17 @@ private fun languageLayoutName(lang: Lang): String = when (lang) {
 }
 
 private fun languageNativeName(lang: Lang): String = when (lang) {
-    Lang.SO -> "Somali"
+    Lang.SO -> "Af Soomaali"
     Lang.EN -> "English (US)"
-    Lang.FR -> "French (FR)"
-    Lang.EL -> "Greek"
-    Lang.TR -> "Turkish"
-    Lang.FA -> "Persian"
-    Lang.ES -> "Spanish"
-    Lang.AR -> "Arabic"
-    Lang.HI -> "Hindi"
-    Lang.PT -> "Portuguese"
+    Lang.FR -> "Français"
+    Lang.EL -> "Ελληνικά"
+    Lang.TR -> "Türkçe"
+    Lang.FA -> "فارسی"
+    Lang.ES -> "Español"
+    Lang.AR -> "العربية"
+    Lang.HI -> "हिन्दी"
+    Lang.PT -> "Português"
+    Lang.JA -> "日本語"
 }
 
 @Composable

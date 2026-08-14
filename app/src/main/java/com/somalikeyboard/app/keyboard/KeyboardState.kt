@@ -9,16 +9,17 @@ import androidx.compose.runtime.setValue
 enum class KeyboardLayout { QWERTY, AZERTY, BTJ }
 
 enum class Lang(val label: String, val shortLabel: String) {
-    SO("Somali (SO)", "SO"),
+    SO("Soomaaliga", "SO"),
     EN("English (US)", "EN"),
     FR("Français (FR)", "FR"),
     EL("Ελληνικά", "EL"),
-    TR("Türkçe (TR)", "TR"),
-    FA("فارسی (FA)", "FA"),
-    ES("Español (ES)", "ES"),
-    AR("العربية (AR)", "AR"),
-    HI("हिन्दी (HI)", "HI"),
-    PT("Português (PT)", "PT");
+    TR("Türkçe", "TR"),
+    FA("فارسی", "FA"),
+    ES("Español", "ES"),
+    AR("العربية", "AR"),
+    HI("हिन्दी", "HI"),
+    PT("Português", "PT"),
+    JA("日本語", "JA");
 
     companion object {
         fun fromName(value: String?): Lang = entries.firstOrNull { it.name == value } ?: SO
@@ -52,6 +53,7 @@ fun defaultCurrencySymbol(lang: Lang): String = when (lang) {
     Lang.FA -> "﷼"
     Lang.HI -> "₹"
     Lang.AR -> "ر.س"
+    Lang.JA -> "¥"
     else -> "$"
 }
 
