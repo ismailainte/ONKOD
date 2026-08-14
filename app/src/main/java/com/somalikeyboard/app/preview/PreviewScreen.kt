@@ -176,22 +176,6 @@ private fun LanguageSettings(
         }
         Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
-            SettingsRow(
-                title = "Keyboard Settings",
-                subtitle = "Enable Onkod Keyboard in system settings",
-                onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = "Switch Keyboard",
-                subtitle = "Choose Onkod Keyboard from the input method picker",
-                onClick = {
-                    val imm = context.getSystemService(InputMethodManager::class.java)
-                    imm?.showInputMethodPicker()
-                },
-            )
-        }
-        SettingsCard {
             SettingsRow("Predictive text", languageSummary)
             SettingsDivider()
             SettingsRow("Auto replace", languageSummary)
@@ -209,6 +193,21 @@ private fun LanguageSettings(
             )
             SettingsDivider()
             SettingsRow("More typing options", "")
+            SettingsDivider()
+            SettingsRow(
+                title = "Keyboard Settings",
+                subtitle = "Enable Onkod Keyboard in system settings",
+                onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = "Switch Keyboard",
+                subtitle = "Choose Onkod Keyboard from the input method picker",
+                onClick = {
+                    val imm = context.getSystemService(InputMethodManager::class.java)
+                    imm?.showInputMethodPicker()
+                },
+            )
         }
         SettingsCard {
             SettingsRow("Reset to default settings", "")
