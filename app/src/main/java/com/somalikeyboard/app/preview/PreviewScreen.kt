@@ -62,6 +62,7 @@ import com.somalikeyboard.app.keyboard.EnterMode
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
+import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.LocalTextTarget
 import com.somalikeyboard.app.keyboard.ThemeMode
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
@@ -95,6 +96,7 @@ fun PreviewScreen() {
             clipboardSaver = settings::mergeAndSetClips,
             usedRecommendationSaver = settings::setUsedRecommendationClipIds,
             textShortcutsSaver = settings::setTextShortcuts,
+            languageSaver = { settings.language = it },
         )
     }
 
@@ -105,6 +107,7 @@ fun PreviewScreen() {
     LaunchedEffect(Unit) {
         state.haptics = settings.haptics
         state.sound = settings.sound
+        state.lang = settings.language
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()
@@ -133,6 +136,12 @@ fun PreviewScreen() {
     ) {
         EnableKeyboardBanner(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
 
+        LanguageSettings(
+            state = state,
+            controller = controller,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+
         TextShortcutsSettings(
             state = state,
             controller = controller,
@@ -159,6 +168,63 @@ fun PreviewScreen() {
                     modifier = Modifier.weight(1f),
                 )
                 KeyboardScreen(state = state, controller = controller)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageSettings(
+    state: KeyboardState,
+    controller: KeyboardController,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF1C1C1E))
+            .padding(16.dp),
+    ) {
+        Text("Keyboard languages", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Choose the active keyboard language. The globe key cycles through all available languages.",
+            color = Color(0xFF8E8E93),
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+        )
+        Spacer(Modifier.height(14.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Lang.entries.forEach { lang ->
+                val selected = state.lang == lang
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (selected) Color(0xFF2F5FAD) else Color(0xFF2C2C2E))
+                        .clickable { controller.setLanguage(lang) }
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        lang.shortLabel,
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(36.dp),
+                    )
+                    Text(
+                        lang.label,
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (selected) {
+                        Text("Selected", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
             }
         }
     }

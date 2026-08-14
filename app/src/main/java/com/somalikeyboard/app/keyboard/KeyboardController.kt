@@ -35,6 +35,7 @@ class KeyboardController(
     private val clipboardSaver: ((List<ClipItem>) -> Unit)? = null,
     private val usedRecommendationSaver: ((List<String>) -> Unit)? = null,
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
+    private val languageSaver: ((Lang) -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -226,8 +227,7 @@ class KeyboardController(
             k == "page2" -> { state.page = Page.SYM2; return }
             k == "page1" -> { state.page = Page.SYM1; return }
             k == "globe" -> {
-                state.lang = if (state.lang == Lang.SO) Lang.EN else Lang.SO
-                showToast(if (state.lang == Lang.SO) "Soomaali (SO)" else "English (US)")
+                cycleLanguage()
                 return
             }
             k == "tool" -> { showToast("Toolbar shortcut"); return }
@@ -240,7 +240,7 @@ class KeyboardController(
             in shortcutBoundaries -> insertBoundary(k)
             else -> {
                 val mapped = ENGLISH_DIGRAPH_MAP[k]
-                val out = if (state.lang == Lang.EN && mapped != null) mapped else k
+                val out = if (state.lang != Lang.SO && mapped != null) mapped else k
                 val upper = state.page == Page.ABC && state.shift != ShiftState.NONE
                 insert(if (upper) out.uppercase() else out)
             }
@@ -516,6 +516,18 @@ class KeyboardController(
     fun toggleSound() { state.sound = !state.sound }
 
     fun setEnterModeOverride(mode: EnterMode) { state.enterModeOverride = mode }
+
+    fun setLanguage(lang: Lang) {
+        state.lang = lang
+        languageSaver?.invoke(lang)
+        showToast(lang.label)
+    }
+
+    private fun cycleLanguage() {
+        val languages = Lang.entries
+        val next = languages[(languages.indexOf(state.lang) + 1) % languages.size]
+        setLanguage(next)
+    }
 
     private fun insertClip(clip: ClipItem) {
         if (clip.imagePath != null) {

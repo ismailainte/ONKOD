@@ -8,7 +8,19 @@ import androidx.compose.runtime.setValue
 
 enum class KeyboardLayout { QWERTY, AZERTY, BTJ }
 
-enum class Lang { SO, EN }
+enum class Lang(val label: String, val shortLabel: String) {
+    SO("Somali (SO)", "SO"),
+    EN("English (US)", "EN"),
+    FR("Français (FR)", "FR"),
+    ES("Español (ES)", "ES"),
+    AR("العربية (AR)", "AR"),
+    HI("हिन्दी (HI)", "HI"),
+    PT("Português (PT)", "PT");
+
+    companion object {
+        fun fromName(value: String?): Lang = entries.firstOrNull { it.name == value } ?: SO
+    }
+}
 
 enum class Page { ABC, SYM1, SYM2, EMOJI, CLIP }
 
@@ -93,5 +105,5 @@ class KeyboardState {
         get() = enterModeOverride ?: defaultEnterMode
 
     val spaceLabel: String
-        get() = if (lang == Lang.EN) "English (US)" else spacebarLabelSomali
+        get() = if (lang == Lang.SO) spacebarLabelSomali else lang.label
 }

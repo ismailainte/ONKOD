@@ -73,6 +73,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             clipboardSaver = settings::mergeAndSetClips,
             usedRecommendationSaver = settings::setUsedRecommendationClipIds,
             textShortcutsSaver = settings::setTextShortcuts,
+            languageSaver = { settings.language = it },
         )
         syncSettings()
         importScreenshotsToClipboard()
@@ -119,6 +120,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun syncSettings() {
         state.haptics = settings.haptics
         state.sound = settings.sound
+        state.lang = settings.language
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
 import com.somalikeyboard.app.keyboard.ClipItem
+import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.TextShortcut
 import java.io.File
 
@@ -15,6 +16,7 @@ private const val KEY_RECENT_EMOJIS = "recent_emojis"
 private const val KEY_CLIPS = "clips"
 private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
 private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
+private const val KEY_LANGUAGE = "language"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -31,6 +33,10 @@ class SettingsStore(context: Context) {
     var sound: Boolean
         get() = prefs.getBoolean(KEY_SOUND, false)
         set(value) = prefs.edit().putBoolean(KEY_SOUND, value).apply()
+
+    var language: Lang
+        get() = Lang.fromName(prefs.getString(KEY_LANGUAGE, Lang.SO.name))
+        set(value) = prefs.edit().putString(KEY_LANGUAGE, value.name).apply()
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()
