@@ -60,7 +60,7 @@ fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, appl
                 state.lang == Lang.EN && spec.enLabel != null -> spec.enLabel
                 else -> spec.label
             }
-            val label = if (applyCase) {
+            val label = if (applyCase && state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA)) {
                 if (state.shift == ShiftState.NONE) base.lowercase() else base.uppercase()
             } else {
                 base

@@ -15,7 +15,7 @@ import com.somalikeyboard.app.keyboard.Layouts
 fun AbcPage(state: KeyboardState, colors: KeyboardColors, controller: KeyboardController) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         KeyRow(Layouts.numberRow, state, colors, controller, applyCase = true)
-        Layouts.layoutRows(state.layout).forEach { row ->
+        Layouts.layoutRows(state.lang, state.layout).forEach { row ->
             KeyRow(row, state, colors, controller, applyCase = true)
         }
         KeyRow(Layouts.abcBottomRow, state, colors, controller, applyCase = true)

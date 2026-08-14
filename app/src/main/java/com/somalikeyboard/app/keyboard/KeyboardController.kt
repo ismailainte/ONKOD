@@ -345,7 +345,9 @@ class KeyboardController(
             else -> {
                 val mapped = ENGLISH_DIGRAPH_MAP[k]
                 val out = if (state.lang != Lang.SO && mapped != null) mapped else k
-                val upper = state.page == Page.ABC && state.shift != ShiftState.NONE
+                val upper = state.page == Page.ABC &&
+                    state.shift != ShiftState.NONE &&
+                    state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA)
                 insert(if (upper) out.uppercase() else out)
             }
         }
