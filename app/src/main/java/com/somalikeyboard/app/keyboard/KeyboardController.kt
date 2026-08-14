@@ -11,10 +11,59 @@ import kotlinx.coroutines.launch
 private val ENGLISH_DIGRAPH_MAP = mapOf("sh" to "z", "dh" to "v", "kh" to "p")
 private const val TOAST_DURATION_MS = 1400L
 private const val SPACE_LONG_PRESS_MS = 500L
+private const val SYMBOL_LONG_PRESS_MS = 420L
 private const val SPACE_SWIPE_THRESHOLD_PX = 26f
 private const val BACKSPACE_REPEAT_DELAY_MS = 380L
 private const val BACKSPACE_REPEAT_INTERVAL_MS = 55L
 private const val MAX_RECENT_EMOJIS = 48
+private val SYMBOL_VARIANTS = mapOf(
+    "$" to listOf("$", "€", "£", "¥", "₩", "₺", "₽", "₹", "₦", "₱", "₫", "฿", "₴", "₪", "₡", "₲", "₵", "₸", "¤"),
+    "%" to listOf("%", "‰", "‱"),
+    "+" to listOf("+", "±", "⊕", "⊞"),
+    "-" to listOf("-", "–", "—", "−", "‐", "‑"),
+    "=" to listOf("=", "≠", "≈", "≡", "≤", "≥"),
+    "<" to listOf("<", "‹", "«", "≤", "⟨"),
+    ">" to listOf(">", "›", "»", "≥", "⟩"),
+    "/" to listOf("/", "\\", "÷", "∕"),
+    "*" to listOf("*", "×", "✕", "✱", "※"),
+    "!" to listOf("!", "¡", "‼", "⁉"),
+    "?" to listOf("?", "¿", "⁇", "⁈"),
+    "'" to listOf("'", "‘", "’", "‚", "′"),
+    "\"" to listOf("\"", "“", "”", "„", "″"),
+    "." to listOf(".", "…", "•", "·", "。"),
+    "," to listOf(",", "،", "、", "؛"),
+    ":" to listOf(":", ";", "؛", "ː"),
+    ";" to listOf(";", ":", "؛"),
+    "(" to listOf("(", "[", "{", "<", "‹"),
+    ")" to listOf(")", "]", "}", ">", "›"),
+    "[" to listOf("[", "(", "{", "⟦"),
+    "]" to listOf("]", ")", "}", "⟧"),
+    "#" to listOf("#", "№", "♯"),
+    "@" to listOf("@", "©", "®", "™"),
+    "&" to listOf("&", "§", "¶"),
+    "^" to listOf("^", "↑", "↗", "⌃"),
+    "_" to listOf("_", "＿"),
+    "`" to listOf("`", "´", "ˋ", "ˊ"),
+    "~" to listOf("~", "≈", "˜"),
+    "|" to listOf("|", "¦", "‖"),
+    "{" to listOf("{", "(", "[", "⦃"),
+    "}" to listOf("}", ")", "]", "⦄"),
+    "€" to listOf("€", "$", "£", "¥", "₩", "₺", "₽", "₹", "₦", "₱", "₫", "฿", "₴", "₪", "₡", "₵"),
+    "£" to listOf("£", "$", "€", "¥", "₩", "₺", "₽", "₹"),
+    "¥" to listOf("¥", "$", "€", "£", "₩", "元", "円"),
+    "₩" to listOf("₩", "$", "€", "£", "¥"),
+    "°" to listOf("°", "℃", "℉", "˚"),
+    "•" to listOf("•", "·", "●", "○", "▪", "▫"),
+    "○" to listOf("○", "●", "◎", "◉", "◌"),
+    "●" to listOf("●", "○", "◉", "◎"),
+    "□" to listOf("□", "■", "▢", "▣", "▫"),
+    "■" to listOf("■", "□", "▪", "▫", "▣"),
+    "♡" to listOf("♡", "♥", "❤", "💕"),
+    "◇" to listOf("◇", "◆", "◈", "◊"),
+    "☆" to listOf("☆", "★", "✩", "✪"),
+    "《" to listOf("《", "«", "‹", "〈"),
+    "》" to listOf("》", "»", "›", "〉"),
+)
 
 /**
  * Port of the `press`/`insert`/`backspace`/`toggleLayout`/`saveClip`/`openClipboard` logic from
@@ -46,6 +95,8 @@ class KeyboardController(
 
     private var spaceDownX: Float? = null
     private var spaceLongPressed = false
+    private var pendingLongPressKey: String? = null
+    private var symbolPopupShownForKey: String? = null
 
     private val shortcutBoundaries = setOf("space", "enter", ".", ",", "!", "?", ":", ";")
 
@@ -53,6 +104,7 @@ class KeyboardController(
         feedback.trigger(state.haptics, state.sound)
 
         if (id == "space") {
+            dismissSymbolPopup()
             spaceDownX = x
             spaceLongPressed = false
             holdJob?.cancel()
@@ -64,6 +116,21 @@ class KeyboardController(
             return
         }
 
+        SYMBOL_VARIANTS[id]?.let { variants ->
+            pendingLongPressKey = id
+            symbolPopupShownForKey = null
+            holdJob?.cancel()
+            holdJob = scope.launch {
+                delay(SYMBOL_LONG_PRESS_MS)
+                if (pendingLongPressKey == id) {
+                    symbolPopupShownForKey = id
+                    state.symbolPopupSymbols = variants
+                }
+            }
+            return
+        }
+
+        dismissSymbolPopup()
         press(id)
 
         if (id == "bs") {
@@ -81,6 +148,15 @@ class KeyboardController(
 
     fun onKeyUp(id: String, x: Float) {
         stopRepeat()
+        if (pendingLongPressKey == id) {
+            pendingLongPressKey = null
+            if (symbolPopupShownForKey == id) {
+                symbolPopupShownForKey = null
+            } else {
+                press(id)
+            }
+            return
+        }
         val startX = spaceDownX
         if (startX != null) {
             spaceDownX = null
@@ -101,6 +177,8 @@ class KeyboardController(
     fun onKeyCancel() {
         stopRepeat()
         spaceDownX = null
+        pendingLongPressKey = null
+        symbolPopupShownForKey = null
     }
 
     private fun stopRepeat() {
@@ -239,6 +317,11 @@ class KeyboardController(
             }
             k == "tool" -> {
                 settingsOpener?.invoke() ?: showToast("Settings")
+                return
+            }
+            k.startsWith("symbolvariant:") -> {
+                insert(k.removePrefix("symbolvariant:"))
+                dismissSymbolPopup()
                 return
             }
             // Decorative search field in the emoji panel — not wired up in the source design.
@@ -554,6 +637,10 @@ class KeyboardController(
     fun setLanguageSwitchMethod(method: LanguageSwitchMethod) {
         state.languageSwitchMethod = method
         languageSwitchMethodSaver?.invoke(method)
+    }
+
+    fun dismissSymbolPopup() {
+        if (state.symbolPopupSymbols.isNotEmpty()) state.symbolPopupSymbols = emptyList()
     }
 
     private fun cycleLanguage() {

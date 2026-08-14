@@ -4,17 +4,26 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Page
@@ -70,5 +79,67 @@ fun KeyboardScreen(
         Box(Modifier.align(Alignment.TopCenter).offset(y = (-44).dp)) {
             ToastOverlay(state.toast)
         }
+
+        if (state.symbolPopupSymbols.isNotEmpty()) {
+            SymbolVariantPopup(
+                symbols = state.symbolPopupSymbols,
+                colors = colors,
+                controller = controller,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 14.dp, vertical = 86.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SymbolVariantPopup(
+    symbols: List<String>,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+    modifier: Modifier = Modifier,
+) {
+    val rows = symbols.chunked(7)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(colors.keySpecial)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        rows.forEachIndexed { index, row ->
+            Row {
+                row.forEach { symbol ->
+                    SymbolVariantKey(symbol, colors, controller)
+                    Spacer(Modifier.width(6.dp))
+                }
+            }
+            if (index != rows.lastIndex) Spacer(Modifier.height(6.dp))
+        }
+    }
+}
+
+@Composable
+private fun SymbolVariantKey(
+    symbol: String,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+    size: Dp = 38.dp,
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(RoundedCornerShape(10.dp))
+            .background(colors.key)
+            .keyPressGesture("symbolvariant:$symbol", controller),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            symbol,
+            color = Color.White,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }

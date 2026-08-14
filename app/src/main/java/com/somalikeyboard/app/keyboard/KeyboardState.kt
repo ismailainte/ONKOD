@@ -109,6 +109,7 @@ class KeyboardState {
     var sound by mutableStateOf(false)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
     var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)
+    var symbolPopupSymbols by mutableStateOf<List<String>>(emptyList())
 
     /** Derived from EditorInfo in the real IME, or fixed in the preview screen. */
     var defaultEnterMode by mutableStateOf(EnterMode.ENTER)
