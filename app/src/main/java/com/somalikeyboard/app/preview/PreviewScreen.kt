@@ -166,6 +166,17 @@ private fun LanguageSettings(
         Text("Onkod Keyboard", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Normal)
         SettingsCard {
             SettingsRow(
+                title = "Languages and types",
+                subtitle = languageSummary,
+                onClick = {
+                    val next = Lang.entries[(Lang.entries.indexOf(state.lang) + 1) % Lang.entries.size]
+                    controller.setLanguage(next)
+                },
+            )
+        }
+        Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        SettingsCard {
+            SettingsRow(
                 title = "Keyboard Settings",
                 subtitle = "Enable Onkod Keyboard in system settings",
                 onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
@@ -181,18 +192,6 @@ private fun LanguageSettings(
             )
         }
         SettingsCard {
-            SettingsRow(
-                title = "Languages and types",
-                subtitle = languageSummary,
-                onClick = {
-                    val next = Lang.entries[(Lang.entries.indexOf(state.lang) + 1) % Lang.entries.size]
-                    controller.setLanguage(next)
-                },
-            )
-        }
-        SettingsCard {
-            SettingsRow("Smart typing", "")
-            SettingsDivider()
             SettingsRow("Predictive text", languageSummary)
             SettingsDivider()
             SettingsRow("Auto replace", languageSummary)
