@@ -238,19 +238,19 @@ private fun TiltedPinIcon(tint: Color, modifier: Modifier = Modifier) {
         )
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.30f, size.height * 0.20f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.70f, size.height * 0.20f),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.25f, size.height * 0.20f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.75f, size.height * 0.20f),
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
         drawPath(
             path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(size.width * 0.39f, size.height * 0.24f)
-                lineTo(size.width * 0.43f, size.height * 0.50f)
-                lineTo(size.width * 0.31f, size.height * 0.62f)
-                lineTo(size.width * 0.69f, size.height * 0.62f)
-                lineTo(size.width * 0.57f, size.height * 0.50f)
-                lineTo(size.width * 0.61f, size.height * 0.24f)
+                moveTo(size.width * 0.35f, size.height * 0.24f)
+                lineTo(size.width * 0.40f, size.height * 0.50f)
+                lineTo(size.width * 0.27f, size.height * 0.64f)
+                lineTo(size.width * 0.73f, size.height * 0.64f)
+                lineTo(size.width * 0.60f, size.height * 0.50f)
+                lineTo(size.width * 0.65f, size.height * 0.24f)
             },
             color = tint,
             style = stroke,
