@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -230,18 +229,46 @@ private fun ManagementHeader(
 
 @Composable
 private fun TiltedPinIcon(tint: Color, modifier: Modifier = Modifier) {
-    Icon(
-        Icons.Outlined.PushPin,
-        contentDescription = "Pin",
-        tint = tint,
-        modifier = modifier.rotate(35f),
-    )
+    Canvas(modifier = modifier.rotate(35f)) {
+        val strokeWidth = size.minDimension * 0.12f
+        val stroke = Stroke(
+            width = strokeWidth,
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.30f, size.height * 0.20f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.70f, size.height * 0.20f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawPath(
+            path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(size.width * 0.39f, size.height * 0.24f)
+                lineTo(size.width * 0.43f, size.height * 0.50f)
+                lineTo(size.width * 0.31f, size.height * 0.62f)
+                lineTo(size.width * 0.69f, size.height * 0.62f)
+                lineTo(size.width * 0.57f, size.height * 0.50f)
+                lineTo(size.width * 0.61f, size.height * 0.24f)
+            },
+            color = tint,
+            style = stroke,
+        )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.62f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.88f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+    }
 }
 
 @Composable
 private fun LineTrashIcon(tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val strokeWidth = size.minDimension * 0.09f
+        val strokeWidth = size.minDimension * 0.105f
         val stroke = Stroke(
             width = strokeWidth,
             cap = StrokeCap.Round,
