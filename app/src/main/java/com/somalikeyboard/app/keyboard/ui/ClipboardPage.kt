@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -56,70 +57,102 @@ fun ClipboardPage(state: KeyboardState, colors: KeyboardColors, controller: Keyb
     val visibleRecentClips = if (state.clipboardExpanded) recentClips else recentClips.take(3)
     val canToggleExpanded = clips.size > 3
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        if (state.clipboardManagementMode) {
-            ManagementHeader(state, selectedCount, colors, controller)
-        } else {
-            ClipboardHeader(colors, controller)
-        }
-
-        if (clips.isEmpty()) {
-            EmptyClipboard(colors)
-        } else {
-            if (!state.clipboardManagementMode) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(42.dp)
-                        .padding(top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "Recent",
-                        color = colors.fg2,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (canToggleExpanded) {
-                        Text(
-                            if (state.clipboardExpanded) "Show less" else "Show more",
-                            color = colors.fg2,
-                            fontSize = 15.sp,
-                            modifier = Modifier.keyPressGesture("cliptoggleexpanded", controller),
-                        )
-                    }
-                }
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (state.clipboardManagementMode) {
+                ManagementHeader(state, selectedCount, colors, controller)
+            } else {
+                ClipboardHeader(colors, controller)
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(
-                        when {
-                            state.clipboardManagementMode -> 248.dp
-                            else -> 206.dp
-                        },
-                    )
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ClipGrid(visibleRecentClips, state, colors, controller)
-                if (pinnedClips.isNotEmpty()) {
-                    if (!state.clipboardManagementMode) {
+            if (clips.isEmpty()) {
+                EmptyClipboard(colors)
+            } else {
+                if (!state.clipboardManagementMode) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(42.dp)
+                            .padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
-                            "Pinned",
+                            "Recent",
                             color = colors.fg2,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(top = 12.dp),
+                            modifier = Modifier.weight(1f),
                         )
+                        if (canToggleExpanded) {
+                            Text(
+                                if (state.clipboardExpanded) "Show less" else "Show more",
+                                color = colors.fg2,
+                                fontSize = 15.sp,
+                                modifier = Modifier.keyPressGesture("cliptoggleexpanded", controller),
+                            )
+                        }
                     }
-                    ClipGrid(pinnedClips, state, colors, controller)
                 }
-                Box(Modifier.height(28.dp))
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(
+                            when {
+                                state.clipboardManagementMode -> 248.dp
+                                else -> 206.dp
+                            },
+                        )
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ClipGrid(visibleRecentClips, state, colors, controller)
+                    if (pinnedClips.isNotEmpty()) {
+                        if (!state.clipboardManagementMode) {
+                            Text(
+                                "Pinned",
+                                color = colors.fg2,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 12.dp),
+                            )
+                        }
+                        ClipGrid(pinnedClips, state, colors, controller)
+                    }
+                    Box(Modifier.height(28.dp))
+                }
             }
         }
+        if (!state.clipboardManagementMode) {
+            ClipboardBackspaceButton(
+                colors = colors,
+                controller = controller,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClipboardBackspaceButton(
+    colors: KeyboardColors,
+    controller: KeyboardController,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(46.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.keySpecial)
+            .keyPressGesture("bs", controller),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.AutoMirrored.Filled.Backspace,
+            contentDescription = "Backspace",
+            tint = colors.fg,
+            modifier = Modifier.size(25.dp),
+        )
     }
 }
 
