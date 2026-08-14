@@ -257,7 +257,13 @@ class KeyboardController(
 
     private fun insertBoundary(id: String) {
         expandTextShortcut()
-        insert(if (id == "space") " " else if (id == "enter") "\n" else id)
+        if (id == "enter") {
+            target.enter(state.resolvedEnterMode)
+            state.charCount = target.length
+            refreshTextShortcutSuggestion()
+        } else {
+            insert(if (id == "space") " " else id)
+        }
     }
 
     private fun expandTextShortcut(): Boolean {

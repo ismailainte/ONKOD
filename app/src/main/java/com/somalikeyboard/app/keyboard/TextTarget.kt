@@ -3,6 +3,10 @@ package com.somalikeyboard.app.keyboard
 import android.icu.text.BreakIterator
 import android.inputmethodservice.InputMethodService
 import android.net.Uri
+import android.text.InputType
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -19,6 +23,7 @@ interface TextTarget {
     val length: Int
     fun insert(text: String)
     fun insertImage(imagePath: String, mimeType: String)
+    fun enter(mode: EnterMode)
     fun textBeforeCursor(maxChars: Int): String
     fun replaceBeforeCursor(deleteChars: Int, replacement: String)
     fun backspace()
@@ -76,6 +81,32 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         refreshCount()
     }
 
+    override fun enter(mode: EnterMode) {
+        val ic = service.currentInputConnection ?: return
+        val info = service.currentInputEditorInfo
+        val editorAction = editorAction(info)
+        val requestedAction = when {
+            editorAction != EditorInfo.IME_ACTION_UNSPECIFIED && editorAction != EditorInfo.IME_ACTION_NONE -> editorAction
+            mode == EnterMode.SEARCH -> EditorInfo.IME_ACTION_SEARCH
+            else -> EditorInfo.IME_ACTION_UNSPECIFIED
+        }
+
+        if (requestedAction != EditorInfo.IME_ACTION_UNSPECIFIED &&
+            requestedAction != EditorInfo.IME_ACTION_NONE &&
+            ic.performEditorAction(requestedAction)
+        ) {
+            refreshCount()
+            return
+        }
+
+        if (isMultilineText(info) && requestedAction == EditorInfo.IME_ACTION_UNSPECIFIED) {
+            ic.commitText("\n", 1)
+        } else {
+            sendEnterKeyEvents(ic)
+        }
+        refreshCount()
+    }
+
     override fun textBeforeCursor(maxChars: Int): String =
         service.currentInputConnection
             ?.getTextBeforeCursor(maxChars, 0)
@@ -112,6 +143,25 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         val after = ic.getTextAfterCursor(SURROUNDING_TEXT_LIMIT, 0)?.toString().orEmpty()
         return before + after
     }
+
+    private fun editorAction(info: EditorInfo?): Int =
+        (info?.imeOptions ?: EditorInfo.IME_ACTION_UNSPECIFIED) and EditorInfo.IME_MASK_ACTION
+
+    private fun isMultilineText(info: EditorInfo?): Boolean {
+        val inputType = info?.inputType ?: return false
+        val isText = inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT
+        val isMultiline = inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
+        val variation = inputType and InputType.TYPE_MASK_VARIATION
+        val isPassword = variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+            variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+            variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+        return isText && isMultiline && !isPassword
+    }
+
+    private fun sendEnterKeyEvents(ic: InputConnection) {
+        ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+        ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+    }
 }
 
 /** Backs the live keyboard preview embedded in [com.somalikeyboard.app.MainActivity]. */
@@ -129,6 +179,10 @@ class LocalTextTarget(private val fieldState: MutableState<TextFieldValue>) : Te
 
     override fun insertImage(imagePath: String, mimeType: String) {
         insert("[image]")
+    }
+
+    override fun enter(mode: EnterMode) {
+        if (mode == EnterMode.ENTER) insert("\n")
     }
 
     override fun textBeforeCursor(maxChars: Int): String {
