@@ -143,12 +143,6 @@ fun PreviewScreen() {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
 
-        TextShortcutsSettings(
-            state = state,
-            controller = controller,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-
         Spacer(Modifier.height(16.dp))
 
         Box(
@@ -181,6 +175,7 @@ private fun LanguageSettings(
     modifier: Modifier = Modifier,
 ) {
     val languageSummary = Lang.entries.joinToString(", ") { it.label }
+    var showTextShortcuts by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -208,7 +203,14 @@ private fun LanguageSettings(
             SettingsDivider()
             SettingsRow("Suggest stickers", "Emoji pairs, Galaxy Avatar, Preloaded and downloaded stickers", trailing = "On")
             SettingsDivider()
-            SettingsRow("Text shortcuts", "Create shortcuts for frequently used phrases")
+            SettingsRow(
+                title = "Text shortcuts",
+                subtitle = "Create shortcuts for frequently used phrases",
+                onClick = { showTextShortcuts = !showTextShortcuts },
+            )
+            if (showTextShortcuts) {
+                TextShortcutsSettings(state = state, controller = controller)
+            }
             SettingsDivider()
             SettingsRow("More typing options", "")
         }
@@ -280,35 +282,29 @@ private fun TextShortcutsSettings(
     var showAddDialog by remember { mutableStateOf(false) }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF1C1C1E))
-            .padding(16.dp),
+        modifier = modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFFAEAEB2), modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Text("Text shortcuts", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("Text shortcuts", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Box(
                 Modifier
-                    .size(42.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
                     .clickable { showAddDialog = true },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add shortcut", tint = Color.White, modifier = Modifier.size(27.dp))
+                Icon(Icons.Filled.Add, contentDescription = "Add shortcut", tint = Color.White, modifier = Modifier.size(22.dp))
             }
             Box(
                 Modifier
-                    .size(42.dp)
+                    .size(34.dp)
                     .clip(CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete shortcuts", tint = Color(0xFF8E8E93), modifier = Modifier.size(25.dp))
+                Icon(Icons.Filled.Delete, contentDescription = "Delete shortcuts", tint = Color(0xFF8E8E93), modifier = Modifier.size(20.dp))
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             "Create shortcuts for frequently used phrases. Type a shortcut and press space to expand it.",
             color = Color(0xFF8E8E93),
