@@ -125,8 +125,6 @@ fun PreviewScreen() {
     LaunchedEffect(state.sound) { settings.sound = state.sound }
     LaunchedEffect(fieldState.value) { state.charCount = fieldState.value.text.length }
 
-    val colors = keyboardColorsFor(state.resolvedTheme)
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -135,36 +133,11 @@ fun PreviewScreen() {
             .padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        EnableKeyboardBanner(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-
         LanguageSettings(
             state = state,
             controller = controller,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
-
-        Spacer(Modifier.height(16.dp))
-
-        Box(
-            modifier = Modifier
-                .width(393.dp)
-                .height(852.dp)
-                .clip(RoundedCornerShape(36.dp))
-                .background(colors.app),
-        ) {
-            Column(Modifier.fillMaxSize()) {
-                FakeStatusBar(colors)
-                AppHeader(state, controller, colors)
-                ModeTabs(state, controller, colors)
-                TextAreaSection(
-                    state = state,
-                    fieldState = fieldState,
-                    colors = colors,
-                    modifier = Modifier.weight(1f),
-                )
-                KeyboardScreen(state = state, controller = controller)
-            }
-        }
     }
 }
 
@@ -174,6 +147,7 @@ private fun LanguageSettings(
     controller: KeyboardController,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val languageSummary = Lang.entries.joinToString(", ") { it.label }
     var showTextShortcuts by remember { mutableStateOf(false) }
     Column(
@@ -192,6 +166,22 @@ private fun LanguageSettings(
         Text("Onkod Keyboard", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Normal)
         SettingsCard {
             SettingsRow(
+                title = "Keyboard Settings",
+                subtitle = "Enable Onkod Keyboard in system settings",
+                onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = "Switch Keyboard",
+                subtitle = "Choose Onkod Keyboard from the input method picker",
+                onClick = {
+                    val imm = context.getSystemService(InputMethodManager::class.java)
+                    imm?.showInputMethodPicker()
+                },
+            )
+        }
+        SettingsCard {
+            SettingsRow(
                 title = "Languages and types",
                 subtitle = languageSummary,
                 onClick = {
@@ -200,8 +190,9 @@ private fun LanguageSettings(
                 },
             )
         }
-        Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
+            SettingsRow("Smart typing", "")
+            SettingsDivider()
             SettingsRow("Predictive text", languageSummary)
             SettingsDivider()
             SettingsRow("Auto replace", languageSummary)
