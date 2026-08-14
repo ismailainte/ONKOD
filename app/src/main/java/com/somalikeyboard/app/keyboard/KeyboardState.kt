@@ -35,6 +35,17 @@ enum class ThemeMode { DARK, LIGHT }
 
 enum class EnterMode { ENTER, SEARCH }
 
+enum class LanguageSwitchMethod(val label: String) {
+    LANGUAGE_KEY_AND_SPACE_BAR_SWIPE("Language key and space bar swipe"),
+    LANGUAGE_KEY("Language key"),
+    SPACE_BAR_SWIPE("Space bar swipe");
+
+    companion object {
+        fun fromName(value: String?): LanguageSwitchMethod =
+            entries.firstOrNull { it.name == value } ?: LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
+    }
+}
+
 enum class EmojiCategory(val id: String) {
     RECENT("recent"),
     SMILEY("smiley"),
@@ -97,6 +108,7 @@ class KeyboardState {
     var haptics by mutableStateOf(true)
     var sound by mutableStateOf(false)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
+    var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)
 
     /** Derived from EditorInfo in the real IME, or fixed in the preview screen. */
     var defaultEnterMode by mutableStateOf(EnterMode.ENTER)

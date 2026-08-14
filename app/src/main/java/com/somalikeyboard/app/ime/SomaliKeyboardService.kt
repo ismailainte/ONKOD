@@ -77,6 +77,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             textShortcutsSaver = settings::setTextShortcuts,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
+            languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
             settingsOpener = ::openSettingsApp,
         )
         syncSettings()
@@ -135,6 +136,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
         if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
+        state.languageSwitchMethod = settings.languageSwitchMethod
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()

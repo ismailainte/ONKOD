@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.util.Base64
 import com.somalikeyboard.app.keyboard.ClipItem
 import com.somalikeyboard.app.keyboard.Lang
+import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.TextShortcut
 import java.io.File
 
@@ -18,6 +19,7 @@ private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
 private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
+private const val KEY_LANGUAGE_SWITCH_METHOD = "language_switch_method"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -52,6 +54,12 @@ class SettingsStore(context: Context) {
         prefs.edit().putString(KEY_SELECTED_LANGUAGES, safeLanguages.joinToString("\n") { it.name }).apply()
         if (language !in safeLanguages) language = safeLanguages.first()
     }
+
+    var languageSwitchMethod: LanguageSwitchMethod
+        get() = LanguageSwitchMethod.fromName(
+            prefs.getString(KEY_LANGUAGE_SWITCH_METHOD, LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE.name),
+        )
+        set(value) = prefs.edit().putString(KEY_LANGUAGE_SWITCH_METHOD, value.name).apply()
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()

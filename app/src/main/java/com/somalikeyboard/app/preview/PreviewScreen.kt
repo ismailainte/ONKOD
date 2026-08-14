@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -67,6 +68,7 @@ import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Lang
+import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.LocalTextTarget
 import com.somalikeyboard.app.keyboard.ThemeMode
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
@@ -102,6 +104,7 @@ fun PreviewScreen() {
             textShortcutsSaver = settings::setTextShortcuts,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
+            languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
             settingsOpener = {},
         )
     }
@@ -117,6 +120,7 @@ fun PreviewScreen() {
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
         if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
+        state.languageSwitchMethod = settings.languageSwitchMethod
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
         state.recentEmojis.clear()
@@ -183,6 +187,7 @@ private fun LanguageSettings(
         if (showLanguageTypes) {
             LanguagesAndTypesPage(
                 state = state,
+                controller = controller,
                 onBack = { showLanguageTypes = false },
                 onManageLanguages = { showManageLanguages = true },
             )
@@ -243,9 +248,12 @@ private fun LanguageSettings(
 @Composable
 private fun LanguagesAndTypesPage(
     state: KeyboardState,
+    controller: KeyboardController,
     onBack: () -> Unit,
     onManageLanguages: () -> Unit,
 ) {
+    var showSwitchingPopup by remember { mutableStateOf(false) }
+
     SettingsHeader(title = "Languages and types", onBack = onBack, showMore = true)
     SettingsCard {
         state.selectedLanguages.forEachIndexed { index, lang ->
@@ -260,7 +268,60 @@ private fun LanguagesAndTypesPage(
         SettingsRow("Numbers and symbols", "Language dependent")
     }
     SettingsCard {
-        SettingsRow("Language switching method", "Language key")
+        SettingsRow(
+            "Language switching method",
+            state.languageSwitchMethod.label,
+            onClick = { showSwitchingPopup = !showSwitchingPopup },
+        )
+    }
+    if (showSwitchingPopup) {
+        LanguageSwitchMethodPopup(
+            selected = state.languageSwitchMethod,
+            onSelect = {
+                controller.setLanguageSwitchMethod(it)
+                showSwitchingPopup = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun LanguageSwitchMethodPopup(
+    selected: LanguageSwitchMethod,
+    onSelect: (LanguageSwitchMethod) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color(0xFF3A3A3C))
+            .padding(vertical = 14.dp),
+    ) {
+        LanguageSwitchMethod.entries.forEach { method ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelect(method) }
+                    .padding(horizontal = 24.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    method.label,
+                    color = if (method == selected) Color(0xFF5F8DEF) else Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = if (method == selected) FontWeight.SemiBold else FontWeight.Normal,
+                    modifier = Modifier.weight(1f),
+                )
+                if (method == selected) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = "Selected",
+                        tint = Color(0xFF5F8DEF),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

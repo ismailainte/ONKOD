@@ -37,6 +37,7 @@ class KeyboardController(
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
     private val languageSaver: ((Lang) -> Unit)? = null,
     private val selectedLanguagesSaver: ((List<Lang>) -> Unit)? = null,
+    private val languageSwitchMethodSaver: ((LanguageSwitchMethod) -> Unit)? = null,
     private val settingsOpener: (() -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
@@ -86,7 +87,9 @@ class KeyboardController(
             if (!spaceLongPressed) {
                 val dx = x - startX
                 if (abs(dx) > swipeThresholdPx) {
-                    toggleLayout()
+                    if (state.languageSwitchMethod != LanguageSwitchMethod.LANGUAGE_KEY) {
+                        cycleLanguage()
+                    }
                 } else {
                     insertBoundary("space")
                     if (state.shift == ShiftState.SINGLE) state.shift = ShiftState.NONE
@@ -229,7 +232,9 @@ class KeyboardController(
             k == "page2" -> { state.page = Page.SYM2; return }
             k == "page1" -> { state.page = Page.SYM1; return }
             k == "globe" -> {
-                cycleLanguage()
+                if (state.languageSwitchMethod != LanguageSwitchMethod.SPACE_BAR_SWIPE) {
+                    cycleLanguage()
+                }
                 return
             }
             k == "tool" -> {
@@ -544,6 +549,11 @@ class KeyboardController(
             state.selectedLanguages.add(lang)
         }
         selectedLanguagesSaver?.invoke(state.selectedLanguages.toList())
+    }
+
+    fun setLanguageSwitchMethod(method: LanguageSwitchMethod) {
+        state.languageSwitchMethod = method
+        languageSwitchMethodSaver?.invoke(method)
     }
 
     private fun cycleLanguage() {
