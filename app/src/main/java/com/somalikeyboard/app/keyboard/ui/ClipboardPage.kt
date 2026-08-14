@@ -1,6 +1,7 @@
 package com.somalikeyboard.app.keyboard.ui
 
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -31,7 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -182,10 +187,10 @@ private fun ClipboardHeader(colors: KeyboardColors, controller: KeyboardControll
         Box(Modifier.width(1.dp).height(22.dp).background(colors.line))
         Text("Clipboard", color = colors.fg, fontSize = 24.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
         HeaderIcon("cliptogglepinselected", colors, controller) {
-            Icon(Icons.Outlined.PushPin, contentDescription = "Manage pinned clips", tint = colors.fg, modifier = Modifier.size(27.dp))
+            TiltedPinIcon(tint = colors.fg, modifier = Modifier.size(27.dp))
         }
         HeaderIcon("clipmanage", colors, controller) {
-            Icon(Icons.Outlined.Delete, contentDescription = "Manage clips", tint = colors.fg, modifier = Modifier.size(28.dp))
+            LineTrashIcon(tint = colors.fg, modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -213,23 +218,59 @@ private fun ManagementHeader(
         Box(Modifier.weight(1f))
         if (deleteMode) {
             HeaderIcon("clipdeleteselected", colors, controller) {
-                Icon(
-                    Icons.Outlined.Delete,
-                    contentDescription = "Delete selected clips",
-                    tint = if (selectedCount > 0) colors.fg else colors.fg2,
-                    modifier = Modifier.size(28.dp),
-                )
+                LineTrashIcon(tint = if (selectedCount > 0) colors.fg else colors.fg2, modifier = Modifier.size(28.dp))
             }
         } else {
             HeaderIcon("cliptogglepinselected", colors, controller) {
-                Icon(
-                    Icons.Outlined.PushPin,
-                    contentDescription = "Pin selected clips",
-                    tint = if (selectedCount > 0) colors.fg else colors.fg2,
-                    modifier = Modifier.size(22.dp),
-                )
+                TiltedPinIcon(tint = if (selectedCount > 0) colors.fg else colors.fg2, modifier = Modifier.size(22.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun TiltedPinIcon(tint: Color, modifier: Modifier = Modifier) {
+    Icon(
+        Icons.Outlined.PushPin,
+        contentDescription = "Pin",
+        tint = tint,
+        modifier = modifier.rotate(-35f),
+    )
+}
+
+@Composable
+private fun LineTrashIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val strokeWidth = size.minDimension * 0.095f
+        val stroke = Stroke(
+            width = strokeWidth,
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.31f, size.height * 0.28f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.69f, size.height * 0.28f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.42f, size.height * 0.18f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.58f, size.height * 0.18f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawPath(
+            path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(size.width * 0.34f, size.height * 0.36f)
+                lineTo(size.width * 0.39f, size.height * 0.82f)
+                lineTo(size.width * 0.61f, size.height * 0.82f)
+                lineTo(size.width * 0.66f, size.height * 0.36f)
+            },
+            color = tint,
+            style = stroke,
+        )
     }
 }
 
@@ -312,12 +353,7 @@ private fun ClipCard(
             )
         }
         if (clip.pinned && !managementMode) {
-            Icon(
-                Icons.Outlined.PushPin,
-                contentDescription = "Pinned",
-                tint = colors.fg2,
-                modifier = Modifier.align(Alignment.BottomEnd).size(15.dp),
-            )
+            TiltedPinIcon(tint = colors.fg2, modifier = Modifier.align(Alignment.BottomEnd).size(15.dp))
         }
         if (managementMode) {
             Box(
