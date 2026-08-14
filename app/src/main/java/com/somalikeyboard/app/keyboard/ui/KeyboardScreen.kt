@@ -88,8 +88,8 @@ fun KeyboardScreen(
                 colors = colors,
                 controller = controller,
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 14.dp, vertical = 86.dp),
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 14.dp, vertical = 1.dp),
             )
         }
     }
@@ -102,16 +102,20 @@ private fun SymbolVariantPopup(
     controller: KeyboardController,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
+            .height(42.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(colors.keySpecial)
-            .horizontalScroll(rememberScrollState())
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(colors.keySpecial),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Row {
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             symbols.forEach { symbol ->
                 SymbolVariantKey(symbol, colors, controller)
                 Spacer(Modifier.width(6.dp))
