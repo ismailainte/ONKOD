@@ -102,6 +102,7 @@ fun PreviewScreen() {
             textShortcutsSaver = settings::setTextShortcuts,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
+            settingsOpener = {},
         )
     }
 

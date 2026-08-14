@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.SharedPreferences
 import android.content.res.Configuration
@@ -14,6 +15,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import com.somalikeyboard.app.MainActivity
 import com.somalikeyboard.app.keyboard.ClipItem
 import androidx.compose.ui.platform.ComposeView
 import com.somalikeyboard.app.keyboard.EnterMode
@@ -75,6 +77,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             textShortcutsSaver = settings::setTextShortcuts,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
+            settingsOpener = ::openSettingsApp,
         )
         syncSettings()
         importScreenshotsToClipboard()
@@ -116,6 +119,13 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         feedback.release()
         serviceScope.cancel()
         super.onDestroy()
+    }
+
+    private fun openSettingsApp() {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        startActivity(intent)
     }
 
     private fun syncSettings() {

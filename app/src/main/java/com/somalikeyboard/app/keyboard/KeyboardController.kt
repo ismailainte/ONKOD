@@ -37,6 +37,7 @@ class KeyboardController(
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
     private val languageSaver: ((Lang) -> Unit)? = null,
     private val selectedLanguagesSaver: ((List<Lang>) -> Unit)? = null,
+    private val settingsOpener: (() -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
     private var holdJob: Job? = null
@@ -231,7 +232,10 @@ class KeyboardController(
                 cycleLanguage()
                 return
             }
-            k == "tool" -> { showToast("Toolbar shortcut"); return }
+            k == "tool" -> {
+                settingsOpener?.invoke() ?: showToast("Settings")
+                return
+            }
             // Decorative search field in the emoji panel — not wired up in the source design.
             k == "search" -> return
             k == "bs" -> { backspace(); return }
