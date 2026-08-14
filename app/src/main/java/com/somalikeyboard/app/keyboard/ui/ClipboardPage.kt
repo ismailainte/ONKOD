@@ -271,6 +271,20 @@ private fun LineTrashIcon(tint: Color, modifier: Modifier = Modifier) {
             color = tint,
             style = stroke,
         )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.46f, size.height * 0.43f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.46f, size.height * 0.74f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.54f, size.height * 0.43f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.54f, size.height * 0.74f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
     }
 }
 
