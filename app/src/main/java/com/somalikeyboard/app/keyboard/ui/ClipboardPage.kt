@@ -234,7 +234,7 @@ private fun TiltedPinIcon(tint: Color, modifier: Modifier = Modifier) {
         Icons.Outlined.PushPin,
         contentDescription = "Pin",
         tint = tint,
-        modifier = modifier.rotate(-35f),
+        modifier = modifier.rotate(35f),
     )
 }
 
