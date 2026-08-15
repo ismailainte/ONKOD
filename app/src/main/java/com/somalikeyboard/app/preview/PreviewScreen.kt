@@ -3,6 +3,7 @@ package com.somalikeyboard.app.preview
 import android.content.Intent
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -64,12 +66,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.somalikeyboard.app.keyboard.EnterMode
+import com.somalikeyboard.app.keyboard.EmojiCategory
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
+import com.somalikeyboard.app.keyboard.KeyboardLayout
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.LocalTextTarget
+import com.somalikeyboard.app.keyboard.Page
+import com.somalikeyboard.app.keyboard.ShiftState
 import com.somalikeyboard.app.keyboard.ThemeMode
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
 import com.somalikeyboard.app.keyboard.keyboardColorsFor
@@ -141,6 +147,7 @@ fun PreviewScreen() {
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF111111))
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -160,6 +167,7 @@ private fun LanguageSettings(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val settings = remember { SettingsStore(context) }
     val languageSummary = state.selectedLanguages.joinToString(", ") { it.label }
     var showTextShortcuts by remember { mutableStateOf(false) }
     var showLanguageTypes by remember { mutableStateOf(false) }
@@ -238,7 +246,37 @@ private fun LanguageSettings(
             )
         }
         SettingsCard {
-            SettingsRow("Reset to default settings", "")
+            SettingsRow(
+                title = "Reset to default settings",
+                subtitle = "",
+                onClick = {
+                    settings.resetToDefaults()
+                    state.layout = KeyboardLayout.QWERTY
+                    state.lang = Lang.SO
+                    state.selectedLanguages.clear()
+                    state.selectedLanguages.addAll(listOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL))
+                    state.clips.clear()
+                    state.selectedClipIds.clear()
+                    state.usedRecommendationClipIds.clear()
+                    state.clipboardSuggestionSuppressed = false
+                    state.clipboardManagementMode = false
+                    state.clipboardExpanded = false
+                    state.category = EmojiCategory.SMILEY
+                    state.preferredEmojiVariants.clear()
+                    state.recentEmojis.clear()
+                    state.textShortcuts.clear()
+                    state.textShortcutToken = ""
+                    state.themeOverride = null
+                    state.page = Page.ABC
+                    state.shift = ShiftState.NONE
+                    state.haptics = true
+                    state.sound = false
+                    state.enterModeOverride = null
+                    state.languageSwitchMethod = LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
+                    state.symbolPopupSymbols = emptyList()
+                    Toast.makeText(context, "Settings reset", Toast.LENGTH_SHORT).show()
+                },
+            )
             SettingsDivider()
             SettingsRow("About Onkod Keyboard", "")
         }

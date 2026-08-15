@@ -195,6 +195,10 @@ class SettingsStore(context: Context) {
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
     }
 
+    fun resetToDefaults() {
+        prefs.edit().clear().apply()
+    }
+
     private fun encode(value: String): String =
         Base64.encodeToString(value.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
 
