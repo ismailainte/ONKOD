@@ -202,10 +202,18 @@ private fun LanguageSettings(
     var showManageLanguages by remember { mutableStateOf(false) }
     var showMoreTypingOptions by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
+    var showLayoutPage by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (showLayoutPage) {
+            LayoutSettingsPage(
+                state = state,
+                onBack = { showLayoutPage = false },
+            )
+            return@Column
+        }
         if (showAbout) {
             AboutOnkodPage(
                 onBack = { showAbout = false },
@@ -320,7 +328,11 @@ private fun LanguageSettings(
             SettingsDivider()
             SettingsRow("Size and transparency", "")
             SettingsDivider()
-            SettingsRow("Layout", "")
+            SettingsRow(
+                title = "Layout",
+                subtitle = "",
+                onClick = { showLayoutPage = true },
+            )
             SettingsDivider()
             SettingsRow("Font size", "")
             SettingsDivider()
@@ -376,6 +388,99 @@ private fun LanguageSettings(
                 onClick = { showAbout = true },
             )
         }
+    }
+}
+
+@Composable
+private fun LayoutSettingsPage(
+    state: KeyboardState,
+    onBack: () -> Unit,
+) {
+    var numberKeys by remember { mutableStateOf(true) }
+    var alternativeCharacters by remember { mutableStateOf(false) }
+    var generalComma by remember { mutableStateOf(true) }
+    var generalPeriod by remember { mutableStateOf(true) }
+    var emailPeriod by remember { mutableStateOf(true) }
+    var emailDotCom by remember { mutableStateOf(true) }
+    var webPeriod by remember { mutableStateOf(true) }
+    var webAddressKeys by remember { mutableStateOf(true) }
+
+    SettingsHeader(title = "Layout", onBack = onBack)
+    SettingsCard {
+        SettingsRow("Button and symbol layout", "Default")
+    }
+    SettingsCard {
+        SwitchSettingsRow(
+            title = "Number keys",
+            subtitle = state.selectedLanguages.joinToString(", ") { it.label },
+            checked = numberKeys,
+            onCheckedChange = { numberKeys = it },
+        )
+        SettingsDivider()
+        SwitchSettingsRow(
+            title = "Alternative characters",
+            checked = alternativeCharacters,
+            onCheckedChange = { alternativeCharacters = it },
+        )
+    }
+    Text(
+        "Spacebar row style",
+        color = Color(0xFF8E8E93),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(start = 18.dp),
+    )
+    SettingsCard {
+        SpacebarStyleGroup("General")
+        SpacebarStyleToggle(",", generalComma) { generalComma = it }
+        SpacebarStyleToggle(".", generalPeriod) { generalPeriod = it }
+        SpacebarStyleGroup("Email address input")
+        SpacebarStyleToggle(".", emailPeriod) { emailPeriod = it }
+        SpacebarStyleToggle(".com", emailDotCom) { emailDotCom = it }
+        SpacebarStyleGroup("Web address input")
+        SpacebarStyleToggle(".", webPeriod) { webPeriod = it }
+        SpacebarStyleToggle("www.  /  .com", webAddressKeys) { webAddressKeys = it }
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Button(onClick = { }) {
+            Text("Show keyboard", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun SpacebarStyleGroup(title: String) {
+    Text(
+        title,
+        color = Color(0xFF8E8E93),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun SpacebarStyleToggle(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(if (label.length > 2) 86.dp else 48.dp)
+                .height(44.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color.White),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(label, color = Color(0xFF1C1C1E), fontSize = 16.sp)
+        }
+        Spacer(Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
