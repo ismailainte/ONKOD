@@ -143,6 +143,10 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun syncSettings() {
         state.haptics = settings.haptics
         state.sound = settings.sound
+        state.autoCapitalise = settings.autoCapitalise
+        state.autoSpacing = settings.autoSpacing
+        state.doubleTapPeriod = settings.doubleTapPeriod
+        state.multilanguagePrediction = settings.multilanguagePrediction
         state.lang = settings.language
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())

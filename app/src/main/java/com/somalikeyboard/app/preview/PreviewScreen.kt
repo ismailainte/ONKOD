@@ -122,6 +122,10 @@ fun PreviewScreen() {
     LaunchedEffect(Unit) {
         state.haptics = settings.haptics
         state.sound = settings.sound
+        state.autoCapitalise = settings.autoCapitalise
+        state.autoSpacing = settings.autoSpacing
+        state.doubleTapPeriod = settings.doubleTapPeriod
+        state.multilanguagePrediction = settings.multilanguagePrediction
         state.lang = settings.language
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
@@ -141,6 +145,10 @@ fun PreviewScreen() {
     }
     LaunchedEffect(state.haptics) { settings.haptics = state.haptics }
     LaunchedEffect(state.sound) { settings.sound = state.sound }
+    LaunchedEffect(state.autoCapitalise) { settings.autoCapitalise = state.autoCapitalise }
+    LaunchedEffect(state.autoSpacing) { settings.autoSpacing = state.autoSpacing }
+    LaunchedEffect(state.doubleTapPeriod) { settings.doubleTapPeriod = state.doubleTapPeriod }
+    LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
     LaunchedEffect(fieldState.value) { state.charCount = fieldState.value.text.length }
 
     Column(
@@ -172,6 +180,7 @@ private fun LanguageSettings(
     var showTextShortcuts by remember { mutableStateOf(false) }
     var showLanguageTypes by remember { mutableStateOf(false) }
     var showManageLanguages by remember { mutableStateOf(false) }
+    var showMoreTypingOptions by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -198,6 +207,13 @@ private fun LanguageSettings(
                 controller = controller,
                 onBack = { showLanguageTypes = false },
                 onManageLanguages = { showManageLanguages = true },
+            )
+            return@Column
+        }
+        if (showMoreTypingOptions) {
+            MoreTypingOptionsPage(
+                state = state,
+                onBack = { showMoreTypingOptions = false },
             )
             return@Column
         }
@@ -228,7 +244,11 @@ private fun LanguageSettings(
                 onClick = { showTextShortcuts = true },
             )
             SettingsDivider()
-            SettingsRow("More typing options", "")
+            SettingsRow(
+                title = "More typing options",
+                subtitle = "",
+                onClick = { showMoreTypingOptions = true },
+            )
             SettingsDivider()
             SettingsRow(
                 title = "Keyboard Settings",
@@ -271,6 +291,10 @@ private fun LanguageSettings(
                     state.shift = ShiftState.NONE
                     state.haptics = true
                     state.sound = false
+                    state.autoCapitalise = true
+                    state.autoSpacing = true
+                    state.doubleTapPeriod = true
+                    state.multilanguagePrediction = true
                     state.enterModeOverride = null
                     state.languageSwitchMethod = LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
                     state.symbolPopupSymbols = emptyList()
@@ -391,6 +415,40 @@ private fun ManageInputLanguagesPage(
 }
 
 @Composable
+private fun MoreTypingOptionsPage(
+    state: KeyboardState,
+    onBack: () -> Unit,
+) {
+    SettingsHeader(title = "More typing options", onBack = onBack)
+    SettingsCard {
+        SwitchSettingsRow(
+            title = "Auto capitalise",
+            checked = state.autoCapitalise,
+            onCheckedChange = { state.autoCapitalise = it },
+        )
+        SettingsDivider()
+        SettingsRow(
+            title = "Auto spacing",
+            subtitle = state.selectedLanguages.take(4).joinToString(", ") { it.label },
+            onClick = { state.autoSpacing = !state.autoSpacing },
+        )
+        SettingsDivider()
+        SwitchSettingsRow(
+            title = "Double tap space bar to add full stop",
+            checked = state.doubleTapPeriod,
+            onCheckedChange = { state.doubleTapPeriod = it },
+        )
+        SettingsDivider()
+        SwitchSettingsRow(
+            title = "Multilanguage text prediction",
+            subtitle = "Get predicted text in all of your supported input languages.",
+            checked = state.multilanguagePrediction,
+            onCheckedChange = { state.multilanguagePrediction = it },
+        )
+    }
+}
+
+@Composable
 private fun SettingsHeader(
     title: String,
     onBack: () -> Unit,
@@ -415,6 +473,31 @@ private fun SettingsHeader(
         if (showMore) {
             Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = Color.White, modifier = Modifier.size(30.dp))
         }
+    }
+}
+
+@Composable
+private fun SwitchSettingsRow(
+    title: String,
+    subtitle: String = "",
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp)
+            if (subtitle.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(subtitle, color = Color(0xFF8E8E93), fontSize = 14.5.sp, fontWeight = FontWeight.Normal, lineHeight = 19.sp)
+            }
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

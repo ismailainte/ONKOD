@@ -21,6 +21,10 @@ private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
 private const val KEY_LANGUAGE_SWITCH_METHOD = "language_switch_method"
 private const val KEY_CLIPBOARD_RESET_AT = "clipboard_reset_at"
+private const val KEY_AUTO_CAPITALISE = "auto_capitalise"
+private const val KEY_AUTO_SPACING = "auto_spacing"
+private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
+private const val KEY_MULTILANGUAGE_PREDICTION = "multilanguage_prediction"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -65,6 +69,22 @@ class SettingsStore(context: Context) {
 
     val clipboardResetAt: Long
         get() = prefs.getLong(KEY_CLIPBOARD_RESET_AT, 0L)
+
+    var autoCapitalise: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_CAPITALISE, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_CAPITALISE, value).apply()
+
+    var autoSpacing: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_SPACING, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_SPACING, value).apply()
+
+    var doubleTapPeriod: Boolean
+        get() = prefs.getBoolean(KEY_DOUBLE_TAP_PERIOD, true)
+        set(value) = prefs.edit().putBoolean(KEY_DOUBLE_TAP_PERIOD, value).apply()
+
+    var multilanguagePrediction: Boolean
+        get() = prefs.getBoolean(KEY_MULTILANGUAGE_PREDICTION, true)
+        set(value) = prefs.edit().putBoolean(KEY_MULTILANGUAGE_PREDICTION, value).apply()
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()
