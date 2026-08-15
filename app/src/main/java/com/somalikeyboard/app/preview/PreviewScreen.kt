@@ -308,6 +308,24 @@ private fun LanguageSettings(
                 },
             )
         }
+        Text("Style and layout", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        SettingsCard {
+            SettingsRow("Keyboard toolbar", "", trailing = "On")
+            SettingsDivider()
+            SettingsRow("High contrast keyboard", "", trailing = "Off")
+            SettingsDivider()
+            SettingsRow("Theme", "Turn off Dark mode to select a theme.")
+            SettingsDivider()
+            SettingsRow("Mode", "Standard keyboard, Standard keyboard")
+            SettingsDivider()
+            SettingsRow("Size and transparency", "")
+            SettingsDivider()
+            SettingsRow("Layout", "")
+            SettingsDivider()
+            SettingsRow("Font size", "")
+            SettingsDivider()
+            SettingsRow("Custom symbols", "")
+        }
         SettingsCard {
             SettingsRow(
                 title = "Reset to default settings",
