@@ -115,6 +115,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.toast = ""
         state.defaultEnterMode = enterModeFor(info)
         target.refreshCount()
+        controller.syncAutoCapitaliseShift()
         importScreenshotsToClipboard()
         controller.syncSystemClipboard()
     }

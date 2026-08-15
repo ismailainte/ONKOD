@@ -287,6 +287,11 @@ class KeyboardController(
         symbolPopupShownForKey = null
     }
 
+    fun syncAutoCapitaliseShift() {
+        if (!state.autoCapitalise || state.page != Page.ABC || state.shift == ShiftState.CAPS) return
+        state.shift = if (shouldAutoCapitaliseNextLetter()) ShiftState.SINGLE else ShiftState.NONE
+    }
+
     private fun stopRepeat() {
         holdJob?.cancel(); holdJob = null
         repeatJob?.cancel(); repeatJob = null
@@ -453,6 +458,7 @@ class KeyboardController(
         }
 
         if (state.shift == ShiftState.SINGLE) state.shift = ShiftState.NONE
+        syncAutoCapitaliseShift()
     }
 
     private fun insert(text: String) {
@@ -467,13 +473,26 @@ class KeyboardController(
             target.enter(state.resolvedEnterMode)
             state.charCount = target.length
             refreshTextShortcutSuggestion()
+            syncAutoCapitaliseShift()
         } else if (id == "space" && shouldReplaceDoubleSpaceWithPeriod()) {
             target.replaceBeforeCursor(1, ". ")
             state.charCount = target.length
             refreshTextShortcutSuggestion()
+            syncAutoCapitaliseShift()
         } else {
             insert(if (id == "space") " " else id)
+            syncAutoCapitaliseShift()
         }
+    }
+
+    private fun shouldAutoCapitaliseNextLetter(): Boolean {
+        if (state.lang in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO, Lang.RU, Lang.UK)) return false
+        if (state.layout == KeyboardLayout.OSMANYA) return false
+        val before = target.textBeforeCursor(96)
+        if (before.isBlank()) return true
+        val trimmed = before.trimEnd()
+        if (trimmed.isEmpty()) return true
+        return trimmed.last() in ".!?؟。"
     }
 
     private fun shouldReplaceDoubleSpaceWithPeriod(): Boolean {
