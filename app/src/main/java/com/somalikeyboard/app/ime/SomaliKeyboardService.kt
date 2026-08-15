@@ -16,12 +16,14 @@ import android.os.Handler
 import android.os.Looper
 import android.net.Uri
 import android.provider.MediaStore
+import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import com.somalikeyboard.app.MainActivity
 import com.somalikeyboard.app.keyboard.ClipItem
 import androidx.compose.ui.platform.ComposeView
 import com.somalikeyboard.app.keyboard.EnterMode
+import com.somalikeyboard.app.keyboard.InputFieldKind
 import com.somalikeyboard.app.keyboard.InputConnectionTextTarget
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
@@ -117,6 +119,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.shift = ShiftState.NONE
         state.toast = ""
         state.defaultEnterMode = enterModeFor(info)
+        state.inputFieldKind = inputFieldKindFor(info)
         target.refreshCount()
         controller.syncAutoCapitaliseShift()
         importScreenshotsToClipboard()
@@ -340,5 +343,19 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun enterModeFor(info: EditorInfo?): EnterMode {
         val action = (info?.imeOptions ?: EditorInfo.IME_ACTION_UNSPECIFIED) and EditorInfo.IME_MASK_ACTION
         return if (action == EditorInfo.IME_ACTION_SEARCH) EnterMode.SEARCH else EnterMode.ENTER
+    }
+
+    private fun inputFieldKindFor(info: EditorInfo?): InputFieldKind {
+        val inputType = info?.inputType ?: return InputFieldKind.NORMAL
+        val inputClass = inputType and InputType.TYPE_MASK_CLASS
+        val variation = inputType and InputType.TYPE_MASK_VARIATION
+        if (inputClass != InputType.TYPE_CLASS_TEXT) return InputFieldKind.NORMAL
+        return when (variation) {
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> InputFieldKind.EMAIL
+            InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT -> InputFieldKind.WEB
+            else -> InputFieldKind.NORMAL
+        }
     }
 }

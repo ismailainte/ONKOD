@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.somalikeyboard.app.keyboard.EnterMode
 import com.somalikeyboard.app.keyboard.EmojiCategory
+import com.somalikeyboard.app.keyboard.InputFieldKind
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardLayout
@@ -409,8 +410,22 @@ private fun LayoutSettingsPage(
     var activeSection by remember { mutableStateOf("General") }
     var showKeyboardPreview by remember { mutableStateOf(false) }
     val colors = keyboardColorsFor(state.resolvedTheme)
+    fun setActivePreviewSection(section: String) {
+        activeSection = section
+        state.inputFieldKind = when (section) {
+            "Email address input" -> InputFieldKind.EMAIL
+            "Web address input" -> InputFieldKind.WEB
+            else -> InputFieldKind.NORMAL
+        }
+    }
 
-    SettingsHeader(title = "Layout", onBack = onBack)
+    SettingsHeader(
+        title = "Layout",
+        onBack = {
+            state.inputFieldKind = InputFieldKind.NORMAL
+            onBack()
+        },
+    )
     SettingsCard {
         SettingsRow("Button and symbol layout", "Default")
     }
@@ -438,29 +453,29 @@ private fun LayoutSettingsPage(
     SettingsCard {
         SpacebarStyleGroup("General")
         SpacebarStyleToggle(",", generalComma) {
-            activeSection = "General"
+            setActivePreviewSection("General")
             generalComma = it
         }
         SpacebarStyleToggle(".", generalPeriod) {
-            activeSection = "General"
+            setActivePreviewSection("General")
             generalPeriod = it
         }
         SpacebarStyleGroup("Email address input")
         SpacebarStyleToggle("@", emailPeriod) {
-            activeSection = "Email address input"
+            setActivePreviewSection("Email address input")
             emailPeriod = it
         }
         SpacebarStyleToggle(".com", emailDotCom) {
-            activeSection = "Email address input"
+            setActivePreviewSection("Email address input")
             emailDotCom = it
         }
         SpacebarStyleGroup("Web address input")
         SpacebarStyleToggle(".", webPeriod) {
-            activeSection = "Web address input"
+            setActivePreviewSection("Web address input")
             webPeriod = it
         }
         SpacebarStyleToggle(listOf("www.", ".com"), webAddressKeys) {
-            activeSection = "Web address input"
+            setActivePreviewSection("Web address input")
             webAddressKeys = it
         }
     }
@@ -468,6 +483,7 @@ private fun LayoutSettingsPage(
         Button(onClick = {
             showKeyboardPreview = true
             state.page = Page.ABC
+            setActivePreviewSection(activeSection)
         }) {
             Text("Show keyboard", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }

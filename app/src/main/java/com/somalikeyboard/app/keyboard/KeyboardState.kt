@@ -58,6 +58,8 @@ enum class ThemeMode { DARK, LIGHT }
 
 enum class EnterMode { ENTER, SEARCH }
 
+enum class InputFieldKind { NORMAL, EMAIL, WEB }
+
 enum class LanguageSwitchMethod(val label: String) {
     LANGUAGE_KEY_AND_SPACE_BAR_SWIPE("Language key and space bar swipe"),
     LANGUAGE_KEY("Language key"),
@@ -164,6 +166,7 @@ class KeyboardState {
     var suggestEmojis by mutableStateOf(true)
     var saveScreenshotsToClipboard by mutableStateOf(true)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
+    var inputFieldKind by mutableStateOf(InputFieldKind.NORMAL)
     var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)
     var numberSymbolLayout by mutableStateOf(NumberSymbolLayout.LANGUAGE_DEPENDENT)
     var symbolPopupSymbols by mutableStateOf<List<String>>(emptyList())

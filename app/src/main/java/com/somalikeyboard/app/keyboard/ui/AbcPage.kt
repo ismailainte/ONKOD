@@ -18,6 +18,6 @@ fun AbcPage(state: KeyboardState, colors: KeyboardColors, controller: KeyboardCo
         Layouts.layoutRows(state.lang, state.layout).forEach { row ->
             KeyRow(row, state, colors, controller, applyCase = true)
         }
-        KeyRow(Layouts.abcBottomRow, state, colors, controller, applyCase = true)
+        KeyRow(Layouts.abcBottomRow(state.inputFieldKind), state, colors, controller, applyCase = true)
     }
 }

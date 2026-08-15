@@ -395,15 +395,35 @@ object Layouts {
         KeyboardLayout.ABC -> latinAbc
     }
 
-    /** Bottom row shared by the "abc" page: sym / globe / , / space / . / enter. */
-    val abcBottomRow: List<RowItem> = listOf(
-        RowItem.K(KeySpec("sym", "!#1", weight = 1.45f, special = true, fontSize = 17f)),
-        RowItem.K(KeySpec("globe", "", weight = 1f, special = true)),
-        RowItem.K(KeySpec(",", ",", weight = 1.1f, fontSize = 21f, bottomAlign = true)),
-        RowItem.K(KeySpec("space", "", weight = 4.75f)),
-        RowItem.K(KeySpec(".", ".", weight = 1.1f, fontSize = 21f, bottomAlign = true)),
-        RowItem.K(KeySpec("enter", "", weight = 1.62f, special = true)),
-    )
+    /** Bottom row for the "abc" page, adapted to the active editor kind. */
+    fun abcBottomRow(fieldKind: InputFieldKind): List<RowItem> = when (fieldKind) {
+        InputFieldKind.EMAIL -> listOf(
+            RowItem.K(KeySpec("sym", "!#1", weight = 1.32f, special = true, fontSize = 17f)),
+            RowItem.K(KeySpec("globe", "", weight = 0.9f, special = true)),
+            RowItem.K(KeySpec("@", "@", weight = 1f, fontSize = 21f, bottomAlign = true)),
+            RowItem.K(KeySpec("space", "", weight = 3.15f)),
+            RowItem.K(KeySpec(".", ".", weight = 0.9f, fontSize = 21f, bottomAlign = true)),
+            RowItem.K(KeySpec(".com", ".com", weight = 1.28f, fontSize = 15f)),
+            RowItem.K(KeySpec("enter", "", weight = 1.42f, special = true)),
+        )
+        InputFieldKind.WEB -> listOf(
+            RowItem.K(KeySpec("sym", "!#1", weight = 1.32f, special = true, fontSize = 17f)),
+            RowItem.K(KeySpec("globe", "", weight = 0.9f, special = true)),
+            RowItem.K(KeySpec("www.", "www.", weight = 1.45f, fontSize = 14f)),
+            RowItem.K(KeySpec("space", "", weight = 2.9f)),
+            RowItem.K(KeySpec(".", ".", weight = 0.9f, fontSize = 21f, bottomAlign = true)),
+            RowItem.K(KeySpec(".com", ".com", weight = 1.28f, fontSize = 15f)),
+            RowItem.K(KeySpec("enter", "", weight = 1.42f, special = true)),
+        )
+        InputFieldKind.NORMAL -> listOf(
+            RowItem.K(KeySpec("sym", "!#1", weight = 1.45f, special = true, fontSize = 17f)),
+            RowItem.K(KeySpec("globe", "", weight = 1f, special = true)),
+            RowItem.K(KeySpec(",", ",", weight = 1.1f, fontSize = 21f, bottomAlign = true)),
+            RowItem.K(KeySpec("space", "", weight = 4.75f)),
+            RowItem.K(KeySpec(".", ".", weight = 1.1f, fontSize = 21f, bottomAlign = true)),
+            RowItem.K(KeySpec("enter", "", weight = 1.62f, special = true)),
+        )
+    }
 
     /** Bottom row shared by the symbol pages (s1/s2): abc / globe / , / space / . / enter. */
     val symBottomRow: List<RowItem> = listOf(
