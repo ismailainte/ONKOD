@@ -130,6 +130,7 @@ fun PreviewScreen() {
         state.sound = settings.sound
         state.autoCapitalise = settings.autoCapitalise
         state.autoSpacing = settings.autoSpacing
+        state.predictiveText = settings.predictiveText
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.lang = settings.language
@@ -160,6 +161,7 @@ fun PreviewScreen() {
     LaunchedEffect(state.sound) { settings.sound = state.sound }
     LaunchedEffect(state.autoCapitalise) { settings.autoCapitalise = state.autoCapitalise }
     LaunchedEffect(state.autoSpacing) { settings.autoSpacing = state.autoSpacing }
+    LaunchedEffect(state.predictiveText) { settings.predictiveText = state.predictiveText }
     LaunchedEffect(state.doubleTapPeriod) { settings.doubleTapPeriod = state.doubleTapPeriod }
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
     LaunchedEffect(state.numberSymbolLayout) { settings.numberSymbolLayout = state.numberSymbolLayout }
@@ -249,7 +251,15 @@ private fun LanguageSettings(
         }
         Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
-            SettingsRow("Predictive text", languageSummary)
+            SettingsRow(
+                title = "Predictive text",
+                subtitle = languageSummary,
+                trailing = if (state.predictiveText) "On" else "Off",
+                onClick = {
+                    state.predictiveText = !state.predictiveText
+                    controller.refreshTypingSuggestions()
+                },
+            )
             SettingsDivider()
             SettingsRow("Auto replace", languageSummary)
             SettingsDivider()
@@ -308,6 +318,7 @@ private fun LanguageSettings(
                     state.recentEmojis.clear()
                     state.textShortcuts.clear()
                     state.textShortcutToken = ""
+                    state.predictionSuggestions.clear()
                     state.themeOverride = null
                     state.page = Page.ABC
                     state.shift = ShiftState.NONE
@@ -315,6 +326,7 @@ private fun LanguageSettings(
                     state.sound = false
                     state.autoCapitalise = true
                     state.autoSpacing = true
+                    state.predictiveText = true
                     state.doubleTapPeriod = true
                     state.multilanguagePrediction = true
                     state.enterModeOverride = null

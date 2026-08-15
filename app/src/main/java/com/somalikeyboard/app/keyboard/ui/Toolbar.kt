@@ -48,6 +48,9 @@ fun Toolbar(
         .filterNot { it.text == "Image" && it.imagePath == null }
         .filterNot { (it.imagePath ?: it.text) in state.usedRecommendationClipIds }
         .maxByOrNull { it.createdAt }
+    val predictionSuggestions = state.predictionSuggestions.takeIf {
+        textShortcut == null && it.isNotEmpty()
+    }.orEmpty()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -55,6 +58,28 @@ fun Toolbar(
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (predictionSuggestions.isNotEmpty()) {
+            predictionSuggestions.forEach { suggestion ->
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        suggestion,
+                        color = colors.fg,
+                        fontSize = 18.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .keyPressGesture("prediction:$suggestion", controller)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+            repeat(3 - predictionSuggestions.size) {
+                Box(Modifier.weight(1f))
+            }
+            return@Row
+        }
+
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             if (textShortcut != null) {
                 Text(

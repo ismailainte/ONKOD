@@ -149,6 +149,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.sound = settings.sound
         state.autoCapitalise = settings.autoCapitalise
         state.autoSpacing = settings.autoSpacing
+        state.predictiveText = settings.predictiveText
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.lang = settings.language
@@ -173,6 +174,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.usedRecommendationClipIds.addAll(settings.usedRecommendationClipIds())
         state.clips.clear()
         state.clips.addAll(settings.clips())
+        controller.refreshTypingSuggestions()
     }
 
     private fun applySystemDarkMode(config: Configuration) {

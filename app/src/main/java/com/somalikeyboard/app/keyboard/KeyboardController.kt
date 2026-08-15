@@ -323,6 +323,10 @@ class KeyboardController(
                 acceptTextShortcut(k.removePrefix("shortcut:"))
                 return
             }
+            k.startsWith("prediction:") -> {
+                acceptPrediction(k.removePrefix("prediction:"))
+                return
+            }
             k == "cliplatest" -> {
                 state.clips
                     .filterNot { it.contentKey() in state.usedRecommendationClipIds }
@@ -465,7 +469,7 @@ class KeyboardController(
     private fun insert(text: String) {
         target.insert(text)
         state.charCount = target.length
-        refreshTextShortcutSuggestion()
+        refreshTypingSuggestions()
     }
 
     private fun insertBoundary(id: String) {
@@ -473,12 +477,12 @@ class KeyboardController(
         if (id == "enter") {
             target.enter(state.resolvedEnterMode)
             state.charCount = target.length
-            refreshTextShortcutSuggestion()
+            refreshTypingSuggestions()
             syncAutoCapitaliseShift()
         } else if (id == "space" && shouldReplaceDoubleSpaceWithPeriod()) {
             target.replaceBeforeCursor(1, ". ")
             state.charCount = target.length
-            refreshTextShortcutSuggestion()
+            refreshTypingSuggestions()
             syncAutoCapitaliseShift()
         } else {
             insert(if (id == "space") " " else id)
@@ -513,6 +517,7 @@ class KeyboardController(
         target.replaceBeforeCursor(token.length, match.phrase)
         state.charCount = target.length
         state.textShortcutToken = ""
+        state.predictionSuggestions.clear()
         return true
     }
 
@@ -523,7 +528,19 @@ class KeyboardController(
         target.replaceBeforeCursor(token.length, shortcut.phrase)
         state.charCount = target.length
         state.textShortcutToken = ""
+        state.predictionSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
+    }
+
+    private fun acceptPrediction(prediction: String) {
+        val token = currentTextShortcutToken()
+        if (token.isEmpty()) return
+        target.replaceBeforeCursor(token.length, "$prediction ")
+        state.charCount = target.length
+        state.textShortcutToken = ""
+        state.predictionSuggestions.clear()
+        state.clipboardSuggestionSuppressed = true
+        syncAutoCapitaliseShift()
     }
 
     fun addTextShortcut(shortcut: String, phrase: String): Boolean {
@@ -581,12 +598,24 @@ class KeyboardController(
     private fun backspace() {
         target.backspace()
         state.charCount = target.length
-        refreshTextShortcutSuggestion()
+        refreshTypingSuggestions()
         syncAutoCapitaliseShift()
     }
 
-    private fun refreshTextShortcutSuggestion() {
-        state.textShortcutToken = currentTextShortcutToken()
+    fun refreshTypingSuggestions() {
+        val token = currentTextShortcutToken()
+        state.textShortcutToken = token
+        state.predictionSuggestions.clear()
+        if (state.predictiveText && token.isNotEmpty()) {
+            state.predictionSuggestions.addAll(
+                predictionSuggestionsFor(
+                    token = token,
+                    lang = state.lang,
+                    selectedLanguages = state.selectedLanguages,
+                    multilingual = state.multilanguagePrediction,
+                ),
+            )
+        }
     }
 
     private fun currentTextShortcutToken(): String {
@@ -774,6 +803,7 @@ class KeyboardController(
             selectedLanguagesSaver?.invoke(state.selectedLanguages.toList())
         }
         languageSaver?.invoke(lang)
+        refreshTypingSuggestions()
         showToast(lang.label)
     }
 
