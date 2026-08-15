@@ -20,14 +20,16 @@ private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
 private const val KEY_LANGUAGE_SWITCH_METHOD = "language_switch_method"
+private const val KEY_CLIPBOARD_RESET_AT = "clipboard_reset_at"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
  * preview footer also applies to the real system keyboard, and vice versa.
  */
 class SettingsStore(context: Context) {
+    private val appContext = context.applicationContext
     private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     var haptics: Boolean
         get() = prefs.getBoolean(KEY_HAPTICS, true)
@@ -60,6 +62,9 @@ class SettingsStore(context: Context) {
             prefs.getString(KEY_LANGUAGE_SWITCH_METHOD, LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE.name),
         )
         set(value) = prefs.edit().putString(KEY_LANGUAGE_SWITCH_METHOD, value.name).apply()
+
+    val clipboardResetAt: Long
+        get() = prefs.getLong(KEY_CLIPBOARD_RESET_AT, 0L)
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()
@@ -196,7 +201,12 @@ class SettingsStore(context: Context) {
     }
 
     fun resetToDefaults() {
-        prefs.edit().clear().apply()
+        val resetAt = System.currentTimeMillis()
+        prefs.edit()
+            .clear()
+            .putLong(KEY_CLIPBOARD_RESET_AT, resetAt)
+            .apply()
+        File(appContext.filesDir, "clipboard_images").deleteRecursively()
     }
 
     private fun encode(value: String): String =

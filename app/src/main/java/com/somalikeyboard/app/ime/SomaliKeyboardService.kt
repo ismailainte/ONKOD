@@ -10,7 +10,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.database.ContentObserver
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.net.Uri
 import android.provider.MediaStore
 import android.view.View
@@ -50,7 +53,13 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
-        controller.syncSystemClipboard(recommendForSuggestion = false)
+        controller.syncSystemClipboard(recommendForSuggestion = true)
+    }
+
+    private val screenshotObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            importScreenshotsToClipboard()
+        }
     }
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
@@ -86,6 +95,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         controller.normalizeAndSaveClips()
         settings.registerListener(prefsListener)
         clipboardManager.addPrimaryClipChangedListener(clipboardListener)
+        contentResolver.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, screenshotObserver)
         applySystemDarkMode(resources.configuration)
     }
 
@@ -117,6 +127,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     override fun onDestroy() {
         settings.unregisterListener(prefsListener)
         clipboardManager.removePrimaryClipChangedListener(clipboardListener)
+        contentResolver.unregisterContentObserver(screenshotObserver)
         feedback.release()
         serviceScope.cancel()
         super.onDestroy()
@@ -157,6 +168,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun readClipboardText(): String? {
         val clip = clipboardManager.primaryClip ?: return null
         if (clip.itemCount == 0) return null
+        if (clip.isOlderThanClipboardReset()) return null
         if (readPrimaryClipboardImage() != null) return null
         return clip.getItemAt(0)
             .coerceToText(this)
@@ -168,6 +180,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     private fun readPrimaryClipboardImage(): ClipItem? {
         val clip = clipboardManager.primaryClip ?: return null
         if (clip.itemCount == 0) return null
+        if (clip.isOlderThanClipboardReset()) return null
         return imageUrisFrom(clip)
             .firstNotNullOfOrNull { uri ->
                 val mimeType = imageMimeType(uri, clip.description) ?: return@firstNotNullOfOrNull null
@@ -220,13 +233,15 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                     val displayName = cursor.getString(nameColumn).orEmpty()
                     val relativePath = if (pathColumn >= 0) cursor.getString(pathColumn).orEmpty() else ""
                     if (!isScreenshotImage(displayName, relativePath)) continue
+                    val dateAddedMs = (cursor.getLong(dateColumn) * 1000).coerceAtLeast(1L)
+                    if (dateAddedMs <= settings.clipboardResetAt) return@use null
                     val mimeType = cursor.getString(mimeColumn)?.takeIf { it.startsWith("image/") } ?: "image/png"
                     val imageUri = ContentUris.withAppendedId(uri, cursor.getLong(idColumn))
                     val imageFile = cacheClipboardImage(imageUri, mimeType) ?: return@use null
                     return@use ClipItem(
                         id = "img_${imageFile.nameWithoutExtension}",
                         text = "Image",
-                        createdAt = (cursor.getLong(dateColumn) * 1000).coerceAtLeast(1L),
+                        createdAt = dateAddedMs,
                         imagePath = imageFile.absolutePath,
                         mimeType = mimeType,
                     )
@@ -273,6 +288,13 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             if (type.startsWith("image/")) return type
         }
         return null
+    }
+
+    private fun ClipData.isOlderThanClipboardReset(): Boolean {
+        val resetAt = settings.clipboardResetAt
+        if (resetAt <= 0L || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val timestamp = description.timestamp
+        return timestamp in 1 until resetAt
     }
 
     private fun cacheClipboardImage(uri: Uri, mimeType: String): File? {
