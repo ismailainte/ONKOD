@@ -77,6 +77,24 @@ object Layouts {
         ),
     )
 
+    val latinAbc: List<List<RowItem>> = listOf(
+        listOf(
+            key("a", "A"), key("b", "B"), key("c", "C"), key("d", "D"), key("e", "E"),
+            key("f", "F"), key("g", "G"), key("h", "H"), key("i", "I"), key("j", "J"),
+        ),
+        listOf(
+            key("k", "K"), key("l", "L"), key("m", "M"), key("n", "N"), key("o", "O"),
+            key("p", "P"), key("q", "Q"), key("r", "R"), key("s", "S"), key("t", "T"),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            key("u", "U"), key("v", "V"), key("w", "W"), key("x", "X"),
+            key("y", "Y"), key("z", "Z"),
+            blank(2f),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
     val azerty: List<List<RowItem>> = listOf(
         listOf(
             key("a", "A"), key("z", "Z"), key("e", "E"), key("r", "R"), key("t", "T"),
@@ -331,6 +349,7 @@ object Layouts {
                 Lang.UK -> ukrainian
                 Lang.ZH -> chinese
                 Lang.KO -> korean
+                Lang.EN, Lang.EN_UK, Lang.ES, Lang.PT -> latinAbc
                 Lang.FR -> azerty
                 else -> layoutRows(if (layout == KeyboardLayout.OSMANYA) KeyboardLayout.QWERTY else layout)
             }
