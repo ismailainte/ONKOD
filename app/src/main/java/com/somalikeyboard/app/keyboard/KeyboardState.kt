@@ -52,6 +52,17 @@ enum class LanguageSwitchMethod(val label: String) {
     }
 }
 
+enum class NumberSymbolLayout(val label: String) {
+    LANGUAGE_DEPENDENT("Language dependent"),
+    QWERTY("Qwerty"),
+    THREE_BY_FOUR("3 x 4");
+
+    companion object {
+        fun fromName(value: String?): NumberSymbolLayout =
+            entries.firstOrNull { it.name == value } ?: LANGUAGE_DEPENDENT
+    }
+}
+
 fun defaultCurrencySymbol(lang: Lang): String = when (lang) {
     Lang.FR, Lang.EL, Lang.ES, Lang.PT -> "€"
     Lang.TR -> "₺"
@@ -133,6 +144,7 @@ class KeyboardState {
     var multilanguagePrediction by mutableStateOf(true)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
     var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)
+    var numberSymbolLayout by mutableStateOf(NumberSymbolLayout.LANGUAGE_DEPENDENT)
     var symbolPopupSymbols by mutableStateOf<List<String>>(emptyList())
 
     /** Derived from EditorInfo in the real IME, or fixed in the preview screen. */

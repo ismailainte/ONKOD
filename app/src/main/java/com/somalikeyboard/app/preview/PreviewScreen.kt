@@ -74,6 +74,7 @@ import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.LocalTextTarget
+import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.Page
 import com.somalikeyboard.app.keyboard.ShiftState
 import com.somalikeyboard.app.keyboard.ThemeMode
@@ -127,6 +128,7 @@ fun PreviewScreen() {
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.lang = settings.language
+        state.numberSymbolLayout = settings.numberSymbolLayout
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
         if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
@@ -149,6 +151,7 @@ fun PreviewScreen() {
     LaunchedEffect(state.autoSpacing) { settings.autoSpacing = state.autoSpacing }
     LaunchedEffect(state.doubleTapPeriod) { settings.doubleTapPeriod = state.doubleTapPeriod }
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
+    LaunchedEffect(state.numberSymbolLayout) { settings.numberSymbolLayout = state.numberSymbolLayout }
     LaunchedEffect(fieldState.value) { state.charCount = fieldState.value.text.length }
 
     Column(
@@ -297,6 +300,7 @@ private fun LanguageSettings(
                     state.multilanguagePrediction = true
                     state.enterModeOverride = null
                     state.languageSwitchMethod = LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
+                    state.numberSymbolLayout = NumberSymbolLayout.LANGUAGE_DEPENDENT
                     state.symbolPopupSymbols = emptyList()
                     Toast.makeText(context, "Settings reset", Toast.LENGTH_SHORT).show()
                 },
@@ -315,6 +319,7 @@ private fun LanguagesAndTypesPage(
     onManageLanguages: () -> Unit,
 ) {
     var showSwitchingPopup by remember { mutableStateOf(false) }
+    var showNumberSymbolsPopup by remember { mutableStateOf(false) }
 
     SettingsHeader(title = "Languages and types", onBack = onBack, showMore = true)
     SettingsCard {
@@ -327,13 +332,32 @@ private fun LanguagesAndTypesPage(
         SettingsRow("Manage input languages", "", onClick = onManageLanguages)
     }
     SettingsCard {
-        SettingsRow("Numbers and symbols", "Language dependent")
+        SettingsRow(
+            "Numbers and symbols",
+            state.numberSymbolLayout.label,
+            onClick = {
+                showNumberSymbolsPopup = !showNumberSymbolsPopup
+                showSwitchingPopup = false
+            },
+        )
     }
     SettingsCard {
         SettingsRow(
             "Language switching method",
             state.languageSwitchMethod.label,
-            onClick = { showSwitchingPopup = !showSwitchingPopup },
+            onClick = {
+                showSwitchingPopup = !showSwitchingPopup
+                showNumberSymbolsPopup = false
+            },
+        )
+    }
+    if (showNumberSymbolsPopup) {
+        NumberSymbolsPopup(
+            selected = state.numberSymbolLayout,
+            onSelect = {
+                state.numberSymbolLayout = it
+                showNumberSymbolsPopup = false
+            },
         )
     }
     if (showSwitchingPopup) {
@@ -344,6 +368,46 @@ private fun LanguagesAndTypesPage(
                 showSwitchingPopup = false
             },
         )
+    }
+}
+
+@Composable
+private fun NumberSymbolsPopup(
+    selected: NumberSymbolLayout,
+    onSelect: (NumberSymbolLayout) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth(0.72f)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color(0xFF3A3A3C))
+            .padding(vertical = 14.dp),
+    ) {
+        NumberSymbolLayout.entries.forEach { method ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelect(method) }
+                    .padding(horizontal = 24.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    method.label,
+                    color = if (method == selected) Color(0xFF5F8DEF) else Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = if (method == selected) FontWeight.SemiBold else FontWeight.Normal,
+                    modifier = Modifier.weight(1f),
+                )
+                if (method == selected) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = "Selected",
+                        tint = Color(0xFF5F8DEF),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

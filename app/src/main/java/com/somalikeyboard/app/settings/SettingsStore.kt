@@ -6,6 +6,7 @@ import android.util.Base64
 import com.somalikeyboard.app.keyboard.ClipItem
 import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
+import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.TextShortcut
 import java.io.File
 
@@ -20,6 +21,7 @@ private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
 private const val KEY_LANGUAGE_SWITCH_METHOD = "language_switch_method"
+private const val KEY_NUMBER_SYMBOL_LAYOUT = "number_symbol_layout"
 private const val KEY_CLIPBOARD_RESET_AT = "clipboard_reset_at"
 private const val KEY_AUTO_CAPITALISE = "auto_capitalise"
 private const val KEY_AUTO_SPACING = "auto_spacing"
@@ -66,6 +68,12 @@ class SettingsStore(context: Context) {
             prefs.getString(KEY_LANGUAGE_SWITCH_METHOD, LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE.name),
         )
         set(value) = prefs.edit().putString(KEY_LANGUAGE_SWITCH_METHOD, value.name).apply()
+
+    var numberSymbolLayout: NumberSymbolLayout
+        get() = NumberSymbolLayout.fromName(
+            prefs.getString(KEY_NUMBER_SYMBOL_LAYOUT, NumberSymbolLayout.LANGUAGE_DEPENDENT.name),
+        )
+        set(value) = prefs.edit().putString(KEY_NUMBER_SYMBOL_LAYOUT, value.name).apply()
 
     val clipboardResetAt: Long
         get() = prefs.getLong(KEY_CLIPBOARD_RESET_AT, 0L)
