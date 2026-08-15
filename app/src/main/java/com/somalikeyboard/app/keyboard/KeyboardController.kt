@@ -467,9 +467,21 @@ class KeyboardController(
             target.enter(state.resolvedEnterMode)
             state.charCount = target.length
             refreshTextShortcutSuggestion()
+        } else if (id == "space" && shouldReplaceDoubleSpaceWithPeriod()) {
+            target.replaceBeforeCursor(1, ". ")
+            state.charCount = target.length
+            refreshTextShortcutSuggestion()
         } else {
             insert(if (id == "space") " " else id)
         }
+    }
+
+    private fun shouldReplaceDoubleSpaceWithPeriod(): Boolean {
+        if (!state.doubleTapPeriod) return false
+        val before = target.textBeforeCursor(4)
+        if (!before.endsWith(" ")) return false
+        val previous = before.dropLast(1).lastOrNull() ?: return false
+        return !previous.isWhitespace() && previous !in ".!?؟。"
     }
 
     private fun expandTextShortcut(): Boolean {
