@@ -581,6 +581,7 @@ class KeyboardController(
         target.backspace()
         state.charCount = target.length
         refreshTextShortcutSuggestion()
+        syncAutoCapitaliseShift()
     }
 
     private fun refreshTextShortcutSuggestion() {
