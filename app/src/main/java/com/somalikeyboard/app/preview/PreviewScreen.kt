@@ -210,6 +210,7 @@ private fun LanguageSettings(
         if (showLayoutPage) {
             LayoutSettingsPage(
                 state = state,
+                controller = controller,
                 onBack = { showLayoutPage = false },
             )
             return@Column
@@ -394,6 +395,7 @@ private fun LanguageSettings(
 @Composable
 private fun LayoutSettingsPage(
     state: KeyboardState,
+    controller: KeyboardController,
     onBack: () -> Unit,
 ) {
     var numberKeys by remember { mutableStateOf(true) }
@@ -404,6 +406,9 @@ private fun LayoutSettingsPage(
     var emailDotCom by remember { mutableStateOf(true) }
     var webPeriod by remember { mutableStateOf(true) }
     var webAddressKeys by remember { mutableStateOf(true) }
+    var activeSection by remember { mutableStateOf("General") }
+    var showKeyboardPreview by remember { mutableStateOf(false) }
+    val colors = keyboardColorsFor(state.resolvedTheme)
 
     SettingsHeader(title = "Layout", onBack = onBack)
     SettingsCard {
@@ -432,18 +437,56 @@ private fun LayoutSettingsPage(
     )
     SettingsCard {
         SpacebarStyleGroup("General")
-        SpacebarStyleToggle(",", generalComma) { generalComma = it }
-        SpacebarStyleToggle(".", generalPeriod) { generalPeriod = it }
+        SpacebarStyleToggle(",", generalComma) {
+            activeSection = "General"
+            generalComma = it
+        }
+        SpacebarStyleToggle(".", generalPeriod) {
+            activeSection = "General"
+            generalPeriod = it
+        }
         SpacebarStyleGroup("Email address input")
-        SpacebarStyleToggle(".", emailPeriod) { emailPeriod = it }
-        SpacebarStyleToggle(".com", emailDotCom) { emailDotCom = it }
+        SpacebarStyleToggle("@", emailPeriod) {
+            activeSection = "Email address input"
+            emailPeriod = it
+        }
+        SpacebarStyleToggle(".com", emailDotCom) {
+            activeSection = "Email address input"
+            emailDotCom = it
+        }
         SpacebarStyleGroup("Web address input")
-        SpacebarStyleToggle(".", webPeriod) { webPeriod = it }
-        SpacebarStyleToggle("www.  /  .com", webAddressKeys) { webAddressKeys = it }
+        SpacebarStyleToggle(".", webPeriod) {
+            activeSection = "Web address input"
+            webPeriod = it
+        }
+        SpacebarStyleToggle(listOf("www.", ".com"), webAddressKeys) {
+            activeSection = "Web address input"
+            webAddressKeys = it
+        }
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Button(onClick = { }) {
+        Button(onClick = {
+            showKeyboardPreview = true
+            state.page = Page.ABC
+        }) {
             Text("Show keyboard", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (showKeyboardPreview) {
+        Text(
+            activeSection,
+            color = Color(0xFF8E8E93),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 18.dp),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(colors.bg),
+        ) {
+            KeyboardScreen(state = state, controller = controller)
         }
     }
 }
@@ -465,19 +508,32 @@ private fun SpacebarStyleToggle(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    SpacebarStyleToggle(listOf(label), checked, onCheckedChange)
+}
+
+@Composable
+private fun SpacebarStyleToggle(
+    labels: List<String>,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .width(if (label.length > 2) 86.dp else 48.dp)
-                .height(44.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.White),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(label, color = Color(0xFF1C1C1E), fontSize = 16.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            labels.forEach { label ->
+                Box(
+                    modifier = Modifier
+                        .width(if (label.length > 2) 86.dp else 48.dp)
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.White),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, color = Color(0xFF1C1C1E), fontSize = 16.sp)
+                }
+            }
         }
         Spacer(Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
