@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 enum class KeyboardLayout { QWERTY, AZERTY, BTJ, OSMANYA, ABC }
 
 enum class Lang(val label: String, val shortLabel: String) {
-    SO("Soomaaliga", "SO"),
+    SO("Af-Soomaali", "SO"),
     EN("English (US)", "EN"),
     EN_UK("English (UK)", "UK"),
     FR("Français (FR)", "FR"),

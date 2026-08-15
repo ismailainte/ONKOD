@@ -374,7 +374,7 @@ private fun ManageInputLanguagesPage(
         "Downloaded languages",
         color = Color(0xFF8E8E93),
         fontSize = 16.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Normal,
         modifier = Modifier.padding(start = 18.dp),
     )
     SettingsCard {
@@ -407,7 +407,7 @@ private fun SettingsHeader(
         ) {
             Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
         }
-        Text(title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(title, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
         if (showSearch) {
             Icon(Icons.Filled.Search, contentDescription = "Search", tint = Color.White, modifier = Modifier.size(31.dp))
             Spacer(Modifier.width(16.dp))
@@ -434,9 +434,9 @@ private fun ManageLanguageRow(lang: Lang, checked: Boolean, onToggle: () -> Unit
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(lang.label, color = Color.White, fontSize = 22.sp)
+            Text(lang.label, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Normal)
             Spacer(Modifier.height(4.dp))
-            Text(languageNativeName(lang), color = Color(0xFF8E8E93), fontSize = 17.sp)
+            Text(languageSubtitle(lang), color = Color(0xFF8E8E93), fontSize = 16.sp, fontWeight = FontWeight.Normal)
         }
         Switch(checked = checked, onCheckedChange = { onToggle() })
     }
@@ -447,23 +447,23 @@ private fun languageLayoutName(lang: Lang): String = when (lang) {
     else -> "Qwerty"
 }
 
-private fun languageNativeName(lang: Lang): String = when (lang) {
-    Lang.SO -> "Af Soomaali"
+private fun languageSubtitle(lang: Lang): String = when (lang) {
+    Lang.SO -> "Somali"
     Lang.EN -> "English (US)"
     Lang.EN_UK -> "English (UK)"
-    Lang.FR -> "Français"
-    Lang.EL -> "Ελληνικά"
-    Lang.TR -> "Türkçe"
-    Lang.FA -> "فارسی"
-    Lang.ES -> "Español"
-    Lang.AR -> "العربية"
-    Lang.HI -> "हिन्दी"
-    Lang.PT -> "Português"
-    Lang.JA -> "日本語"
-    Lang.ZH -> "中文"
-    Lang.KO -> "한국어"
-    Lang.RU -> "Русский"
-    Lang.UK -> "Українська"
+    Lang.FR -> "French (FR)"
+    Lang.EL -> "Greek"
+    Lang.TR -> "Turkish"
+    Lang.FA -> "Persian"
+    Lang.ES -> "Spanish"
+    Lang.AR -> "Arabic"
+    Lang.HI -> "Hindi"
+    Lang.PT -> "Portuguese"
+    Lang.JA -> "Japanese"
+    Lang.ZH -> "Chinese (CN)"
+    Lang.KO -> "Korean"
+    Lang.RU -> "Russian"
+    Lang.UK -> "Ukrainian"
 }
 
 @Composable
