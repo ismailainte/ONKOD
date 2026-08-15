@@ -28,6 +28,8 @@ import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Page
 import com.somalikeyboard.app.keyboard.ShiftState
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
+import com.somalikeyboard.app.keyboard.defaultLayoutForLanguage
+import com.somalikeyboard.app.keyboard.layoutCycleForLanguage
 import com.somalikeyboard.app.keyboard.ui.KeyboardScreen
 import com.somalikeyboard.app.settings.SettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -87,6 +89,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
             languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
+            preferredLayoutsSaver = settings::setPreferredLayouts,
             settingsOpener = ::openSettingsApp,
         )
         syncSettings()
@@ -153,6 +156,12 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
         if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
+        state.preferredLayouts.clear()
+        state.preferredLayouts.putAll(settings.preferredLayouts())
+        val layoutCycle = layoutCycleForLanguage(state.lang)
+        state.layout = state.preferredLayouts[state.lang]
+            ?.takeIf { it in layoutCycle }
+            ?: defaultLayoutForLanguage(state.lang)
         state.languageSwitchMethod = settings.languageSwitchMethod
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())

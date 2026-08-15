@@ -193,6 +193,7 @@ class KeyboardController(
     private val languageSaver: ((Lang) -> Unit)? = null,
     private val selectedLanguagesSaver: ((List<Lang>) -> Unit)? = null,
     private val languageSwitchMethodSaver: ((LanguageSwitchMethod) -> Unit)? = null,
+    private val preferredLayoutsSaver: ((Map<Lang, KeyboardLayout>) -> Unit)? = null,
     private val settingsOpener: (() -> Unit)? = null,
 ) {
     private var toastJob: Job? = null
@@ -594,11 +595,13 @@ class KeyboardController(
     }
 
     private fun toggleLayout() {
-        val order = layoutCycleFor(state.lang)
+        val order = layoutCycleForLanguage(state.lang)
         val currentIndex = order.indexOf(state.layout).takeIf { it >= 0 } ?: -1
         val next = order[(currentIndex + 1) % order.size]
         state.layout = next
-        showToast(layoutLabel(next))
+        state.preferredLayouts[state.lang] = next
+        preferredLayoutsSaver?.invoke(state.preferredLayouts.toMap())
+        showToast(layoutDisplayName(next, state.lang))
     }
 
     private fun saveCurrentDraft(): Boolean {
@@ -759,9 +762,12 @@ class KeyboardController(
     fun setLanguage(lang: Lang) {
         val previousLang = state.lang
         state.lang = lang
-        val layoutCycle = layoutCycleFor(lang)
+        val layoutCycle = layoutCycleForLanguage(lang)
+        val preferredLayout = state.preferredLayouts[lang]
+            ?.takeIf { it in layoutCycle }
+            ?: defaultLayoutForLanguage(lang)
         if (previousLang != lang || state.layout !in layoutCycle) {
-            state.layout = layoutCycle.first()
+            state.layout = preferredLayout
         }
         if (lang !in state.selectedLanguages) {
             state.selectedLanguages.add(lang)
@@ -769,6 +775,18 @@ class KeyboardController(
         }
         languageSaver?.invoke(lang)
         showToast(lang.label)
+    }
+
+    fun setLayoutForLanguage(lang: Lang, layout: KeyboardLayout) {
+        val layoutCycle = layoutCycleForLanguage(lang)
+        if (layout !in layoutCycle) return
+        state.preferredLayouts[lang] = layout
+        if (state.lang == lang) {
+            state.layout = layout
+            syncAutoCapitaliseShift()
+        }
+        preferredLayoutsSaver?.invoke(state.preferredLayouts.toMap())
+        showToast(layoutDisplayName(layout, lang))
     }
 
     fun toggleSelectedLanguage(lang: Lang) {
@@ -798,19 +816,6 @@ class KeyboardController(
         val languages = state.selectedLanguages.ifEmpty { listOf(Lang.SO) }
         val next = languages[(languages.indexOf(state.lang) + 1) % languages.size]
         setLanguage(next)
-    }
-
-    private fun layoutCycleFor(lang: Lang): List<KeyboardLayout> = when (lang) {
-        Lang.SO -> listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.BTJ, KeyboardLayout.OSMANYA)
-        Lang.FR -> listOf(KeyboardLayout.AZERTY, KeyboardLayout.QWERTY, KeyboardLayout.ABC)
-        Lang.EN, Lang.EN_UK, Lang.ES, Lang.PT, Lang.TR -> listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.ABC)
-        else -> listOf(KeyboardLayout.QWERTY)
-    }
-
-    private fun layoutLabel(layout: KeyboardLayout): String = when (layout) {
-        KeyboardLayout.OSMANYA -> "Osmanya"
-        KeyboardLayout.ABC -> "ABC"
-        else -> layout.name
     }
 
     private fun insertClip(clip: ClipItem) {

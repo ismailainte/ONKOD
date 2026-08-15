@@ -8,6 +8,23 @@ import androidx.compose.runtime.setValue
 
 enum class KeyboardLayout { QWERTY, AZERTY, BTJ, OSMANYA, ABC }
 
+fun layoutCycleForLanguage(lang: Lang): List<KeyboardLayout> = when (lang) {
+    Lang.SO -> listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.BTJ, KeyboardLayout.OSMANYA)
+    Lang.FR -> listOf(KeyboardLayout.AZERTY, KeyboardLayout.QWERTY, KeyboardLayout.ABC)
+    Lang.EN, Lang.EN_UK, Lang.ES, Lang.PT, Lang.TR -> listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.ABC)
+    else -> listOf(KeyboardLayout.QWERTY)
+}
+
+fun defaultLayoutForLanguage(lang: Lang): KeyboardLayout = layoutCycleForLanguage(lang).first()
+
+fun layoutDisplayName(layout: KeyboardLayout, lang: Lang? = null): String = when (layout) {
+    KeyboardLayout.QWERTY -> "Qwerty"
+    KeyboardLayout.AZERTY -> if (lang == Lang.SO) "Asherty" else "Azerty"
+    KeyboardLayout.BTJ -> "BTJX"
+    KeyboardLayout.OSMANYA -> "Osmanya"
+    KeyboardLayout.ABC -> "ABC"
+}
+
 enum class Lang(val label: String, val shortLabel: String) {
     SO("Af-Soomaali", "SO"),
     EN("English (US)", "EN"),
@@ -116,6 +133,7 @@ class KeyboardState {
     var layout by mutableStateOf(KeyboardLayout.QWERTY)
     var lang by mutableStateOf(Lang.SO)
     val selectedLanguages = mutableStateListOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL)
+    val preferredLayouts = mutableStateMapOf<Lang, KeyboardLayout>()
 
     val clips = mutableStateListOf<ClipItem>()
     val selectedClipIds = mutableStateListOf<String>()

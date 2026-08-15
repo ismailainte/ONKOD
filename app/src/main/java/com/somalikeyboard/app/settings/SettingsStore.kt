@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
 import com.somalikeyboard.app.keyboard.ClipItem
+import com.somalikeyboard.app.keyboard.KeyboardLayout
 import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.NumberSymbolLayout
@@ -22,6 +23,7 @@ private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
 private const val KEY_LANGUAGE_SWITCH_METHOD = "language_switch_method"
 private const val KEY_NUMBER_SYMBOL_LAYOUT = "number_symbol_layout"
+private const val KEY_PREFERRED_LAYOUTS = "preferred_layouts"
 private const val KEY_CLIPBOARD_RESET_AT = "clipboard_reset_at"
 private const val KEY_AUTO_CAPITALISE = "auto_capitalise"
 private const val KEY_AUTO_SPACING = "auto_spacing"
@@ -74,6 +76,23 @@ class SettingsStore(context: Context) {
             prefs.getString(KEY_NUMBER_SYMBOL_LAYOUT, NumberSymbolLayout.LANGUAGE_DEPENDENT.name),
         )
         set(value) = prefs.edit().putString(KEY_NUMBER_SYMBOL_LAYOUT, value.name).apply()
+
+    fun preferredLayouts(): Map<Lang, KeyboardLayout> =
+        prefs.getString(KEY_PREFERRED_LAYOUTS, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { line ->
+                val parts = line.split('\t', limit = 2)
+                if (parts.size != 2) return@mapNotNull null
+                val lang = Lang.fromName(parts[0])
+                val layout = runCatching { KeyboardLayout.valueOf(parts[1]) }.getOrNull() ?: return@mapNotNull null
+                lang to layout
+            }
+            .toMap()
+
+    fun setPreferredLayouts(layouts: Map<Lang, KeyboardLayout>) {
+        val encoded = layouts.entries.joinToString("\n") { (lang, layout) -> "${lang.name}\t${layout.name}" }
+        prefs.edit().putString(KEY_PREFERRED_LAYOUTS, encoded).apply()
+    }
 
     val clipboardResetAt: Long
         get() = prefs.getLong(KEY_CLIPBOARD_RESET_AT, 0L)

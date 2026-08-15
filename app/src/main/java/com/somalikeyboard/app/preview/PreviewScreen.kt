@@ -41,6 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,7 +80,10 @@ import com.somalikeyboard.app.keyboard.Page
 import com.somalikeyboard.app.keyboard.ShiftState
 import com.somalikeyboard.app.keyboard.ThemeMode
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
+import com.somalikeyboard.app.keyboard.defaultLayoutForLanguage
 import com.somalikeyboard.app.keyboard.keyboardColorsFor
+import com.somalikeyboard.app.keyboard.layoutCycleForLanguage
+import com.somalikeyboard.app.keyboard.layoutDisplayName
 import com.somalikeyboard.app.keyboard.ui.KeyboardScreen
 import com.somalikeyboard.app.settings.SettingsStore
 
@@ -112,6 +116,7 @@ fun PreviewScreen() {
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
             languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
+            preferredLayoutsSaver = settings::setPreferredLayouts,
             settingsOpener = {},
         )
     }
@@ -132,6 +137,12 @@ fun PreviewScreen() {
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
         if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
+        state.preferredLayouts.clear()
+        state.preferredLayouts.putAll(settings.preferredLayouts())
+        val layoutCycle = layoutCycleForLanguage(state.lang)
+        state.layout = state.preferredLayouts[state.lang]
+            ?.takeIf { it in layoutCycle }
+            ?: defaultLayoutForLanguage(state.lang)
         state.languageSwitchMethod = settings.languageSwitchMethod
         state.preferredEmojiVariants.clear()
         state.preferredEmojiVariants.putAll(settings.emojiVariants())
@@ -278,6 +289,7 @@ private fun LanguageSettings(
                     state.lang = Lang.SO
                     state.selectedLanguages.clear()
                     state.selectedLanguages.addAll(listOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL))
+                    state.preferredLayouts.clear()
                     state.clips.clear()
                     state.selectedClipIds.clear()
                     state.usedRecommendationClipIds.clear()
@@ -320,11 +332,26 @@ private fun LanguagesAndTypesPage(
 ) {
     var showSwitchingPopup by remember { mutableStateOf(false) }
     var showNumberSymbolsPopup by remember { mutableStateOf(false) }
+    var selectedLayoutLanguage by remember { mutableStateOf<Lang?>(null) }
+
+    selectedLayoutLanguage?.let { lang ->
+        LanguageLayoutPage(
+            lang = lang,
+            state = state,
+            controller = controller,
+            onBack = { selectedLayoutLanguage = null },
+        )
+        return
+    }
 
     SettingsHeader(title = "Languages and types", onBack = onBack, showMore = true)
     SettingsCard {
         state.selectedLanguages.forEachIndexed { index, lang ->
-            LanguageTypeRow(lang)
+            LanguageTypeRow(
+                lang = lang,
+                layout = selectedLayoutFor(state, lang),
+                onClick = { selectedLayoutLanguage = lang },
+            )
             if (index != state.selectedLanguages.lastIndex) SettingsDivider()
         }
     }
@@ -368,6 +395,48 @@ private fun LanguagesAndTypesPage(
                 showSwitchingPopup = false
             },
         )
+    }
+}
+
+@Composable
+private fun LanguageLayoutPage(
+    lang: Lang,
+    state: KeyboardState,
+    controller: KeyboardController,
+    onBack: () -> Unit,
+) {
+    val selectedLayout = selectedLayoutFor(state, lang)
+    val layouts = layoutCycleForLanguage(lang)
+
+    SettingsHeader(title = lang.label, onBack = onBack)
+    SettingsCard {
+        layouts.forEachIndexed { index, layout ->
+            LayoutChoiceRow(
+                label = layoutDisplayName(layout, lang),
+                selected = layout == selectedLayout,
+                onClick = { controller.setLayoutForLanguage(lang, layout) },
+            )
+            if (index != layouts.lastIndex) SettingsDivider()
+        }
+    }
+}
+
+@Composable
+private fun LayoutChoiceRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Spacer(Modifier.width(16.dp))
+        Text(label, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Normal)
     }
 }
 
@@ -566,11 +635,20 @@ private fun SwitchSettingsRow(
 }
 
 @Composable
-private fun LanguageTypeRow(lang: Lang) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+private fun LanguageTypeRow(
+    lang: Lang,
+    layout: KeyboardLayout,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
+    ) {
         Text(lang.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Normal)
         Spacer(Modifier.height(4.dp))
-        Text(languageLayoutName(lang), color = Color(0xFF5F8DEF), fontSize = 15.sp)
+        Text(layoutDisplayName(layout, lang), color = Color(0xFF5F8DEF), fontSize = 15.sp)
     }
 }
 
@@ -589,9 +667,9 @@ private fun ManageLanguageRow(lang: Lang, checked: Boolean, onToggle: () -> Unit
     }
 }
 
-private fun languageLayoutName(lang: Lang): String = when (lang) {
-    Lang.FR -> "Azerty"
-    else -> "Qwerty"
+private fun selectedLayoutFor(state: KeyboardState, lang: Lang): KeyboardLayout {
+    val layouts = layoutCycleForLanguage(lang)
+    return state.preferredLayouts[lang]?.takeIf { it in layouts } ?: defaultLayoutForLanguage(lang)
 }
 
 private fun languageSubtitle(lang: Lang): String = when (lang) {
