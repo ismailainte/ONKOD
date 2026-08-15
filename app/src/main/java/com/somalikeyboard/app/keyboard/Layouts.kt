@@ -92,7 +92,6 @@ object Layouts {
             RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
             key("z", "Z"), key("x", "X"), key("c", "C"), key("v", "V"),
             key("b", "B"), key("n", "N"), key("m", "M"),
-            blank(1f),
             RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
         ),
     )
