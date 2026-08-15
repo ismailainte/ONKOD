@@ -162,6 +162,7 @@ class KeyboardState {
     var doubleTapPeriod by mutableStateOf(true)
     var multilanguagePrediction by mutableStateOf(true)
     var suggestEmojis by mutableStateOf(true)
+    var saveScreenshotsToClipboard by mutableStateOf(true)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
     var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)
     var numberSymbolLayout by mutableStateOf(NumberSymbolLayout.LANGUAGE_DEPENDENT)

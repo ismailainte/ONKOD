@@ -31,6 +31,7 @@ private const val KEY_PREDICTIVE_TEXT = "predictive_text"
 private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
 private const val KEY_MULTILANGUAGE_PREDICTION = "multilanguage_prediction"
 private const val KEY_SUGGEST_EMOJIS = "suggest_emojis"
+private const val KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD = "save_screenshots_to_clipboard"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -122,6 +123,10 @@ class SettingsStore(context: Context) {
     var suggestEmojis: Boolean
         get() = prefs.getBoolean(KEY_SUGGEST_EMOJIS, true)
         set(value) = prefs.edit().putBoolean(KEY_SUGGEST_EMOJIS, value).apply()
+
+    var saveScreenshotsToClipboard: Boolean
+        get() = prefs.getBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, true)
+        set(value) = prefs.edit().putBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, value).apply()
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()

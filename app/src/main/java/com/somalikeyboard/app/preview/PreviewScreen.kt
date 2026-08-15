@@ -134,6 +134,7 @@ fun PreviewScreen() {
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
+        state.saveScreenshotsToClipboard = settings.saveScreenshotsToClipboard
         state.lang = settings.language
         state.numberSymbolLayout = settings.numberSymbolLayout
         state.selectedLanguages.clear()
@@ -166,6 +167,7 @@ fun PreviewScreen() {
     LaunchedEffect(state.doubleTapPeriod) { settings.doubleTapPeriod = state.doubleTapPeriod }
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
     LaunchedEffect(state.suggestEmojis) { settings.suggestEmojis = state.suggestEmojis }
+    LaunchedEffect(state.saveScreenshotsToClipboard) { settings.saveScreenshotsToClipboard = state.saveScreenshotsToClipboard }
     LaunchedEffect(state.numberSymbolLayout) { settings.numberSymbolLayout = state.numberSymbolLayout }
     LaunchedEffect(fieldState.value) { state.charCount = fieldState.value.text.length }
 
@@ -341,6 +343,7 @@ private fun LanguageSettings(
                     state.doubleTapPeriod = true
                     state.multilanguagePrediction = true
                     state.suggestEmojis = true
+                    state.saveScreenshotsToClipboard = true
                     state.enterModeOverride = null
                     state.languageSwitchMethod = LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
                     state.numberSymbolLayout = NumberSymbolLayout.LANGUAGE_DEPENDENT
@@ -649,6 +652,12 @@ private fun MoreTypingOptionsPage(
             subtitle = "Get predicted text in all of your supported input languages.",
             checked = state.multilanguagePrediction,
             onCheckedChange = { state.multilanguagePrediction = it },
+        )
+        SettingsDivider()
+        SwitchSettingsRow(
+            title = "Save screenshots to clipboard",
+            checked = state.saveScreenshotsToClipboard,
+            onCheckedChange = { state.saveScreenshotsToClipboard = it },
         )
     }
 }

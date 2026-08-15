@@ -153,6 +153,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
+        state.saveScreenshotsToClipboard = settings.saveScreenshotsToClipboard
         state.lang = settings.language
         state.numberSymbolLayout = settings.numberSymbolLayout
         state.selectedLanguages.clear()
@@ -213,6 +214,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     }
 
     private fun importScreenshotsToClipboard() {
+        if (!settings.saveScreenshotsToClipboard) return
         readLatestScreenshotImage()?.let { clip ->
             controller.saveExternalClip(
                 clip = clip,
