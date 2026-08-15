@@ -756,9 +756,11 @@ class KeyboardController(
     fun setEnterModeOverride(mode: EnterMode) { state.enterModeOverride = mode }
 
     fun setLanguage(lang: Lang) {
+        val previousLang = state.lang
         state.lang = lang
-        if (state.layout !in layoutCycleFor(lang)) {
-            state.layout = layoutCycleFor(lang).first()
+        val layoutCycle = layoutCycleFor(lang)
+        if (previousLang != lang || state.layout !in layoutCycle) {
+            state.layout = layoutCycle.first()
         }
         if (lang !in state.selectedLanguages) {
             state.selectedLanguages.add(lang)
