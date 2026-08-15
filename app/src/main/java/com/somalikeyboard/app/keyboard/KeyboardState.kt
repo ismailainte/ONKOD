@@ -161,11 +161,13 @@ class KeyboardState {
     var predictiveText by mutableStateOf(true)
     var doubleTapPeriod by mutableStateOf(true)
     var multilanguagePrediction by mutableStateOf(true)
+    var suggestEmojis by mutableStateOf(true)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
     var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)
     var numberSymbolLayout by mutableStateOf(NumberSymbolLayout.LANGUAGE_DEPENDENT)
     var symbolPopupSymbols by mutableStateOf<List<String>>(emptyList())
     val predictionSuggestions = mutableStateListOf<String>()
+    val emojiSuggestions = mutableStateListOf<String>()
 
     /** Derived from EditorInfo in the real IME, or fixed in the preview screen. */
     var defaultEnterMode by mutableStateOf(EnterMode.ENTER)

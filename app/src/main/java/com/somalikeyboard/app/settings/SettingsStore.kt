@@ -30,6 +30,7 @@ private const val KEY_AUTO_SPACING = "auto_spacing"
 private const val KEY_PREDICTIVE_TEXT = "predictive_text"
 private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
 private const val KEY_MULTILANGUAGE_PREDICTION = "multilanguage_prediction"
+private const val KEY_SUGGEST_EMOJIS = "suggest_emojis"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -117,6 +118,10 @@ class SettingsStore(context: Context) {
     var multilanguagePrediction: Boolean
         get() = prefs.getBoolean(KEY_MULTILANGUAGE_PREDICTION, true)
         set(value) = prefs.edit().putBoolean(KEY_MULTILANGUAGE_PREDICTION, value).apply()
+
+    var suggestEmojis: Boolean
+        get() = prefs.getBoolean(KEY_SUGGEST_EMOJIS, true)
+        set(value) = prefs.edit().putBoolean(KEY_SUGGEST_EMOJIS, value).apply()
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()

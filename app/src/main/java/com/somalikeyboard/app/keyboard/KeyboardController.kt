@@ -327,6 +327,10 @@ class KeyboardController(
                 acceptPrediction(k.removePrefix("prediction:"))
                 return
             }
+            k.startsWith("emojiprediction:") -> {
+                acceptEmojiSuggestion(k.removePrefix("emojiprediction:"))
+                return
+            }
             k == "cliplatest" -> {
                 state.clips
                     .filterNot { it.contentKey() in state.usedRecommendationClipIds }
@@ -518,6 +522,7 @@ class KeyboardController(
         state.charCount = target.length
         state.textShortcutToken = ""
         state.predictionSuggestions.clear()
+        state.emojiSuggestions.clear()
         return true
     }
 
@@ -529,6 +534,7 @@ class KeyboardController(
         state.charCount = target.length
         state.textShortcutToken = ""
         state.predictionSuggestions.clear()
+        state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
     }
 
@@ -539,8 +545,15 @@ class KeyboardController(
         state.charCount = target.length
         state.textShortcutToken = ""
         state.predictionSuggestions.clear()
+        state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
         syncAutoCapitaliseShift()
+    }
+
+    private fun acceptEmojiSuggestion(emoji: String) {
+        insertEmoji(emoji)
+        state.emojiSuggestions.clear()
+        state.clipboardSuggestionSuppressed = true
     }
 
     fun addTextShortcut(shortcut: String, phrase: String): Boolean {
@@ -606,6 +619,7 @@ class KeyboardController(
         val token = currentTextShortcutToken()
         state.textShortcutToken = token
         state.predictionSuggestions.clear()
+        state.emojiSuggestions.clear()
         if (state.predictiveText && token.isNotEmpty()) {
             state.predictionSuggestions.addAll(
                 predictionSuggestionsFor(
@@ -615,6 +629,9 @@ class KeyboardController(
                     multilingual = state.multilanguagePrediction,
                 ),
             )
+        }
+        if (state.suggestEmojis && token.isNotEmpty()) {
+            state.emojiSuggestions.addAll(emojiSuggestionsFor(token))
         }
     }
 

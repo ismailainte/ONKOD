@@ -152,6 +152,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.predictiveText = settings.predictiveText
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
+        state.suggestEmojis = settings.suggestEmojis
         state.lang = settings.language
         state.numberSymbolLayout = settings.numberSymbolLayout
         state.selectedLanguages.clear()

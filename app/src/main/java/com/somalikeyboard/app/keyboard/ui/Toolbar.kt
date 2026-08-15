@@ -51,6 +51,11 @@ fun Toolbar(
     val predictionSuggestions = state.predictionSuggestions.takeIf {
         textShortcut == null && it.isNotEmpty()
     }.orEmpty()
+    val emojiSuggestions = state.emojiSuggestions.takeIf {
+        textShortcut == null && it.isNotEmpty()
+    }.orEmpty()
+    val combinedSuggestions = (emojiSuggestions.map { "emojiprediction:$it" to it } +
+        predictionSuggestions.map { "prediction:$it" to it }).take(3)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -58,23 +63,23 @@ fun Toolbar(
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (predictionSuggestions.isNotEmpty()) {
-            predictionSuggestions.forEach { suggestion ->
+        if (combinedSuggestions.isNotEmpty()) {
+            combinedSuggestions.forEach { (keyId, suggestion) ->
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text(
                         suggestion,
                         color = colors.fg,
-                        fontSize = 18.sp,
+                        fontSize = if (keyId.startsWith("emojiprediction:")) 22.sp else 18.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .clip(RoundedCornerShape(14.dp))
-                            .keyPressGesture("prediction:$suggestion", controller)
+                            .keyPressGesture(keyId, controller)
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
             }
-            repeat(3 - predictionSuggestions.size) {
+            repeat(3 - combinedSuggestions.size) {
                 Box(Modifier.weight(1f))
             }
             return@Row

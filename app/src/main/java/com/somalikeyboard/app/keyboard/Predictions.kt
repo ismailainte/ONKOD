@@ -1,5 +1,8 @@
 package com.somalikeyboard.app.keyboard
 
+import java.text.Normalizer
+import java.util.Locale
+
 private val commonPredictions: List<String> = listOf(
     "hello", "thanks", "thank", "please", "okay", "yes", "no", "today", "tomorrow", "morning",
     "night", "work", "home", "message", "call", "send", "good", "great", "nice", "sorry",
@@ -71,6 +74,141 @@ fun predictionSuggestionsFor(
         .take(maxSuggestions)
         .toList()
 }
+
+private val emojiKeywords: Map<String, List<String>> = mapOf(
+    "happy" to listOf("😊", "😄"), "farax" to listOf("😊"), "farxad" to listOf("😊"), "smile" to listOf("😊"),
+    "laugh" to listOf("😂", "🤣"), "haha" to listOf("😂"), "lol" to listOf("😂"), "qosol" to listOf("😂"),
+    "sad" to listOf("😢"), "cry" to listOf("😭"), "oohin" to listOf("😭"), "sorry" to listOf("🙏", "😔"),
+    "love" to listOf("❤️", "😍"), "jaceyl" to listOf("❤️"), "heart" to listOf("❤️"), "kiss" to listOf("😘"),
+    "angry" to listOf("😡"), "mad" to listOf("😡"), "cool" to listOf("😎"), "fire" to listOf("🔥"),
+    "ok" to listOf("👌"), "okay" to listOf("👌"), "yes" to listOf("✅"), "no" to listOf("❌"),
+    "thanks" to listOf("🙏"), "thank" to listOf("🙏"), "mahadsanid" to listOf("🙏"), "please" to listOf("🙏"),
+    "hello" to listOf("👋"), "hi" to listOf("👋"), "salaam" to listOf("👋"), "asc" to listOf("👋"),
+    "good" to listOf("👍"), "great" to listOf("👍"), "nice" to listOf("👍"), "bad" to listOf("👎"),
+    "birthday" to listOf("🎂", "🎉"), "party" to listOf("🎉"), "gift" to listOf("🎁"),
+    "money" to listOf("💰"), "cash" to listOf("💵"), "phone" to listOf("📱"), "call" to listOf("📞"),
+    "message" to listOf("💬"), "email" to listOf("📧"), "camera" to listOf("📷"), "photo" to listOf("📷"),
+    "sawir" to listOf("📷"), "music" to listOf("🎵"), "song" to listOf("🎵"), "book" to listOf("📚"),
+    "home" to listOf("🏠"), "house" to listOf("🏠"), "guri" to listOf("🏠"), "work" to listOf("💼"),
+    "school" to listOf("🏫"), "car" to listOf("🚗"), "bus" to listOf("🚌"), "plane" to listOf("✈️"),
+    "food" to listOf("🍽️"), "eat" to listOf("🍽️"), "coffee" to listOf("☕"), "tea" to listOf("🍵"),
+    "pizza" to listOf("🍕"), "burger" to listOf("🍔"), "apple" to listOf("🍎"), "banana" to listOf("🍌"),
+    "football" to listOf("⚽"), "soccer" to listOf("⚽"), "basketball" to listOf("🏀"), "game" to listOf("🎮"),
+    "sun" to listOf("☀️"), "rain" to listOf("🌧️"), "cloud" to listOf("☁️"), "moon" to listOf("🌙"),
+    "star" to listOf("⭐"), "world" to listOf("🌍"), "earth" to listOf("🌍"), "somali" to listOf("🇸🇴"),
+    "soomaali" to listOf("🇸🇴"), "somalia" to listOf("🇸🇴"), "turkey" to listOf("🇹🇷"), "turkiye" to listOf("🇹🇷"),
+    "france" to listOf("🇫🇷"), "uk" to listOf("🇬🇧"), "britain" to listOf("🇬🇧"), "usa" to listOf("🇺🇸"),
+    "america" to listOf("🇺🇸"), "uae" to listOf("🇦🇪"), "emirates" to listOf("🇦🇪"),
+)
+
+private val countryFlagsByName: Map<String, String> by lazy {
+    val aliases = mapOf(
+        "usa" to "US", "us" to "US", "america" to "US", "unitedstates" to "US",
+        "uk" to "GB", "britain" to "GB", "greatbritain" to "GB", "england" to "GB",
+        "uae" to "AE", "emirates" to "AE", "turkiye" to "TR", "somali" to "SO", "soomaali" to "SO",
+        "soomaaliya" to "SO", "somaliya" to "SO", "somalia" to "SO",
+        "jabuuti" to "DJ", "djibouti" to "DJ",
+        "itoobiya" to "ET", "ethiopia" to "ET",
+        "kenya" to "KE", "kiinya" to "KE",
+        "uganda" to "UG", "ugandha" to "UG",
+        "tansaaniya" to "TZ", "tanzania" to "TZ",
+        "suudaan" to "SD", "sudan" to "SD",
+        "koonfursuudaan" to "SS", "southsudan" to "SS",
+        "masar" to "EG", "egypt" to "EG",
+        "liibiya" to "LY", "libya" to "LY",
+        "tuunis" to "TN", "tunisia" to "TN",
+        "aljeeriya" to "DZ", "algeria" to "DZ",
+        "marooko" to "MA", "morocco" to "MA",
+        "muritaaniya" to "MR", "mauritania" to "MR",
+        "nayjeeriya" to "NG", "nigeria" to "NG",
+        "gaana" to "GH", "ghana" to "GH",
+        "koonfurafrika" to "ZA", "southafrica" to "ZA",
+        "turkiga" to "TR", "turki" to "TR", "turkey" to "TR",
+        "faransiiska" to "FR", "france" to "FR",
+        "ingiriiska" to "GB", "boqortooyadamidoobay" to "GB",
+        "mareykanka" to "US", "maraykanka" to "US", "amerika" to "US",
+        "kanada" to "CA", "canada" to "CA",
+        "shiinaha" to "CN", "china" to "CN",
+        "japan" to "JP", "jabbaan" to "JP",
+        "hindiya" to "IN", "india" to "IN",
+        "bakistaan" to "PK", "pakistan" to "PK",
+        "bangladesh" to "BD", "bangaladesh" to "BD",
+        "sacuudiga" to "SA", "sacuudi" to "SA", "saudiarabia" to "SA",
+        "imaraadka" to "AE", "imaaraadka" to "AE", "emaraadka" to "AE",
+        "qadar" to "QA", "qatar" to "QA",
+        "kuwait" to "KW", "kuweyt" to "KW",
+        "baxrayn" to "BH", "bahrain" to "BH",
+        "cumaan" to "OM", "oman" to "OM",
+        "yemen" to "YE", "suuriya" to "SY", "syria" to "SY",
+        "lubnaan" to "LB", "lebanon" to "LB",
+        "urdun" to "JO", "jordan" to "JO",
+        "falastiin" to "PS", "palestine" to "PS",
+        "israaiil" to "IL", "israel" to "IL",
+        "iraan" to "IR", "iran" to "IR",
+        "ciraaq" to "IQ", "iraq" to "IQ",
+        "afgaanistaan" to "AF", "afghanistan" to "AF",
+        "talyaaniga" to "IT", "italy" to "IT",
+        "jarmalka" to "DE", "germany" to "DE",
+        "isbayn" to "ES", "isbeyn" to "ES", "spain" to "ES",
+        "bortuqaal" to "PT", "portugal" to "PT",
+        "nederlaan" to "NL", "netherlands" to "NL",
+        "biljam" to "BE", "belgium" to "BE",
+        "sweden" to "SE", "iswiidhan" to "SE",
+        "norway" to "NO", "noorwey" to "NO",
+        "denmark" to "DK", "deenmark" to "DK",
+        "finland" to "FI", "giriig" to "GR", "greece" to "GR",
+        "ruushka" to "RU", "russia" to "RU",
+        "yukrayn" to "UA", "ukraine" to "UA",
+        "australia" to "AU", "ostareeliya" to "AU",
+        "brazil" to "BR", "barasiil" to "BR",
+        "argentina" to "AR", "mexico" to "MX", "meksiko" to "MX",
+        "chile" to "CL", "jile" to "CL",
+        "colombia" to "CO", "venezuela" to "VE",
+        "malaysia" to "MY", "maleysiya" to "MY",
+        "indonesia" to "ID", "induniisiya" to "ID",
+        "korea" to "KR", "koonfurkorea" to "KR", "waqooyikorea" to "KP",
+        "thailand" to "TH", "tayland" to "TH",
+        "vietnam" to "VN", "fitnaam" to "VN",
+    )
+    val generated = Locale.getISOCountries().flatMap { code ->
+        val locale = Locale("", code)
+        listOf(locale.getDisplayCountry(Locale.ENGLISH), locale.displayCountry)
+            .filter { it.isNotBlank() }
+            .map { it.normalizedEmojiKey() to flagEmojiForCountryCode(code) }
+    }
+    generated.plus(aliases.map { (name, code) -> name.normalizedEmojiKey() to flagEmojiForCountryCode(code) }).toMap()
+}
+
+fun emojiSuggestionsFor(token: String, maxSuggestions: Int = 3): List<String> {
+    val cleanToken = token.normalizedEmojiKey()
+    if (cleanToken.length < 2) return emptyList()
+    val exactMatches = buildList {
+        emojiKeywords[cleanToken]?.let { addAll(it) }
+        countryFlagsByName[cleanToken]?.let { add(it) }
+    }
+    val prefixMatches = buildList {
+        emojiKeywords.entries
+            .filter { (keyword, _) -> keyword.startsWith(cleanToken) }
+            .forEach { (_, emojis) -> addAll(emojis) }
+        countryFlagsByName.entries
+            .filter { (country, _) -> country.startsWith(cleanToken) }
+            .forEach { (_, flag) -> add(flag) }
+    }
+    return (exactMatches + prefixMatches)
+        .distinct()
+        .take(maxSuggestions)
+}
+
+private fun String.normalizedEmojiKey(): String =
+    Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        .replace("\\p{Mn}+".toRegex(), "")
+        .filter { it.isLetterOrDigit() }
+
+private fun flagEmojiForCountryCode(countryCode: String): String =
+    countryCode.uppercase(Locale.ROOT)
+        .take(2)
+        .map { codePoint -> Character.toChars(0x1F1E6 + (codePoint.code - 'A'.code)).concatToString() }
+        .joinToString("")
 
 private fun String.matchCaseOf(token: String): String {
     if (token.isEmpty()) return this

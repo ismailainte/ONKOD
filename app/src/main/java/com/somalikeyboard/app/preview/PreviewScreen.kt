@@ -133,6 +133,7 @@ fun PreviewScreen() {
         state.predictiveText = settings.predictiveText
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
+        state.suggestEmojis = settings.suggestEmojis
         state.lang = settings.language
         state.numberSymbolLayout = settings.numberSymbolLayout
         state.selectedLanguages.clear()
@@ -164,6 +165,7 @@ fun PreviewScreen() {
     LaunchedEffect(state.predictiveText) { settings.predictiveText = state.predictiveText }
     LaunchedEffect(state.doubleTapPeriod) { settings.doubleTapPeriod = state.doubleTapPeriod }
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
+    LaunchedEffect(state.suggestEmojis) { settings.suggestEmojis = state.suggestEmojis }
     LaunchedEffect(state.numberSymbolLayout) { settings.numberSymbolLayout = state.numberSymbolLayout }
     LaunchedEffect(fieldState.value) { state.charCount = fieldState.value.text.length }
 
@@ -265,7 +267,15 @@ private fun LanguageSettings(
             SettingsDivider()
             SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
             SettingsDivider()
-            SettingsRow("Suggest emojis", "English (US), Français (FR)", trailing = "On")
+            SettingsRow(
+                title = "Suggest emojis",
+                subtitle = state.selectedLanguages.joinToString(", ") { it.label },
+                trailing = if (state.suggestEmojis) "On" else "Off",
+                onClick = {
+                    state.suggestEmojis = !state.suggestEmojis
+                    controller.refreshTypingSuggestions()
+                },
+            )
             SettingsDivider()
             SettingsRow("Suggest stickers", "Emoji pairs, Galaxy Avatar, Preloaded and downloaded stickers", trailing = "On")
             SettingsDivider()
@@ -319,6 +329,7 @@ private fun LanguageSettings(
                     state.textShortcuts.clear()
                     state.textShortcutToken = ""
                     state.predictionSuggestions.clear()
+                    state.emojiSuggestions.clear()
                     state.themeOverride = null
                     state.page = Page.ABC
                     state.shift = ShiftState.NONE
@@ -329,6 +340,7 @@ private fun LanguageSettings(
                     state.predictiveText = true
                     state.doubleTapPeriod = true
                     state.multilanguagePrediction = true
+                    state.suggestEmojis = true
                     state.enterModeOverride = null
                     state.languageSwitchMethod = LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
                     state.numberSymbolLayout = NumberSymbolLayout.LANGUAGE_DEPENDENT
