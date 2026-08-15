@@ -9,7 +9,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.core.content.ContextCompat
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.ui.graphics.Color
 import com.somalikeyboard.app.preview.PreviewScreen
+
+private val OnkodBlueColorScheme = darkColorScheme(
+    primary = Color(0xFF4B8CF7),
+    onPrimary = Color.White,
+    secondary = Color(0xFF4B8CF7),
+    onSecondary = Color.White,
+    tertiary = Color(0xFF4B8CF7),
+    onTertiary = Color.White,
+)
 
 class MainActivity : ComponentActivity() {
     private val imagePermissionRequest = registerForActivityResult(
@@ -20,7 +31,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestImagePermissionIfNeeded()
         setContent {
-            MaterialTheme {
+            MaterialTheme(colorScheme = OnkodBlueColorScheme) {
                 PreviewScreen()
             }
         }
