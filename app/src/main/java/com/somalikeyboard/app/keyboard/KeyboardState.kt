@@ -165,6 +165,7 @@ class KeyboardState {
     var multilanguagePrediction by mutableStateOf(true)
     var suggestEmojis by mutableStateOf(true)
     var saveScreenshotsToClipboard by mutableStateOf(true)
+    var keyFontScale by mutableStateOf(1f)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
     var inputFieldKind by mutableStateOf(InputFieldKind.NORMAL)
     var webShortcutLabel by mutableStateOf("www.")

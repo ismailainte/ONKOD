@@ -39,6 +39,7 @@ import com.somalikeyboard.app.keyboard.defaultCurrencySymbol
  */
 @Composable
 fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, applyCase: Boolean) {
+    val keyFontScale = state.keyFontScale.coerceIn(0.82f, 1.22f)
     when (spec.id) {
         "shift" -> ShiftIcon(state.shift, colors)
         "bs" -> Icon(
@@ -54,8 +55,8 @@ fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, appl
             modifier = Modifier.size(20.dp),
         )
         "enter" -> EnterIcon(state.resolvedEnterMode, colors)
-        "space" -> Text(state.spaceLabel, color = colors.fg2, fontSize = 13.5.sp)
-        "webshortcut" -> Text(state.webShortcutLabel, color = colors.fg, fontSize = spec.fontSize.sp)
+        "space" -> Text(state.spaceLabel, color = colors.fg2, fontSize = (13.5f * keyFontScale).sp)
+        "webshortcut" -> Text(state.webShortcutLabel, color = colors.fg, fontSize = (spec.fontSize * keyFontScale).sp)
         else -> {
             val base = when {
                 spec.id == "$" -> defaultCurrencySymbol(state.lang)
@@ -71,7 +72,7 @@ fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, appl
             } else {
                 base
             }
-            Text(label, color = colors.fg, fontSize = spec.fontSize.sp)
+            Text(label, color = colors.fg, fontSize = (spec.fontSize * keyFontScale).sp)
         }
     }
 }

@@ -42,6 +42,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -136,6 +138,7 @@ fun PreviewScreen() {
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
         state.saveScreenshotsToClipboard = settings.saveScreenshotsToClipboard
+        state.keyFontScale = settings.keyFontScale
         state.themeOverride = settings.themeOverride
         state.lang = settings.language
         state.numberSymbolLayout = settings.numberSymbolLayout
@@ -170,6 +173,7 @@ fun PreviewScreen() {
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
     LaunchedEffect(state.suggestEmojis) { settings.suggestEmojis = state.suggestEmojis }
     LaunchedEffect(state.saveScreenshotsToClipboard) { settings.saveScreenshotsToClipboard = state.saveScreenshotsToClipboard }
+    LaunchedEffect(state.keyFontScale) { settings.keyFontScale = state.keyFontScale }
     LaunchedEffect(state.themeOverride) { settings.themeOverride = state.themeOverride }
     LaunchedEffect(state.numberSymbolLayout) { settings.numberSymbolLayout = state.numberSymbolLayout }
     LaunchedEffect(fieldState.value) { state.charCount = fieldState.value.text.length }
@@ -206,6 +210,7 @@ private fun LanguageSettings(
     var showMoreTypingOptions by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showLayoutPage by remember { mutableStateOf(false) }
+    var showFontSizePage by remember { mutableStateOf(false) }
     var showThemePopup by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -216,6 +221,14 @@ private fun LanguageSettings(
                 state = state,
                 controller = controller,
                 onBack = { showLayoutPage = false },
+            )
+            return@Column
+        }
+        if (showFontSizePage) {
+            FontSizePage(
+                state = state,
+                controller = controller,
+                onBack = { showFontSizePage = false },
             )
             return@Column
         }
@@ -352,7 +365,11 @@ private fun LanguageSettings(
                 onClick = { showLayoutPage = true },
             )
             SettingsDivider()
-            SettingsRow("Font size", "")
+            SettingsRow(
+                title = "Font size",
+                subtitle = fontSizeLabel(state.keyFontScale),
+                onClick = { showFontSizePage = true },
+            )
             SettingsDivider()
             SettingsRow("Custom symbols", "")
         }
@@ -392,6 +409,7 @@ private fun LanguageSettings(
                     state.multilanguagePrediction = true
                     state.suggestEmojis = true
                     state.saveScreenshotsToClipboard = true
+                    state.keyFontScale = 1f
                     state.enterModeOverride = null
                     state.languageSwitchMethod = LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
                     state.numberSymbolLayout = NumberSymbolLayout.LANGUAGE_DEPENDENT
@@ -531,6 +549,98 @@ private fun LayoutSettingsPage(
         }
     }
 }
+
+private const val MIN_KEY_FONT_SCALE = 0.82f
+private const val MAX_KEY_FONT_SCALE = 1.22f
+private const val KEY_FONT_SCALE_STEP = 0.05f
+
+@Composable
+private fun FontSizePage(
+    state: KeyboardState,
+    controller: KeyboardController,
+    onBack: () -> Unit,
+) {
+    var showKeyboardPreview by remember { mutableStateOf(false) }
+    val colors = keyboardColorsFor(state.resolvedTheme)
+    fun updateFontScale(value: Float) {
+        state.keyFontScale = value.coerceIn(MIN_KEY_FONT_SCALE, MAX_KEY_FONT_SCALE)
+    }
+
+    SettingsHeader(title = "Font size", onBack = onBack)
+    SettingsCard {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(86.dp)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                "−",
+                color = Color(0xFFFF4B2B),
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Normal,
+                modifier = Modifier
+                    .clickable { updateFontScale(state.keyFontScale - KEY_FONT_SCALE_STEP) }
+                    .padding(horizontal = 6.dp),
+            )
+            Slider(
+                value = state.keyFontScale.coerceIn(MIN_KEY_FONT_SCALE, MAX_KEY_FONT_SCALE),
+                onValueChange = ::updateFontScale,
+                valueRange = MIN_KEY_FONT_SCALE..MAX_KEY_FONT_SCALE,
+                steps = 6,
+                colors = SliderDefaults.colors(
+                    thumbColor = Color(0xFF3F82FF),
+                    activeTrackColor = Color(0xFF3F82FF),
+                    inactiveTrackColor = Color(0xFF545458),
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color(0xFF8E8E93),
+                ),
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "+",
+                color = Color(0xFF18B957),
+                fontSize = 46.sp,
+                fontWeight = FontWeight.Normal,
+                modifier = Modifier
+                    .clickable { updateFontScale(state.keyFontScale + KEY_FONT_SCALE_STEP) }
+                    .padding(horizontal = 6.dp),
+            )
+        }
+    }
+    Spacer(Modifier.height(if (showKeyboardPreview) 28.dp else 420.dp))
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Button(
+            onClick = {
+                showKeyboardPreview = true
+                state.page = Page.ABC
+                state.inputFieldKind = InputFieldKind.NORMAL
+            },
+        ) {
+            Text("Show keyboard", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (showKeyboardPreview) {
+        Spacer(Modifier.height(12.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(colors.bg),
+        ) {
+            KeyboardScreen(state = state, controller = controller)
+        }
+    }
+}
+
+private fun fontSizeLabel(scale: Float): String =
+    when {
+        scale < 0.95f -> "Small"
+        scale > 1.08f -> "Large"
+        else -> "Default"
+    }
 
 @Composable
 private fun SpacebarStyleGroup(title: String) {

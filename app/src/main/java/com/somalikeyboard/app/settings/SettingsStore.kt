@@ -33,6 +33,7 @@ private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
 private const val KEY_MULTILANGUAGE_PREDICTION = "multilanguage_prediction"
 private const val KEY_SUGGEST_EMOJIS = "suggest_emojis"
 private const val KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD = "save_screenshots_to_clipboard"
+private const val KEY_KEY_FONT_SCALE = "key_font_scale"
 private const val KEY_THEME_OVERRIDE = "theme_override"
 
 /**
@@ -129,6 +130,10 @@ class SettingsStore(context: Context) {
     var saveScreenshotsToClipboard: Boolean
         get() = prefs.getBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, true)
         set(value) = prefs.edit().putBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, value).apply()
+
+    var keyFontScale: Float
+        get() = prefs.getFloat(KEY_KEY_FONT_SCALE, 1f).coerceIn(0.82f, 1.22f)
+        set(value) = prefs.edit().putFloat(KEY_KEY_FONT_SCALE, value.coerceIn(0.82f, 1.22f)).apply()
 
     var themeOverride: ThemeMode?
         get() = prefs.getString(KEY_THEME_OVERRIDE, "").orEmpty()

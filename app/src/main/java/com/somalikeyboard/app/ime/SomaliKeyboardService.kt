@@ -158,6 +158,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
         state.saveScreenshotsToClipboard = settings.saveScreenshotsToClipboard
+        state.keyFontScale = settings.keyFontScale
         state.themeOverride = settings.themeOverride
         state.lang = settings.language
         state.numberSymbolLayout = settings.numberSymbolLayout
