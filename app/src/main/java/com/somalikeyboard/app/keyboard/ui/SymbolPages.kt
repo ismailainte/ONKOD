@@ -10,15 +10,34 @@ import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Layouts
+import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 
 @Composable
 fun SymbolsPage1(state: KeyboardState, colors: KeyboardColors, controller: KeyboardController) {
-    SymbolsPage(state, colors, controller, Layouts.symbolsPage1)
+    SymbolsPage(
+        state = state,
+        colors = colors,
+        controller = controller,
+        rows = if (state.numberSymbolLayout == NumberSymbolLayout.THREE_BY_FOUR) {
+            Layouts.symbolsThreeByFourPage1
+        } else {
+            Layouts.symbolsPage1
+        },
+    )
 }
 
 @Composable
 fun SymbolsPage2(state: KeyboardState, colors: KeyboardColors, controller: KeyboardController) {
-    SymbolsPage(state, colors, controller, Layouts.symbolsPage2)
+    SymbolsPage(
+        state = state,
+        colors = colors,
+        controller = controller,
+        rows = if (state.numberSymbolLayout == NumberSymbolLayout.THREE_BY_FOUR) {
+            Layouts.symbolsThreeByFourPage2
+        } else {
+            Layouts.symbolsPage2
+        },
+    )
 }
 
 @Composable
@@ -29,7 +48,14 @@ private fun SymbolsPage(
     rows: List<List<com.somalikeyboard.app.keyboard.RowItem>>,
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        KeyRow(Layouts.numberRow, state, colors, controller, applyCase = false)
+        if (state.numberSymbolLayout != NumberSymbolLayout.THREE_BY_FOUR) {
+            val numberRow = when (state.numberSymbolLayout) {
+                NumberSymbolLayout.LANGUAGE_DEPENDENT -> Layouts.numberRow(state.lang)
+                NumberSymbolLayout.QWERTY -> Layouts.numberRow
+                NumberSymbolLayout.THREE_BY_FOUR -> Layouts.numberRow
+            }
+            KeyRow(numberRow, state, colors, controller, applyCase = false)
+        }
         rows.forEach { row ->
             KeyRow(row, state, colors, controller, applyCase = false)
         }

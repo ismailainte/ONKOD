@@ -466,4 +466,26 @@ object Layouts {
             RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
         ),
     )
+
+    val symbolsThreeByFourPage1: List<List<RowItem>> = listOf(
+        listOf(key("1", "1", fontSize = 20f), key("2", "2", fontSize = 20f), key("3", "3", fontSize = 20f)),
+        listOf(key("4", "4", fontSize = 20f), key("5", "5", fontSize = 20f), key("6", "6", fontSize = 20f)),
+        listOf(key("7", "7", fontSize = 20f), key("8", "8", fontSize = 20f), key("9", "9", fontSize = 20f)),
+        listOf(
+            RowItem.K(KeySpec("page2", "1/2", weight = 1f, special = true, fontSize = 17f)),
+            key("0", "0", fontSize = 20f),
+            RowItem.K(KeySpec("bs", "", weight = 1f, special = true)),
+        ),
+    )
+
+    val symbolsThreeByFourPage2: List<List<RowItem>> = listOf(
+        listOf(key("+", "+", fontSize = 20f), key("-", "-", fontSize = 20f), key("×", "×", fontSize = 20f)),
+        listOf(key("/", "/", fontSize = 20f), key("=", "=", fontSize = 20f), key("%", "%", fontSize = 20f)),
+        listOf(key("@", "@", fontSize = 20f), key("#", "#", fontSize = 20f), key("$", "$", fontSize = 20f)),
+        listOf(
+            RowItem.K(KeySpec("page1", "2/2", weight = 1f, special = true, fontSize = 17f)),
+            key("?", "?", fontSize = 20f),
+            RowItem.K(KeySpec("bs", "", weight = 1f, special = true)),
+        ),
+    )
 }
