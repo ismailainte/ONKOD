@@ -167,6 +167,7 @@ class KeyboardState {
     var saveScreenshotsToClipboard by mutableStateOf(true)
     var enterModeOverride by mutableStateOf<EnterMode?>(null)
     var inputFieldKind by mutableStateOf(InputFieldKind.NORMAL)
+    var webShortcutLabel by mutableStateOf("www.")
     var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)
     var numberSymbolLayout by mutableStateOf(NumberSymbolLayout.LANGUAGE_DEPENDENT)
     var symbolPopupSymbols by mutableStateOf<List<String>>(emptyList())

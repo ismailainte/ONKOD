@@ -417,6 +417,9 @@ private fun LayoutSettingsPage(
             "Web address input" -> InputFieldKind.WEB
             else -> InputFieldKind.NORMAL
         }
+        if (state.inputFieldKind == InputFieldKind.WEB) {
+            state.webShortcutLabel = "www."
+        }
     }
 
     SettingsHeader(

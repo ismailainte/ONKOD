@@ -120,6 +120,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.toast = ""
         state.defaultEnterMode = enterModeFor(info)
         state.inputFieldKind = inputFieldKindFor(info)
+        state.webShortcutLabel = "www."
         target.refreshCount()
         controller.syncAutoCapitaliseShift()
         importScreenshotsToClipboard()

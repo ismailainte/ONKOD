@@ -448,6 +448,12 @@ class KeyboardController(
                 insert(defaultCurrencySymbol(state.lang))
                 return
             }
+            k == "webshortcut" -> {
+                val shortcut = state.webShortcutLabel
+                insert(shortcut)
+                state.webShortcutLabel = if (shortcut == "www.") ".com" else "www."
+                return
+            }
             // Decorative search field in the emoji panel — not wired up in the source design.
             k == "search" -> return
             k == "bs" -> { backspace(); return }

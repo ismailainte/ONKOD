@@ -55,6 +55,7 @@ fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, appl
         )
         "enter" -> EnterIcon(state.resolvedEnterMode, colors)
         "space" -> Text(state.spaceLabel, color = colors.fg2, fontSize = 13.5.sp)
+        "webshortcut" -> Text(state.webShortcutLabel, color = colors.fg, fontSize = spec.fontSize.sp)
         else -> {
             val base = when {
                 spec.id == "$" -> defaultCurrencySymbol(state.lang)
