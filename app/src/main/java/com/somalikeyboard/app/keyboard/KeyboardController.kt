@@ -562,10 +562,11 @@ class KeyboardController(
     }
 
     private fun toggleLayout() {
-        val order = listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.BTJ, KeyboardLayout.OSMANYA)
-        val next = order[(order.indexOf(state.layout) + 1) % order.size]
+        val order = layoutCycleFor(state.lang)
+        val currentIndex = order.indexOf(state.layout).takeIf { it >= 0 } ?: -1
+        val next = order[(currentIndex + 1) % order.size]
         state.layout = next
-        showToast(if (next == KeyboardLayout.OSMANYA) "Osmanya" else next.name)
+        showToast(layoutLabel(next))
     }
 
     private fun saveCurrentDraft(): Boolean {
@@ -725,6 +726,9 @@ class KeyboardController(
 
     fun setLanguage(lang: Lang) {
         state.lang = lang
+        if (state.layout !in layoutCycleFor(lang)) {
+            state.layout = layoutCycleFor(lang).first()
+        }
         if (lang !in state.selectedLanguages) {
             state.selectedLanguages.add(lang)
             selectedLanguagesSaver?.invoke(state.selectedLanguages.toList())
@@ -760,6 +764,19 @@ class KeyboardController(
         val languages = state.selectedLanguages.ifEmpty { listOf(Lang.SO) }
         val next = languages[(languages.indexOf(state.lang) + 1) % languages.size]
         setLanguage(next)
+    }
+
+    private fun layoutCycleFor(lang: Lang): List<KeyboardLayout> = when (lang) {
+        Lang.SO -> listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.BTJ, KeyboardLayout.OSMANYA)
+        Lang.FR -> listOf(KeyboardLayout.AZERTY, KeyboardLayout.QWERTY, KeyboardLayout.ABC)
+        Lang.EN, Lang.EN_UK, Lang.ES, Lang.PT, Lang.TR -> listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.ABC)
+        else -> listOf(KeyboardLayout.QWERTY)
+    }
+
+    private fun layoutLabel(layout: KeyboardLayout): String = when (layout) {
+        KeyboardLayout.OSMANYA -> "Osmanya"
+        KeyboardLayout.ABC -> "ABC"
+        else -> layout.name
     }
 
     private fun insertClip(clip: ClipItem) {

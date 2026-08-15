@@ -344,13 +344,26 @@ object Layouts {
                 Lang.JA -> japaneseKana
                 Lang.EL -> greek
                 Lang.HI -> hindi
-                Lang.TR -> turkish
                 Lang.RU -> russian
                 Lang.UK -> ukrainian
                 Lang.ZH -> chinese
                 Lang.KO -> korean
-                Lang.EN, Lang.EN_UK, Lang.ES, Lang.PT -> latinAbc
-                Lang.FR -> azerty
+                Lang.TR -> when (layout) {
+                    KeyboardLayout.AZERTY -> azerty
+                    KeyboardLayout.ABC -> latinAbc
+                    else -> turkish
+                }
+                Lang.FR -> when (layout) {
+                    KeyboardLayout.AZERTY -> azerty
+                    KeyboardLayout.QWERTY -> qwerty
+                    KeyboardLayout.ABC -> latinAbc
+                    else -> azerty
+                }
+                Lang.EN, Lang.EN_UK, Lang.ES, Lang.PT -> when (layout) {
+                    KeyboardLayout.AZERTY -> azerty
+                    KeyboardLayout.ABC -> latinAbc
+                    else -> qwerty
+                }
                 else -> layoutRows(if (layout == KeyboardLayout.OSMANYA) KeyboardLayout.QWERTY else layout)
             }
         }
@@ -360,6 +373,7 @@ object Layouts {
         KeyboardLayout.AZERTY -> azerty
         KeyboardLayout.BTJ -> btj
         KeyboardLayout.OSMANYA -> qwerty
+        KeyboardLayout.ABC -> latinAbc
     }
 
     /** Bottom row shared by the "abc" page: sym / globe / , / space / . / enter. */
