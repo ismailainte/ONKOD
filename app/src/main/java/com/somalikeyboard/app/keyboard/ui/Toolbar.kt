@@ -40,20 +40,20 @@ fun Toolbar(
     modifier: Modifier = Modifier,
 ) {
     val chipBackground = Color(0.5f, 0.5f, 0.5f, 0.18f)
-    val textShortcut = state.textShortcuts.firstOrNull {
+    val textShortcut = if (state.translateOpen) null else state.textShortcuts.firstOrNull {
         state.textShortcutToken.isNotEmpty() && it.shortcut.startsWith(state.textShortcutToken, ignoreCase = true)
     }
-    val latestClip = state.clips
-        .takeUnless { state.clipboardSuggestionSuppressed }
-        .orEmpty()
-        .filterNot { it.text == "Image" && it.imagePath == null }
-        .filterNot { (it.imagePath ?: it.text) in state.usedRecommendationClipIds }
-        .maxByOrNull { it.createdAt }
+    val latestClip = if (state.translateOpen) null else state.clips
+            .takeUnless { state.clipboardSuggestionSuppressed }
+            .orEmpty()
+            .filterNot { it.text == "Image" && it.imagePath == null }
+            .filterNot { (it.imagePath ?: it.text) in state.usedRecommendationClipIds }
+            .maxByOrNull { it.createdAt }
     val predictionSuggestions = state.predictionSuggestions.takeIf {
-        textShortcut == null && it.isNotEmpty()
+        !state.translateOpen && textShortcut == null && it.isNotEmpty()
     }.orEmpty()
     val emojiSuggestions = state.emojiSuggestions.takeIf {
-        textShortcut == null && it.isNotEmpty()
+        !state.translateOpen && textShortcut == null && it.isNotEmpty()
     }.orEmpty()
     val combinedSuggestions = (emojiSuggestions.map { "emojiprediction:$it" to it } +
         predictionSuggestions.map { "prediction:$it" to it }).take(3)
@@ -104,7 +104,8 @@ fun Toolbar(
         if (textShortcut == null && latestClip == null) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 ToolbarIconChip("translate", controller, chipBackground) {
-                    Icon(Icons.Filled.Translate, contentDescription = "Translate", tint = colors.fg, modifier = Modifier.size(19.dp))
+                    val tint = if (state.translateOpen) colors.accent else colors.fg
+                    Icon(Icons.Filled.Translate, contentDescription = "Translate", tint = tint, modifier = Modifier.size(19.dp))
                 }
             }
         }

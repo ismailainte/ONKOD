@@ -2,6 +2,7 @@ package com.somalikeyboard.app.keyboard.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,8 +14,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
+import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.Page
 import com.somalikeyboard.app.keyboard.keyboardColorsFor
 
@@ -47,6 +55,9 @@ fun KeyboardScreen(
     Box(modifier = modifier.fillMaxWidth().background(colors.bg)) {
         Column(Modifier.fillMaxWidth()) {
             if (state.page != Page.CLIP) {
+                if (state.translateOpen) {
+                    TranslatePanel(state, colors, controller)
+                }
                 Toolbar(state, colors, controller)
             }
 
@@ -93,6 +104,112 @@ fun KeyboardScreen(
             )
         }
     }
+}
+
+@Composable
+private fun TranslatePanel(
+    state: KeyboardState,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.topBar)
+            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (state.translateLanguagePickerOpen) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(34.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                TranslateLanguageLabel("Auto", colors, "translatetogglepicker", controller)
+                Icon(Icons.Filled.SwapHoriz, contentDescription = "Swap languages", tint = colors.fg, modifier = Modifier.size(24.dp))
+                TranslateLanguageLabel(translateLanguageName(state.translateTargetLang), colors, "translatetargetnext", controller)
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Color(0.5f, 0.5f, 0.5f, 0.18f))
+                    .keyPressGesture("translatetogglepicker", controller),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(state.translateTargetLang.shortLabel, color = colors.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(colors.keySpecial)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = state.translateDraft.ifBlank { "Enter text to translate" },
+                    color = if (state.translateDraft.isBlank()) colors.fg2 else colors.fg,
+                    fontSize = 18.sp,
+                    maxLines = 1,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .keyPressGesture("translateclose", controller),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Close, contentDescription = "Close translate", tint = colors.fg, modifier = Modifier.size(30.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TranslateLanguageLabel(
+    label: String,
+    colors: KeyboardColors,
+    keyId: String,
+    controller: KeyboardController,
+) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .keyPressGesture(keyId, controller)
+            .padding(horizontal = 12.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = colors.fg, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = colors.fg2, modifier = Modifier.size(22.dp))
+    }
+}
+
+private fun translateLanguageName(lang: Lang): String = when (lang) {
+    Lang.FR -> "French"
+    Lang.EN -> "English"
+    Lang.EN_UK -> "English UK"
+    Lang.SO -> "Somali"
+    Lang.EL -> "Greek"
+    Lang.TR -> "Turkish"
+    Lang.FA -> "Persian"
+    Lang.ES -> "Spanish"
+    Lang.AR -> "Arabic"
+    Lang.HI -> "Hindi"
+    Lang.PT -> "Portuguese"
+    Lang.JA -> "Japanese"
+    Lang.ZH -> "Chinese"
+    Lang.KO -> "Korean"
+    Lang.RU -> "Russian"
+    Lang.UK -> "Ukrainian"
 }
 
 @Composable

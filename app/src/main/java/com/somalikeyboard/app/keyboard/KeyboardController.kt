@@ -440,7 +440,23 @@ class KeyboardController(
                 return
             }
             k == "translate" -> {
-                showToast("Translate")
+                state.translateOpen = !state.translateOpen
+                state.translateLanguagePickerOpen = false
+                state.page = Page.ABC
+                syncAutoCapitaliseShift()
+                return
+            }
+            k == "translateclose" -> {
+                state.translateOpen = false
+                state.translateLanguagePickerOpen = false
+                return
+            }
+            k == "translatetogglepicker" -> {
+                state.translateLanguagePickerOpen = !state.translateLanguagePickerOpen
+                return
+            }
+            k == "translatetargetnext" -> {
+                cycleTranslateTargetLanguage()
                 return
             }
             k.startsWith("symbolvariant:") -> {
@@ -481,12 +497,25 @@ class KeyboardController(
     }
 
     private fun insert(text: String) {
+        if (state.translateOpen) {
+            state.translateDraft += text
+            return
+        }
         target.insert(text)
         state.charCount = target.length
         refreshTypingSuggestions()
     }
 
     private fun insertBoundary(id: String) {
+        if (state.translateOpen) {
+            if (id == "enter") {
+                state.translateOpen = false
+                state.translateLanguagePickerOpen = false
+            } else {
+                state.translateDraft += if (id == "space") " " else id
+            }
+            return
+        }
         expandTextShortcut()
         if (id == "enter") {
             target.enter(state.resolvedEnterMode)
@@ -619,10 +648,22 @@ class KeyboardController(
     }
 
     private fun backspace() {
+        if (state.translateOpen) {
+            if (state.translateDraft.isNotEmpty()) {
+                state.translateDraft = state.translateDraft.dropLast(1)
+            }
+            return
+        }
         target.backspace()
         state.charCount = target.length
         refreshTypingSuggestions()
         syncAutoCapitaliseShift()
+    }
+
+    private fun cycleTranslateTargetLanguage() {
+        val languages = state.selectedLanguages.ifEmpty { listOf(Lang.FR) }
+        val currentIndex = languages.indexOf(state.translateTargetLang).takeIf { it >= 0 } ?: -1
+        state.translateTargetLang = languages[(currentIndex + 1) % languages.size]
     }
 
     fun refreshTypingSuggestions() {
