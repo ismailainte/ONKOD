@@ -136,6 +136,7 @@ fun PreviewScreen() {
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
         state.saveScreenshotsToClipboard = settings.saveScreenshotsToClipboard
+        state.themeOverride = settings.themeOverride
         state.lang = settings.language
         state.numberSymbolLayout = settings.numberSymbolLayout
         state.selectedLanguages.clear()
@@ -169,6 +170,7 @@ fun PreviewScreen() {
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
     LaunchedEffect(state.suggestEmojis) { settings.suggestEmojis = state.suggestEmojis }
     LaunchedEffect(state.saveScreenshotsToClipboard) { settings.saveScreenshotsToClipboard = state.saveScreenshotsToClipboard }
+    LaunchedEffect(state.themeOverride) { settings.themeOverride = state.themeOverride }
     LaunchedEffect(state.numberSymbolLayout) { settings.numberSymbolLayout = state.numberSymbolLayout }
     LaunchedEffect(fieldState.value) { state.charCount = fieldState.value.text.length }
 
@@ -204,6 +206,7 @@ private fun LanguageSettings(
     var showMoreTypingOptions by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showLayoutPage by remember { mutableStateOf(false) }
+    var showThemePopup by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -324,7 +327,20 @@ private fun LanguageSettings(
             SettingsDivider()
             SettingsRow("High contrast keyboard", "", trailing = "Off")
             SettingsDivider()
-            SettingsRow("Theme", "Turn off Dark mode to select a theme.")
+            SettingsRow(
+                title = "Theme",
+                subtitle = themeSettingLabel(state.themeOverride),
+                onClick = { showThemePopup = !showThemePopup },
+            )
+            if (showThemePopup) {
+                ThemeModePopup(
+                    selected = state.themeOverride,
+                    onSelect = {
+                        state.themeOverride = it
+                        showThemePopup = false
+                    },
+                )
+            }
             SettingsDivider()
             SettingsRow("Mode", "Standard keyboard, Standard keyboard")
             SettingsDivider()
@@ -791,6 +807,57 @@ private fun LanguageSwitchMethodPopup(
             }
         }
     }
+}
+
+@Composable
+private fun ThemeModePopup(
+    selected: ThemeMode?,
+    onSelect: (ThemeMode?) -> Unit,
+) {
+    val options = listOf(
+        null to "System mode",
+        ThemeMode.DARK to "Dark mode",
+        ThemeMode.LIGHT to "Light mode",
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color(0xFF3A3A3C))
+            .padding(vertical = 14.dp),
+    ) {
+        options.forEach { (mode, label) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelect(mode) }
+                    .padding(horizontal = 24.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    label,
+                    color = if (mode == selected) Color(0xFF4B8CF7) else Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = if (mode == selected) FontWeight.SemiBold else FontWeight.Normal,
+                    modifier = Modifier.weight(1f),
+                )
+                if (mode == selected) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = "Selected",
+                        tint = Color(0xFF4B8CF7),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun themeSettingLabel(themeOverride: ThemeMode?): String = when (themeOverride) {
+    null -> "System mode"
+    ThemeMode.DARK -> "Dark mode"
+    ThemeMode.LIGHT -> "Light mode"
 }
 
 @Composable

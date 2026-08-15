@@ -9,6 +9,7 @@ import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.TextShortcut
+import com.somalikeyboard.app.keyboard.ThemeMode
 import java.io.File
 
 private const val PREFS_NAME = "somali_keyboard_settings"
@@ -32,6 +33,7 @@ private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
 private const val KEY_MULTILANGUAGE_PREDICTION = "multilanguage_prediction"
 private const val KEY_SUGGEST_EMOJIS = "suggest_emojis"
 private const val KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD = "save_screenshots_to_clipboard"
+private const val KEY_THEME_OVERRIDE = "theme_override"
 
 /**
  * Persists the haptics/sound toggles so a choice made in [com.somalikeyboard.app.MainActivity]'s
@@ -127,6 +129,12 @@ class SettingsStore(context: Context) {
     var saveScreenshotsToClipboard: Boolean
         get() = prefs.getBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, true)
         set(value) = prefs.edit().putBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, value).apply()
+
+    var themeOverride: ThemeMode?
+        get() = prefs.getString(KEY_THEME_OVERRIDE, "").orEmpty()
+            .takeIf { it.isNotEmpty() }
+            ?.let { value -> runCatching { ThemeMode.valueOf(value) }.getOrNull() }
+        set(value) = prefs.edit().putString(KEY_THEME_OVERRIDE, value?.name.orEmpty()).apply()
 
     fun emojiVariants(): Map<String, String> =
         prefs.getString(KEY_EMOJI_VARIANTS, "").orEmpty()
