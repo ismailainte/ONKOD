@@ -195,10 +195,17 @@ private fun LanguageSettings(
     var showLanguageTypes by remember { mutableStateOf(false) }
     var showManageLanguages by remember { mutableStateOf(false) }
     var showMoreTypingOptions by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (showAbout) {
+            AboutOnkodPage(
+                onBack = { showAbout = false },
+            )
+            return@Column
+        }
         if (showTextShortcuts) {
             TextShortcutsSettings(
                 state = state,
@@ -318,8 +325,49 @@ private fun LanguageSettings(
                 },
             )
             SettingsDivider()
-            SettingsRow("About Onkod Keyboard", "")
+            SettingsRow(
+                title = "About Onkod Keyboard",
+                subtitle = "",
+                onClick = { showAbout = true },
+            )
         }
+    }
+}
+
+@Composable
+private fun AboutOnkodPage(
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val packageInfo = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }.getOrNull()
+    }
+    val versionName = packageInfo?.versionName ?: "1.0"
+    val versionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        packageInfo?.longVersionCode?.toString()
+    } else {
+        @Suppress("DEPRECATION")
+        packageInfo?.versionCode?.toString()
+    }.orEmpty()
+
+    SettingsHeader(title = "About Onkod Keyboard", onBack = onBack)
+    SettingsCard {
+        SettingsRow(
+            title = "Onkod Keyboard",
+            subtitle = "Somali keyboard · SH · DH · KH",
+        )
+        SettingsDivider()
+        SettingsRow(
+            title = "Version",
+            subtitle = if (versionCode.isBlank()) versionName else "$versionName ($versionCode)",
+        )
+        SettingsDivider()
+        SettingsRow(
+            title = "Package name",
+            subtitle = context.packageName,
+        )
     }
 }
 
