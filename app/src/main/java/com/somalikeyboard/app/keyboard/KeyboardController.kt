@@ -557,7 +557,7 @@ class KeyboardController(
     private fun shouldAutoCapitaliseNextLetter(): Boolean {
         if (state.lang in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO, Lang.RU, Lang.UK)) return false
         if (state.layout == KeyboardLayout.OSMANYA) return false
-        val before = target.textBeforeCursor(96)
+        val before = if (state.translateOpen) state.translateDraft.takeLast(96) else target.textBeforeCursor(96)
         if (before.isBlank()) return true
         val trimmed = before.trimEnd()
         if (trimmed.isEmpty()) return true
