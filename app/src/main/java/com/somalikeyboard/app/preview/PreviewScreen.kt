@@ -461,6 +461,12 @@ private fun LayoutSettingsPage(
             checked = alternativeCharacters,
             onCheckedChange = { alternativeCharacters = it },
         )
+        SettingsDivider()
+        SwitchSettingsRow(
+            title = "Save screenshots to clipboard",
+            checked = state.saveScreenshotsToClipboard,
+            onCheckedChange = { state.saveScreenshotsToClipboard = it },
+        )
     }
     Text(
         "Spacebar row style",
@@ -917,12 +923,6 @@ private fun MoreTypingOptionsPage(
             subtitle = "Get predicted text in all of your supported input languages.",
             checked = state.multilanguagePrediction,
             onCheckedChange = { state.multilanguagePrediction = it },
-        )
-        SettingsDivider()
-        SwitchSettingsRow(
-            title = "Save screenshots to clipboard",
-            checked = state.saveScreenshotsToClipboard,
-            onCheckedChange = { state.saveScreenshotsToClipboard = it },
         )
     }
 }
