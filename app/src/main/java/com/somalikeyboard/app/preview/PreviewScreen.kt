@@ -613,7 +613,7 @@ private fun TextShortcutsSettings(
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -625,7 +625,7 @@ private fun TextShortcutsSettings(
             ) {
                 Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
             }
-            Text("Text shortcuts", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
+            Text("Text shortcuts", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
             Box(
                 Modifier
                     .size(46.dp)
@@ -647,39 +647,39 @@ private fun TextShortcutsSettings(
         Text(
             "Create shortcuts for frequently used phrases.\nType a shortcut to see it as a text suggestion. For example, you could set “example@goobolabs.com” to be suggested whenever you type “email.”",
             color = Color(0xFFE5E5EA),
-            fontSize = 18.sp,
-            lineHeight = 27.sp,
+            fontSize = 14.5.sp,
+            lineHeight = 21.sp,
         )
         if (state.textShortcuts.isNotEmpty()) {
-            Spacer(Modifier.height(32.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Spacer(Modifier.height(18.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 state.textShortcuts
                     .sortedBy { it.shortcut.lowercase() }
                     .groupBy { it.shortcut.firstOrNull()?.uppercaseChar()?.toString() ?: "#" }
                     .forEach { (letter, items) ->
-                        Text(letter, color = Color(0xFF8E8E93), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(letter, color = Color(0xFF8E8E93), fontSize = 14.sp, fontWeight = FontWeight.Normal)
                         items.forEach { item ->
                             Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(28.dp))
+                            .clip(RoundedCornerShape(22.dp))
                             .background(Color(0xFF1C1C1E))
-                            .padding(horizontal = 22.dp, vertical = 18.dp),
+                            .padding(horizontal = 18.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(item.shortcut, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Normal)
-                            Spacer(Modifier.height(8.dp))
-                            Text(item.phrase, color = Color(0xFFAEAEB2), fontSize = 17.sp, maxLines = 2)
+                            Text(item.shortcut, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Normal)
+                            Spacer(Modifier.height(4.dp))
+                            Text(item.phrase, color = Color(0xFFAEAEB2), fontSize = 14.5.sp, maxLines = 1)
                         }
                         Box(
                             Modifier
-                                .size(34.dp)
+                                .size(30.dp)
                                 .clip(CircleShape)
                                 .clickable { controller.deleteTextShortcut(item.id) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete shortcut", tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Delete, contentDescription = "Delete shortcut", tint = Color.White, modifier = Modifier.size(16.dp))
                         }
                     }
                         }
