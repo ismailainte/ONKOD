@@ -439,6 +439,10 @@ class KeyboardController(
                 settingsOpener?.invoke() ?: showToast("Settings")
                 return
             }
+            k == "translate" -> {
+                showToast("Translate")
+                return
+            }
             k.startsWith("symbolvariant:") -> {
                 insert(k.removePrefix("symbolvariant:"))
                 dismissSymbolPopup()

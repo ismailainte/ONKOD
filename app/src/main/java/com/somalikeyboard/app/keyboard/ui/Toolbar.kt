@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +31,7 @@ import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
 
-/** The 3-icon row (emoji / tool shortcut / clipboard) shown above the key pages, always. */
+/** The toolbar row shown above the key pages. */
 @Composable
 fun Toolbar(
     state: KeyboardState,
@@ -97,6 +98,13 @@ fun Toolbar(
             } else {
                 ToolbarIconChip("emoji", controller, chipBackground) {
                     Icon(Icons.Filled.Mood, contentDescription = "Emoji", tint = colors.fg, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        if (textShortcut == null && latestClip == null) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                ToolbarIconChip("translate", controller, chipBackground) {
+                    Icon(Icons.Filled.Translate, contentDescription = "Translate", tint = colors.fg, modifier = Modifier.size(19.dp))
                 }
             }
         }
