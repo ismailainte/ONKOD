@@ -60,6 +60,8 @@ enum class EnterMode { ENTER, SEARCH }
 
 enum class InputFieldKind { NORMAL, EMAIL, WEB }
 
+enum class TranslateLanguagePicker { SOURCE, TARGET }
+
 enum class LanguageSwitchMethod(val label: String) {
     LANGUAGE_KEY_AND_SPACE_BAR_SWIPE("Language key and space bar swipe"),
     LANGUAGE_KEY("Language key"),
@@ -171,6 +173,8 @@ class KeyboardState {
     var webShortcutLabel by mutableStateOf("www.")
     var translateOpen by mutableStateOf(false)
     var translateLanguagePickerOpen by mutableStateOf(false)
+    var translateLanguagePicker by mutableStateOf<TranslateLanguagePicker?>(null)
+    var translateSourceLang by mutableStateOf<Lang?>(null)
     var translateDraft by mutableStateOf("")
     var translateTargetLang by mutableStateOf(Lang.FR)
     var languageSwitchMethod by mutableStateOf(LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE)

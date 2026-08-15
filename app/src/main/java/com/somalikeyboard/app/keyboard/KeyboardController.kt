@@ -441,7 +441,8 @@ class KeyboardController(
             }
             k == "translate" -> {
                 state.translateOpen = !state.translateOpen
-                state.translateLanguagePickerOpen = false
+                state.translateLanguagePickerOpen = state.translateOpen
+                state.translateLanguagePicker = null
                 state.page = Page.ABC
                 syncAutoCapitaliseShift()
                 return
@@ -449,14 +450,34 @@ class KeyboardController(
             k == "translateclose" -> {
                 state.translateOpen = false
                 state.translateLanguagePickerOpen = false
+                state.translateLanguagePicker = null
                 return
             }
             k == "translatetogglepicker" -> {
-                state.translateLanguagePickerOpen = !state.translateLanguagePickerOpen
+                state.translateLanguagePicker = TranslateLanguagePicker.SOURCE
                 return
             }
             k == "translatetargetnext" -> {
-                cycleTranslateTargetLanguage()
+                state.translateLanguagePicker = TranslateLanguagePicker.TARGET
+                return
+            }
+            k == "translatepickerclose" -> {
+                state.translateLanguagePicker = null
+                return
+            }
+            k == "translatesource:auto" -> {
+                state.translateSourceLang = null
+                state.translateLanguagePicker = null
+                return
+            }
+            k.startsWith("translatesource:") -> {
+                state.translateSourceLang = Lang.fromName(k.removePrefix("translatesource:"))
+                state.translateLanguagePicker = null
+                return
+            }
+            k.startsWith("translatetarget:") -> {
+                state.translateTargetLang = Lang.fromName(k.removePrefix("translatetarget:"))
+                state.translateLanguagePicker = null
                 return
             }
             k.startsWith("symbolvariant:") -> {

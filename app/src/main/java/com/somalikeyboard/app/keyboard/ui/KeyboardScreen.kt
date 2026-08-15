@@ -1,6 +1,7 @@
 package com.somalikeyboard.app.keyboard.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,11 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +41,9 @@ import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.Page
+import com.somalikeyboard.app.keyboard.TranslateLanguagePicker
 import com.somalikeyboard.app.keyboard.keyboardColorsFor
+import androidx.compose.ui.window.Dialog
 
 /**
  * The complete keyboard surface: toolbar, active page, home indicator, and the transient
@@ -103,6 +109,15 @@ fun KeyboardScreen(
                     .padding(horizontal = 14.dp, vertical = 1.dp),
             )
         }
+
+        state.translateLanguagePicker?.let { picker ->
+            TranslateLanguagePickerDialog(
+                picker = picker,
+                state = state,
+                colors = colors,
+                controller = controller,
+            )
+        }
     }
 }
 
@@ -125,7 +140,12 @@ private fun TranslatePanel(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                TranslateLanguageLabel("Auto", colors, "translatetogglepicker", controller)
+                TranslateLanguageLabel(
+                    state.translateSourceLang?.let(::translateLanguageName) ?: "Auto",
+                    colors,
+                    "translatetogglepicker",
+                    controller,
+                )
                 Icon(Icons.Filled.SwapHoriz, contentDescription = "Swap languages", tint = colors.fg, modifier = Modifier.size(24.dp))
                 TranslateLanguageLabel(translateLanguageName(state.translateTargetLang), colors, "translatetargetnext", controller)
             }
@@ -139,7 +159,7 @@ private fun TranslatePanel(
                     .size(42.dp)
                     .clip(CircleShape)
                     .background(Color(0.5f, 0.5f, 0.5f, 0.18f))
-                    .keyPressGesture("translatetogglepicker", controller),
+                    .keyPressGesture("translatetargetnext", controller),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(state.translateTargetLang.shortLabel, color = colors.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -172,6 +192,148 @@ private fun TranslatePanel(
             }
         }
     }
+}
+
+@Composable
+private fun TranslateLanguagePickerDialog(
+    picker: TranslateLanguagePicker,
+    state: KeyboardState,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+) {
+    val title = if (picker == TranslateLanguagePicker.SOURCE) "Source language" else "Target language"
+    val priorityLanguages = if (picker == TranslateLanguagePicker.SOURCE) {
+        listOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL)
+    } else {
+        listOf(Lang.FR, Lang.AR, Lang.ES, Lang.SO, Lang.EN)
+    }
+    val moreLanguages = listOf(
+        "Abkhazian",
+        "Acehnese",
+        "Acoli",
+        "Afrikaans",
+        "Akan",
+        "Albanian",
+        "Amharic",
+        "Armenian",
+        "Azerbaijani",
+        "Bambara",
+        "Basque",
+        "Bengali",
+        "Bosnian",
+        "Bulgarian",
+        "Catalan",
+        "Croatian",
+    )
+    Dialog(onDismissRequest = { controller.onKeyDown("translatepickerclose", 0f) }) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(30.dp))
+                .background(if (state.resolvedTheme.name == "DARK") Color(0xFF2B2B2D) else Color(0xFFF1F1F3))
+                .padding(horizontal = 26.dp, vertical = 24.dp),
+        ) {
+            Text(title, color = colors.fg, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Box(
+                modifier = Modifier
+                    .padding(top = 18.dp, bottom = 12.dp)
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(colors.fg2.copy(alpha = 0.25f)),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(560.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (picker == TranslateLanguagePicker.SOURCE) {
+                    TranslateLanguageOption(
+                        label = "Auto",
+                        selected = state.translateSourceLang == null,
+                        keyId = "translatesource:auto",
+                        colors = colors,
+                        controller = controller,
+                    )
+                }
+                priorityLanguages.forEach { lang ->
+                    TranslateLanguageOption(
+                        label = translateLanguageName(lang),
+                        selected = if (picker == TranslateLanguagePicker.SOURCE) {
+                            state.translateSourceLang == lang
+                        } else {
+                            state.translateTargetLang == lang
+                        },
+                        keyId = if (picker == TranslateLanguagePicker.SOURCE) {
+                            "translatesource:${lang.name}"
+                        } else {
+                            "translatetarget:${lang.name}"
+                        },
+                        colors = colors,
+                        controller = controller,
+                    )
+                }
+                DottedLanguageDivider(colors)
+                moreLanguages.forEach { label ->
+                    TranslateLanguageOption(
+                        label = label,
+                        selected = false,
+                        keyId = "translatepickerclose",
+                        colors = colors,
+                        controller = controller,
+                    )
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { controller.onKeyDown("translatepickerclose", 0f) }
+                    .padding(top = 12.dp, bottom = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Cancel", color = colors.fg, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TranslateLanguageOption(
+    label: String,
+    selected: Boolean,
+    keyId: String,
+    colors: KeyboardColors,
+    controller: KeyboardController,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(68.dp)
+            .clickable { controller.onKeyDown(keyId, 0f) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = { controller.onKeyDown(keyId, 0f) },
+            colors = RadioButtonDefaults.colors(
+                selectedColor = colors.accent,
+                unselectedColor = colors.fg2.copy(alpha = 0.7f),
+            ),
+        )
+        Spacer(Modifier.width(22.dp))
+        Text(label, color = colors.fg, fontSize = 24.sp, fontWeight = FontWeight.Normal)
+    }
+}
+
+@Composable
+private fun DottedLanguageDivider(colors: KeyboardColors) {
+    Text(
+        "··················································",
+        color = colors.fg2.copy(alpha = 0.6f),
+        fontSize = 18.sp,
+        maxLines = 1,
+        modifier = Modifier.padding(vertical = 8.dp),
+    )
 }
 
 @Composable
