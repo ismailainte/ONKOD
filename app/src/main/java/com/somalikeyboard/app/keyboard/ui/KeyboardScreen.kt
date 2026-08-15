@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,7 +44,6 @@ import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.Page
 import com.somalikeyboard.app.keyboard.TranslateLanguagePicker
 import com.somalikeyboard.app.keyboard.keyboardColorsFor
-import androidx.compose.ui.window.Dialog
 
 /**
  * The complete keyboard surface: toolbar, active page, home indicator, and the transient
@@ -116,6 +116,9 @@ fun KeyboardScreen(
                 state = state,
                 colors = colors,
                 controller = controller,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
             )
         }
     }
@@ -200,6 +203,7 @@ private fun TranslateLanguagePickerDialog(
     state: KeyboardState,
     colors: KeyboardColors,
     controller: KeyboardController,
+    modifier: Modifier = Modifier,
 ) {
     val title = if (picker == TranslateLanguagePicker.SOURCE) "Source language" else "Target language"
     val priorityLanguages = if (picker == TranslateLanguagePicker.SOURCE) {
@@ -225,74 +229,73 @@ private fun TranslateLanguagePickerDialog(
         "Catalan",
         "Croatian",
     )
-    Dialog(onDismissRequest = { controller.onKeyDown("translatepickerclose", 0f) }) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(max = 390.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(if (state.resolvedTheme.name == "DARK") Color(0xFF2B2B2D) else Color(0xFFF1F1F3))
+            .padding(horizontal = 22.dp, vertical = 18.dp),
+    ) {
+        Text(title, color = colors.fg, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Box(
+            modifier = Modifier
+                .padding(top = 14.dp, bottom = 8.dp)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(colors.fg2.copy(alpha = 0.25f)),
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
-                .background(if (state.resolvedTheme.name == "DARK") Color(0xFF2B2B2D) else Color(0xFFF1F1F3))
-                .padding(horizontal = 26.dp, vertical = 24.dp),
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
         ) {
-            Text(title, color = colors.fg, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Box(
-                modifier = Modifier
-                    .padding(top = 18.dp, bottom = 12.dp)
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(colors.fg2.copy(alpha = 0.25f)),
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(560.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                if (picker == TranslateLanguagePicker.SOURCE) {
-                    TranslateLanguageOption(
-                        label = "Auto",
-                        selected = state.translateSourceLang == null,
-                        keyId = "translatesource:auto",
-                        colors = colors,
-                        controller = controller,
-                    )
-                }
-                priorityLanguages.forEach { lang ->
-                    TranslateLanguageOption(
-                        label = translateLanguageName(lang),
-                        selected = if (picker == TranslateLanguagePicker.SOURCE) {
-                            state.translateSourceLang == lang
-                        } else {
-                            state.translateTargetLang == lang
-                        },
-                        keyId = if (picker == TranslateLanguagePicker.SOURCE) {
-                            "translatesource:${lang.name}"
-                        } else {
-                            "translatetarget:${lang.name}"
-                        },
-                        colors = colors,
-                        controller = controller,
-                    )
-                }
-                DottedLanguageDivider(colors)
-                moreLanguages.forEach { label ->
-                    TranslateLanguageOption(
-                        label = label,
-                        selected = false,
-                        keyId = "translatepickerclose",
-                        colors = colors,
-                        controller = controller,
-                    )
-                }
+            if (picker == TranslateLanguagePicker.SOURCE) {
+                TranslateLanguageOption(
+                    label = "Auto",
+                    selected = state.translateSourceLang == null,
+                    keyId = "translatesource:auto",
+                    colors = colors,
+                    controller = controller,
+                )
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { controller.onKeyDown("translatepickerclose", 0f) }
-                    .padding(top = 12.dp, bottom = 2.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("Cancel", color = colors.fg, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            priorityLanguages.forEach { lang ->
+                TranslateLanguageOption(
+                    label = translateLanguageName(lang),
+                    selected = if (picker == TranslateLanguagePicker.SOURCE) {
+                        state.translateSourceLang == lang
+                    } else {
+                        state.translateTargetLang == lang
+                    },
+                    keyId = if (picker == TranslateLanguagePicker.SOURCE) {
+                        "translatesource:${lang.name}"
+                    } else {
+                        "translatetarget:${lang.name}"
+                    },
+                    colors = colors,
+                    controller = controller,
+                )
             }
+            DottedLanguageDivider(colors)
+            moreLanguages.forEach { label ->
+                TranslateLanguageOption(
+                    label = label,
+                    selected = false,
+                    keyId = "translatepickerclose",
+                    colors = colors,
+                    controller = controller,
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { controller.onKeyDown("translatepickerclose", 0f) }
+                .padding(top = 10.dp, bottom = 2.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("Cancel", color = colors.fg, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -308,7 +311,7 @@ private fun TranslateLanguageOption(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(58.dp)
             .clickable { controller.onKeyDown(keyId, 0f) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
