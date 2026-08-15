@@ -542,7 +542,7 @@ private fun TextShortcutsSettings(
             ) {
                 Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
             }
-            Text("Text shortcuts", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Text shortcuts", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
             Box(
                 Modifier
                     .size(46.dp)
@@ -562,7 +562,7 @@ private fun TextShortcutsSettings(
             }
         }
         Text(
-            "Create shortcuts for frequently used phrases.\nType a shortcut to see it as a text suggestion. For example, you could set “example@samsung.com” to be suggested whenever you type “email.”",
+            "Create shortcuts for frequently used phrases.\nType a shortcut to see it as a text suggestion. For example, you could set “example@goobolabs.com” to be suggested whenever you type “email.”",
             color = Color(0xFFE5E5EA),
             fontSize = 18.sp,
             lineHeight = 27.sp,
