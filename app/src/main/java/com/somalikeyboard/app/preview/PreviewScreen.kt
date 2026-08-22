@@ -385,10 +385,12 @@ private fun LanguageSettings(
         }
         Text("Style and layout", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
-            SwitchSettingsRow(
-                title = "Keyboard toolbar",
-                checked = keyboardToolbar,
-                onCheckedChange = { keyboardToolbar = it },
+            SettingsRow("Custom symbols", "")
+            SettingsDivider()
+            SettingsRow(
+                title = "Font size",
+                subtitle = fontSizeLabel(state.keyFontScale),
+                onClick = { showFontSizePage = true },
             )
             SettingsDivider()
             SwitchSettingsRow(
@@ -396,6 +398,22 @@ private fun LanguageSettings(
                 checked = highContrastKeyboard,
                 onCheckedChange = { highContrastKeyboard = it },
             )
+            SettingsDivider()
+            SwitchSettingsRow(
+                title = "Keyboard toolbar",
+                checked = keyboardToolbar,
+                onCheckedChange = { keyboardToolbar = it },
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = "Layout",
+                subtitle = "",
+                onClick = { showLayoutPage = true },
+            )
+            SettingsDivider()
+            SettingsRow("Mode", "Standard keyboard, Standard keyboard")
+            SettingsDivider()
+            SettingsRow("Size and transparency", "")
             SettingsDivider()
             SettingsRow(
                 title = "Theme",
@@ -411,24 +429,6 @@ private fun LanguageSettings(
                     },
                 )
             }
-            SettingsDivider()
-            SettingsRow("Mode", "Standard keyboard, Standard keyboard")
-            SettingsDivider()
-            SettingsRow("Size and transparency", "")
-            SettingsDivider()
-            SettingsRow(
-                title = "Layout",
-                subtitle = "",
-                onClick = { showLayoutPage = true },
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = "Font size",
-                subtitle = fontSizeLabel(state.keyFontScale),
-                onClick = { showFontSizePage = true },
-            )
-            SettingsDivider()
-            SettingsRow("Custom symbols", "")
         }
         SettingsCard {
             SettingsRow(
