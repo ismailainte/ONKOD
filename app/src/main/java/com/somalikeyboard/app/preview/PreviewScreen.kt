@@ -294,6 +294,12 @@ private fun LanguageSettings(
                 },
             )
             SettingsDivider()
+            SettingsRow(
+                title = "Typing history",
+                subtitle = "Suggest words you typed before",
+                trailing = "On",
+            )
+            SettingsDivider()
             SettingsRow("Auto replace", languageSummary)
             SettingsDivider()
             SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
