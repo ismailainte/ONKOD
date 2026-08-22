@@ -135,6 +135,7 @@ fun PreviewScreen() {
         state.autoCapitalise = settings.autoCapitalise
         state.autoSpacing = settings.autoSpacing
         state.predictiveText = settings.predictiveText
+        state.typingHistoryEnabled = settings.typingHistoryEnabled
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
@@ -172,6 +173,7 @@ fun PreviewScreen() {
     LaunchedEffect(state.autoCapitalise) { settings.autoCapitalise = state.autoCapitalise }
     LaunchedEffect(state.autoSpacing) { settings.autoSpacing = state.autoSpacing }
     LaunchedEffect(state.predictiveText) { settings.predictiveText = state.predictiveText }
+    LaunchedEffect(state.typingHistoryEnabled) { settings.typingHistoryEnabled = state.typingHistoryEnabled }
     LaunchedEffect(state.doubleTapPeriod) { settings.doubleTapPeriod = state.doubleTapPeriod }
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
     LaunchedEffect(state.suggestEmojis) { settings.suggestEmojis = state.suggestEmojis }
@@ -294,10 +296,14 @@ private fun LanguageSettings(
                 },
             )
             SettingsDivider()
-            SettingsRow(
+            SwitchSettingsRow(
                 title = "Typing history",
                 subtitle = "Suggest words you typed before",
-                trailing = "On",
+                checked = state.typingHistoryEnabled,
+                onCheckedChange = {
+                    state.typingHistoryEnabled = it
+                    controller.refreshTypingSuggestions()
+                },
             )
             SettingsDivider()
             SwitchSettingsRow(
@@ -420,6 +426,7 @@ private fun LanguageSettings(
                     state.autoCapitalise = true
                     state.autoSpacing = true
                     state.predictiveText = true
+                    state.typingHistoryEnabled = true
                     state.doubleTapPeriod = true
                     state.multilanguagePrediction = true
                     state.suggestEmojis = true

@@ -617,6 +617,7 @@ class KeyboardController(
     }
 
     private fun rememberTypingHistory(rawWord: String) {
+        if (!state.typingHistoryEnabled) return
         val word = rawWord.trim().trim { it in "\"'“”‘’()[]{}<>.,!?؛;:،" }
         if (word.length < 2) return
         if (!word.any { it.isLetter() }) return
@@ -723,13 +724,17 @@ class KeyboardController(
         state.predictionSuggestions.clear()
         state.emojiSuggestions.clear()
         if (state.predictiveText && token.isNotEmpty()) {
-            val historySuggestions = typingHistorySuggestionsFor(
-                token = token,
-                history = state.typingHistory,
-                lang = state.lang,
-                selectedLanguages = state.selectedLanguages,
-                multilingual = state.multilanguagePrediction,
-            )
+            val historySuggestions = if (state.typingHistoryEnabled) {
+                typingHistorySuggestionsFor(
+                    token = token,
+                    history = state.typingHistory,
+                    lang = state.lang,
+                    selectedLanguages = state.selectedLanguages,
+                    multilingual = state.multilanguagePrediction,
+                )
+            } else {
+                emptyList()
+            }
             val staticSuggestions = predictionSuggestionsFor(
                 token = token,
                 lang = state.lang,

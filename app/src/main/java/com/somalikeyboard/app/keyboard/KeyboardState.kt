@@ -171,6 +171,7 @@ class KeyboardState {
     var autoCapitalise by mutableStateOf(true)
     var autoSpacing by mutableStateOf(true)
     var predictiveText by mutableStateOf(true)
+    var typingHistoryEnabled by mutableStateOf(true)
     var doubleTapPeriod by mutableStateOf(true)
     var multilanguagePrediction by mutableStateOf(true)
     var suggestEmojis by mutableStateOf(true)

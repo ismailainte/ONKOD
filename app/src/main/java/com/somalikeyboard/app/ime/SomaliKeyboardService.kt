@@ -155,6 +155,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.autoCapitalise = settings.autoCapitalise
         state.autoSpacing = settings.autoSpacing
         state.predictiveText = settings.predictiveText
+        state.typingHistoryEnabled = settings.typingHistoryEnabled
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis

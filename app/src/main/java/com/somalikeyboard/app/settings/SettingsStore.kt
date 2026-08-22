@@ -31,6 +31,7 @@ private const val KEY_CLIPBOARD_RESET_AT = "clipboard_reset_at"
 private const val KEY_AUTO_CAPITALISE = "auto_capitalise"
 private const val KEY_AUTO_SPACING = "auto_spacing"
 private const val KEY_PREDICTIVE_TEXT = "predictive_text"
+private const val KEY_TYPING_HISTORY_ENABLED = "typing_history_enabled"
 private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
 private const val KEY_MULTILANGUAGE_PREDICTION = "multilanguage_prediction"
 private const val KEY_SUGGEST_EMOJIS = "suggest_emojis"
@@ -116,6 +117,10 @@ class SettingsStore(context: Context) {
     var predictiveText: Boolean
         get() = prefs.getBoolean(KEY_PREDICTIVE_TEXT, true)
         set(value) = prefs.edit().putBoolean(KEY_PREDICTIVE_TEXT, value).apply()
+
+    var typingHistoryEnabled: Boolean
+        get() = prefs.getBoolean(KEY_TYPING_HISTORY_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_TYPING_HISTORY_ENABLED, value).apply()
 
     var doubleTapPeriod: Boolean
         get() = prefs.getBoolean(KEY_DOUBLE_TAP_PERIOD, true)
