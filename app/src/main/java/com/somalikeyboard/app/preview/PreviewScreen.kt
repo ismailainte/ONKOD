@@ -4,6 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -220,6 +221,25 @@ private fun LanguageSettings(
     var suggestStickers by remember { mutableStateOf(true) }
     var keyboardToolbar by remember { mutableStateOf(true) }
     var highContrastKeyboard by remember { mutableStateOf(false) }
+    BackHandler(
+        enabled = showLayoutPage ||
+            showFontSizePage ||
+            showAbout ||
+            showTextShortcuts ||
+            showManageLanguages ||
+            showLanguageTypes ||
+            showMoreTypingOptions,
+    ) {
+        when {
+            showLayoutPage -> showLayoutPage = false
+            showFontSizePage -> showFontSizePage = false
+            showAbout -> showAbout = false
+            showTextShortcuts -> showTextShortcuts = false
+            showManageLanguages -> showManageLanguages = false
+            showLanguageTypes -> showLanguageTypes = false
+            showMoreTypingOptions -> showMoreTypingOptions = false
+        }
+    }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -772,6 +792,7 @@ private fun LanguagesAndTypesPage(
     var selectedLayoutLanguage by remember { mutableStateOf<Lang?>(null) }
 
     selectedLayoutLanguage?.let { lang ->
+        BackHandler { selectedLayoutLanguage = null }
         LanguageLayoutPage(
             lang = lang,
             state = state,
@@ -779,6 +800,10 @@ private fun LanguagesAndTypesPage(
             onBack = { selectedLayoutLanguage = null },
         )
         return
+    }
+    BackHandler(enabled = showSwitchingPopup || showNumberSymbolsPopup) {
+        showSwitchingPopup = false
+        showNumberSymbolsPopup = false
     }
 
     SettingsHeader(title = "Languages and types", onBack = onBack, showMore = true)
