@@ -217,6 +217,9 @@ private fun LanguageSettings(
     var showLayoutPage by remember { mutableStateOf(false) }
     var showFontSizePage by remember { mutableStateOf(false) }
     var showThemePopup by remember { mutableStateOf(false) }
+    var suggestStickers by remember { mutableStateOf(true) }
+    var keyboardToolbar by remember { mutableStateOf(true) }
+    var highContrastKeyboard by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -286,12 +289,12 @@ private fun LanguageSettings(
         }
         Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
-            SettingsRow(
+            SwitchSettingsRow(
                 title = "Predictive text",
                 subtitle = languageSummary,
-                trailing = if (state.predictiveText) "On" else "Off",
-                onClick = {
-                    state.predictiveText = !state.predictiveText
+                checked = state.predictiveText,
+                onCheckedChange = {
+                    state.predictiveText = it
                     controller.refreshTypingSuggestions()
                 },
             )
@@ -316,17 +319,22 @@ private fun LanguageSettings(
             SettingsDivider()
             SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
             SettingsDivider()
-            SettingsRow(
+            SwitchSettingsRow(
                 title = "Suggest emojis",
                 subtitle = state.selectedLanguages.joinToString(", ") { it.label },
-                trailing = if (state.suggestEmojis) "On" else "Off",
-                onClick = {
-                    state.suggestEmojis = !state.suggestEmojis
+                checked = state.suggestEmojis,
+                onCheckedChange = {
+                    state.suggestEmojis = it
                     controller.refreshTypingSuggestions()
                 },
             )
             SettingsDivider()
-            SettingsRow("Suggest stickers", "Emoji pairs, Galaxy Avatar, Preloaded and downloaded stickers", trailing = "On")
+            SwitchSettingsRow(
+                title = "Suggest stickers",
+                subtitle = "Emoji pairs, Galaxy Avatar, Preloaded and downloaded stickers",
+                checked = suggestStickers,
+                onCheckedChange = { suggestStickers = it },
+            )
             SettingsDivider()
             SettingsRow(
                 title = "Text shortcuts",
@@ -357,9 +365,17 @@ private fun LanguageSettings(
         }
         Text("Style and layout", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
-            SettingsRow("Keyboard toolbar", "", trailing = "On")
+            SwitchSettingsRow(
+                title = "Keyboard toolbar",
+                checked = keyboardToolbar,
+                onCheckedChange = { keyboardToolbar = it },
+            )
             SettingsDivider()
-            SettingsRow("High contrast keyboard", "", trailing = "Off")
+            SwitchSettingsRow(
+                title = "High contrast keyboard",
+                checked = highContrastKeyboard,
+                onCheckedChange = { highContrastKeyboard = it },
+            )
             SettingsDivider()
             SettingsRow(
                 title = "Theme",
