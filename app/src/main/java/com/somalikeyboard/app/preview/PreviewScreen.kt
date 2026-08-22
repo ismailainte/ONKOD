@@ -309,6 +309,22 @@ private fun LanguageSettings(
         }
         Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
+            SettingsRow("Auto replace", languageSummary)
+            SettingsDivider()
+            SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
+            SettingsDivider()
+            SettingsRow(
+                title = "Keyboard Settings",
+                subtitle = "Enable Onkod Keyboard in system settings",
+                onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = "More typing options",
+                subtitle = "",
+                onClick = { showMoreTypingOptions = true },
+            )
+            SettingsDivider()
             SwitchSettingsRow(
                 title = "Predictive text",
                 subtitle = languageSummary,
@@ -320,24 +336,10 @@ private fun LanguageSettings(
             )
             SettingsDivider()
             SwitchSettingsRow(
-                title = "Typing history",
-                subtitle = "Suggest words you typed before",
-                checked = state.typingHistoryEnabled,
-                onCheckedChange = {
-                    state.typingHistoryEnabled = it
-                    controller.refreshTypingSuggestions()
-                },
-            )
-            SettingsDivider()
-            SwitchSettingsRow(
                 title = "Save screenshots to clipboard",
                 checked = state.saveScreenshotsToClipboard,
                 onCheckedChange = { state.saveScreenshotsToClipboard = it },
             )
-            SettingsDivider()
-            SettingsRow("Auto replace", languageSummary)
-            SettingsDivider()
-            SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
             SettingsDivider()
             SwitchSettingsRow(
                 title = "Suggest emojis",
@@ -357,29 +359,27 @@ private fun LanguageSettings(
             )
             SettingsDivider()
             SettingsRow(
-                title = "Text shortcuts",
-                subtitle = "Create shortcuts for frequently used phrases",
-                onClick = { showTextShortcuts = true },
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = "More typing options",
-                subtitle = "",
-                onClick = { showMoreTypingOptions = true },
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = "Keyboard Settings",
-                subtitle = "Enable Onkod Keyboard in system settings",
-                onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
-            )
-            SettingsDivider()
-            SettingsRow(
                 title = "Switch Keyboard",
                 subtitle = "Choose Onkod Keyboard from the input method picker",
                 onClick = {
                     val imm = context.getSystemService(InputMethodManager::class.java)
                     imm?.showInputMethodPicker()
+                },
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = "Text shortcuts",
+                subtitle = "Create shortcuts for frequently used phrases",
+                onClick = { showTextShortcuts = true },
+            )
+            SettingsDivider()
+            SwitchSettingsRow(
+                title = "Typing history",
+                subtitle = "Suggest words you typed before",
+                checked = state.typingHistoryEnabled,
+                onCheckedChange = {
+                    state.typingHistoryEnabled = it
+                    controller.refreshTypingSuggestions()
                 },
             )
         }
