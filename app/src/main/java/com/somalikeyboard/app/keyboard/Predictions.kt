@@ -75,6 +75,30 @@ fun predictionSuggestionsFor(
         .toList()
 }
 
+fun typingHistorySuggestionsFor(
+    token: String,
+    history: List<TypingHistoryItem>,
+    lang: Lang,
+    selectedLanguages: List<Lang>,
+    multilingual: Boolean,
+    maxSuggestions: Int = 3,
+): List<String> {
+    val cleanToken = token.trim()
+    if (cleanToken.length < 2) return emptyList()
+    val languages = if (multilingual) (listOf(lang) + selectedLanguages).distinct() else listOf(lang)
+    return history
+        .asSequence()
+        .filter { item -> item.lang in languages }
+        .sortedWith(compareByDescending<TypingHistoryItem> { it.lastUsedAt }.thenByDescending { it.uses })
+        .map { item -> item.text }
+        .distinctBy { item -> item.lowercase(Locale.ROOT) }
+        .filter { candidate -> candidate.length > cleanToken.length }
+        .filter { candidate -> candidate.startsWith(cleanToken, ignoreCase = true) }
+        .map { candidate -> candidate.matchCaseOf(cleanToken) }
+        .take(maxSuggestions)
+        .toList()
+}
+
 private val emojiKeywords: Map<String, List<String>> = mapOf(
     "happy" to listOf("😊", "😄"), "farax" to listOf("😊"), "farxad" to listOf("😊"), "smile" to listOf("😊"),
     "laugh" to listOf("😂", "🤣"), "haha" to listOf("😂"), "lol" to listOf("😂"), "qosol" to listOf("😂"),

@@ -1,6 +1,7 @@
 package com.somalikeyboard.app.keyboard
 
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
+import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -16,6 +17,7 @@ private const val SPACE_SWIPE_THRESHOLD_PX = 26f
 private const val BACKSPACE_REPEAT_DELAY_MS = 380L
 private const val BACKSPACE_REPEAT_INTERVAL_MS = 55L
 private const val MAX_RECENT_EMOJIS = 48
+private const val MAX_TYPING_HISTORY = 240
 private val SYMBOL_VARIANTS = mapOf(
     "$" to listOf("$", "€", "£", "¥", "₩", "₺", "₽", "₹", "₦", "₱", "₫", "฿", "₴", "₪", "₡", "₲", "₵", "₸", "¤"),
     "%" to listOf("%", "‰", "‱"),
@@ -190,6 +192,7 @@ class KeyboardController(
     private val clipboardSaver: ((List<ClipItem>) -> Unit)? = null,
     private val usedRecommendationSaver: ((List<String>) -> Unit)? = null,
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
+    private val typingHistorySaver: ((List<TypingHistoryItem>) -> Unit)? = null,
     private val languageSaver: ((Lang) -> Unit)? = null,
     private val selectedLanguagesSaver: ((List<Lang>) -> Unit)? = null,
     private val languageSwitchMethodSaver: ((LanguageSwitchMethod) -> Unit)? = null,
@@ -537,7 +540,9 @@ class KeyboardController(
             }
             return
         }
-        expandTextShortcut()
+        val tokenBeforeBoundary = currentTextShortcutToken()
+        val expandedShortcut = expandTextShortcut()
+        if (!expandedShortcut) rememberTypingHistory(tokenBeforeBoundary)
         if (id == "enter") {
             target.enter(state.resolvedEnterMode)
             state.charCount = target.length
@@ -607,7 +612,32 @@ class KeyboardController(
         state.predictionSuggestions.clear()
         state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
+        rememberTypingHistory(prediction)
         syncAutoCapitaliseShift()
+    }
+
+    private fun rememberTypingHistory(rawWord: String) {
+        val word = rawWord.trim().trim { it in "\"'“”‘’()[]{}<>.,!?؛;:،" }
+        if (word.length < 2) return
+        if (!word.any { it.isLetter() }) return
+        if (word.any { it.isDigit() }) return
+        val normalized = word.lowercase(Locale.ROOT)
+        val existing = state.typingHistory.firstOrNull {
+            it.lang == state.lang && it.text.lowercase(Locale.ROOT) == normalized
+        }
+        val updated = if (existing == null) {
+            TypingHistoryItem(text = word, lang = state.lang)
+        } else {
+            existing.copy(text = word, lastUsedAt = System.currentTimeMillis(), uses = existing.uses + 1)
+        }
+        val next = state.typingHistory
+            .filterNot { it.lang == state.lang && it.text.lowercase(Locale.ROOT) == normalized }
+            .toMutableList()
+        next.add(0, updated)
+        val trimmed = next.take(MAX_TYPING_HISTORY)
+        state.typingHistory.clear()
+        state.typingHistory.addAll(trimmed)
+        typingHistorySaver?.invoke(trimmed)
     }
 
     private fun acceptEmojiSuggestion(emoji: String) {
@@ -693,13 +723,23 @@ class KeyboardController(
         state.predictionSuggestions.clear()
         state.emojiSuggestions.clear()
         if (state.predictiveText && token.isNotEmpty()) {
+            val historySuggestions = typingHistorySuggestionsFor(
+                token = token,
+                history = state.typingHistory,
+                lang = state.lang,
+                selectedLanguages = state.selectedLanguages,
+                multilingual = state.multilanguagePrediction,
+            )
+            val staticSuggestions = predictionSuggestionsFor(
+                token = token,
+                lang = state.lang,
+                selectedLanguages = state.selectedLanguages,
+                multilingual = state.multilanguagePrediction,
+            )
             state.predictionSuggestions.addAll(
-                predictionSuggestionsFor(
-                    token = token,
-                    lang = state.lang,
-                    selectedLanguages = state.selectedLanguages,
-                    multilingual = state.multilanguagePrediction,
-                ),
+                (historySuggestions + staticSuggestions)
+                    .distinctBy { it.lowercase(Locale.ROOT) }
+                    .take(3),
             )
         }
         if (state.suggestEmojis && token.isNotEmpty()) {

@@ -10,6 +10,7 @@ import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.TextShortcut
 import com.somalikeyboard.app.keyboard.ThemeMode
+import com.somalikeyboard.app.keyboard.TypingHistoryItem
 import java.io.File
 
 private const val PREFS_NAME = "somali_keyboard_settings"
@@ -20,6 +21,7 @@ private const val KEY_RECENT_EMOJIS = "recent_emojis"
 private const val KEY_CLIPS = "clips"
 private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
 private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
+private const val KEY_TYPING_HISTORY = "typing_history"
 private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
 private const val KEY_LANGUAGE_SWITCH_METHOD = "language_switch_method"
@@ -199,6 +201,33 @@ class SettingsStore(context: Context) {
             "${item.id}\t${encode(item.shortcut)}\t${encode(item.phrase)}"
         }
         prefs.edit().putString(KEY_TEXT_SHORTCUTS, encoded).apply()
+    }
+
+    fun typingHistory(): List<TypingHistoryItem> =
+        prefs.getString(KEY_TYPING_HISTORY, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { line ->
+                val parts = line.split('\t')
+                if (parts.size != 4) return@mapNotNull null
+                val text = decode(parts[0]).orEmpty()
+                if (text.isBlank()) return@mapNotNull null
+                TypingHistoryItem(
+                    text = text,
+                    lang = Lang.fromName(parts[1]),
+                    lastUsedAt = parts[2].toLongOrNull() ?: 0L,
+                    uses = parts[3].toIntOrNull()?.coerceAtLeast(1) ?: 1,
+                )
+            }
+            .toList()
+
+    fun setTypingHistory(history: List<TypingHistoryItem>) {
+        val encoded = history
+            .filter { it.text.isNotBlank() }
+            .take(240)
+            .joinToString("\n") { item ->
+                "${encode(item.text)}\t${item.lang.name}\t${item.lastUsedAt}\t${item.uses.coerceAtLeast(1)}"
+            }
+        prefs.edit().putString(KEY_TYPING_HISTORY, encoded).apply()
     }
 
     fun clips(): List<ClipItem> =

@@ -129,6 +129,13 @@ data class TextShortcut(
     val phrase: String,
 )
 
+data class TypingHistoryItem(
+    val text: String,
+    val lang: Lang,
+    val lastUsedAt: Long = System.currentTimeMillis(),
+    val uses: Int = 1,
+)
+
 /**
  * Mirrors the `state` object of the original design's Component class
  * (Somali Keyboard.dc.html) so the interaction logic can be ported 1:1.
@@ -151,6 +158,7 @@ class KeyboardState {
     val preferredEmojiVariants = mutableStateMapOf<String, String>()
     val recentEmojis = mutableStateListOf<String>()
     val textShortcuts = mutableStateListOf<TextShortcut>()
+    val typingHistory = mutableStateListOf<TypingHistoryItem>()
     var textShortcutToken by mutableStateOf("")
     var systemDark by mutableStateOf(true)
     var themeOverride by mutableStateOf<ThemeMode?>(null)
