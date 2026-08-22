@@ -300,6 +300,12 @@ private fun LanguageSettings(
                 trailing = "On",
             )
             SettingsDivider()
+            SwitchSettingsRow(
+                title = "Save screenshots to clipboard",
+                checked = state.saveScreenshotsToClipboard,
+                onCheckedChange = { state.saveScreenshotsToClipboard = it },
+            )
+            SettingsDivider()
             SettingsRow("Auto replace", languageSummary)
             SettingsDivider()
             SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
@@ -487,12 +493,6 @@ private fun LayoutSettingsPage(
             title = "Alternative characters",
             checked = alternativeCharacters,
             onCheckedChange = { alternativeCharacters = it },
-        )
-        SettingsDivider()
-        SwitchSettingsRow(
-            title = "Save screenshots to clipboard",
-            checked = state.saveScreenshotsToClipboard,
-            onCheckedChange = { state.saveScreenshotsToClipboard = it },
         )
     }
     Text(
