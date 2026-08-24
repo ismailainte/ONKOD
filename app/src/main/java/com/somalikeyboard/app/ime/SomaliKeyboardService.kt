@@ -242,6 +242,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         val projection = mutableListOf(
             MediaStore.Images.Media._ID,
             MediaStore.Images.Media.DATE_ADDED,
+            MediaStore.Images.Media.DATE_TAKEN,
             MediaStore.Images.Media.DISPLAY_NAME,
             MediaStore.Images.Media.MIME_TYPE,
         )
@@ -255,6 +256,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             contentResolver.query(uri, projection.toTypedArray(), null, null, sortOrder)?.use { cursor ->
                 val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
                 val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
+                val dateTakenColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_TAKEN)
                 val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
                 val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
                 val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -267,14 +269,16 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                     val relativePath = if (pathColumn >= 0) cursor.getString(pathColumn).orEmpty() else ""
                     if (!isScreenshotImage(displayName, relativePath)) continue
                     val dateAddedMs = (cursor.getLong(dateColumn) * 1000).coerceAtLeast(1L)
-                    if (dateAddedMs <= settings.clipboardResetAt) return@use null
+                    val dateTakenMs = cursor.getLong(dateTakenColumn).coerceAtLeast(0L)
+                    val screenshotTimestamp = maxOf(dateAddedMs, dateTakenMs).coerceAtLeast(1L)
+                    if (screenshotTimestamp <= settings.clipboardResetAt) return@use null
                     val mimeType = cursor.getString(mimeColumn)?.takeIf { it.startsWith("image/") } ?: "image/png"
                     val imageUri = ContentUris.withAppendedId(uri, cursor.getLong(idColumn))
                     val imageFile = cacheClipboardImage(imageUri, mimeType) ?: return@use null
                     return@use ClipItem(
                         id = "img_${imageFile.nameWithoutExtension}",
                         text = "Image",
-                        createdAt = dateAddedMs,
+                        createdAt = screenshotTimestamp,
                         imagePath = imageFile.absolutePath,
                         mimeType = mimeType,
                     )
