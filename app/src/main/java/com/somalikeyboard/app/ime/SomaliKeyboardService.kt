@@ -130,6 +130,20 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         controller.syncSystemClipboard()
     }
 
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        target.refreshCount()
+        controller.refreshTypingSuggestions()
+        controller.syncAutoCapitaliseShift()
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applySystemDarkMode(newConfig)

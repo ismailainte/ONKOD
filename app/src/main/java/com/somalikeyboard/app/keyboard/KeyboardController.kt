@@ -209,6 +209,7 @@ class KeyboardController(
     private var spaceLongPressed = false
     private var pendingLongPressKey: String? = null
     private var symbolPopupShownForKey: String? = null
+    private var lastCompletedEmojiToken = ""
 
     private val shortcutBoundaries = setOf("space", "enter", ".", ",", "!", "?", ":", ";")
 
@@ -529,6 +530,7 @@ class KeyboardController(
             state.translateDraft += text
             return
         }
+        lastCompletedEmojiToken = ""
         target.insert(text)
         state.charCount = target.length
         refreshTypingSuggestions()
@@ -548,17 +550,21 @@ class KeyboardController(
         val expandedShortcut = expandTextShortcut()
         if (!expandedShortcut) rememberTypingHistory(tokenBeforeBoundary)
         if (id == "enter") {
+            lastCompletedEmojiToken = ""
             target.enter(state.resolvedEnterMode)
             state.charCount = target.length
             refreshTypingSuggestions()
             syncAutoCapitaliseShift()
         } else if (id == "space" && shouldReplaceDoubleSpaceWithPeriod()) {
+            lastCompletedEmojiToken = ""
             target.replaceBeforeCursor(1, ". ")
             state.charCount = target.length
             refreshTypingSuggestions()
             syncAutoCapitaliseShift()
         } else {
             insert(if (id == "space") " " else id)
+            lastCompletedEmojiToken = if (id == "space") tokenBeforeBoundary else ""
+            refreshTypingSuggestions()
             syncAutoCapitaliseShift()
         }
     }
@@ -658,9 +664,26 @@ class KeyboardController(
     }
 
     private fun acceptEmojiSuggestion(emoji: String) {
-        insertEmoji(emoji)
+        feedback.trigger(state.haptics, state.sound)
+        val token = currentTextShortcutToken()
+        if (token.isNotEmpty()) {
+            target.replaceBeforeCursor(token.length, emoji)
+            state.charCount = target.length
+            rememberRecentEmoji(emoji)
+        } else if (completedEmojiTokenBeforeCursor().isNotEmpty()) {
+            val completedToken = completedEmojiTokenBeforeCursor()
+            target.replaceBeforeCursor(completedToken.length + 1, "$emoji ")
+            state.charCount = target.length
+            rememberRecentEmoji(emoji)
+            lastCompletedEmojiToken = ""
+        } else {
+            insertEmoji(emoji)
+        }
+        state.textShortcutToken = ""
+        state.predictionSuggestions.clear()
         state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
+        syncAutoCapitaliseShift()
     }
 
     fun addTextShortcut(shortcut: String, phrase: String): Boolean {
@@ -737,6 +760,7 @@ class KeyboardController(
     fun refreshTypingSuggestions() {
         suppressInsertedClipSuggestions()
         val token = currentTextShortcutToken()
+        val emojiToken = if (token.isNotEmpty()) token else completedEmojiTokenBeforeCursor()
         state.textShortcutToken = token
         state.predictionSuggestions.clear()
         state.emojiSuggestions.clear()
@@ -765,14 +789,21 @@ class KeyboardController(
                     .take(3),
             )
         }
-        if (state.suggestEmojis && token.isNotEmpty()) {
-            state.emojiSuggestions.addAll(emojiSuggestionsFor(token))
+        if (state.suggestEmojis && emojiToken.isNotEmpty()) {
+            state.emojiSuggestions.addAll(emojiSuggestionsFor(emojiToken))
         }
     }
 
     private fun currentTextShortcutToken(): String {
         val before = target.textBeforeCursor(96)
         return before.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
+    }
+
+    private fun completedEmojiTokenBeforeCursor(): String {
+        val token = lastCompletedEmojiToken
+        if (token.isEmpty()) return ""
+        val before = target.textBeforeCursor(token.length + 1)
+        return if (before == "$token ") token else ""
     }
 
     private fun predictionSuggestionKey(prediction: String): String =
