@@ -22,6 +22,7 @@ private const val KEY_CLIPS = "clips"
 private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
 private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 private const val KEY_TYPING_HISTORY = "typing_history"
+private const val KEY_USED_PREDICTION_SUGGESTIONS = "used_prediction_suggestions"
 private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
 private const val KEY_LANGUAGE_SWITCH_METHOD = "language_switch_method"
@@ -233,6 +234,23 @@ class SettingsStore(context: Context) {
                 "${encode(item.text)}\t${item.lang.name}\t${item.lastUsedAt}\t${item.uses.coerceAtLeast(1)}"
             }
         prefs.edit().putString(KEY_TYPING_HISTORY, encoded).apply()
+    }
+
+    fun usedPredictionSuggestions(): List<String> =
+        prefs.getString(KEY_USED_PREDICTION_SUGGESTIONS, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { decode(it) }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .toList()
+
+    fun setUsedPredictionSuggestions(suggestions: List<String>) {
+        val encoded = suggestions
+            .filter { it.isNotBlank() }
+            .distinct()
+            .take(400)
+            .joinToString("\n") { encode(it) }
+        prefs.edit().putString(KEY_USED_PREDICTION_SUGGESTIONS, encoded).apply()
     }
 
     fun clips(): List<ClipItem> =

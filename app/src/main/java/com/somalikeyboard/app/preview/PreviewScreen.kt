@@ -118,6 +118,7 @@ fun PreviewScreen() {
             usedRecommendationSaver = settings::setUsedRecommendationClipIds,
             textShortcutsSaver = settings::setTextShortcuts,
             typingHistorySaver = settings::setTypingHistory,
+            usedPredictionSuggestionSaver = settings::setUsedPredictionSuggestions,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
             languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
@@ -163,6 +164,8 @@ fun PreviewScreen() {
         state.textShortcuts.addAll(settings.textShortcuts())
         state.typingHistory.clear()
         state.typingHistory.addAll(settings.typingHistory())
+        state.usedPredictionSuggestions.clear()
+        state.usedPredictionSuggestions.addAll(settings.usedPredictionSuggestions())
         state.usedRecommendationClipIds.clear()
         state.usedRecommendationClipIds.addAll(settings.usedRecommendationClipIds())
         state.clips.clear()
@@ -451,6 +454,7 @@ private fun LanguageSettings(
                     state.preferredEmojiVariants.clear()
                     state.recentEmojis.clear()
                     state.textShortcuts.clear()
+                    state.usedPredictionSuggestions.clear()
                     state.textShortcutToken = ""
                     state.predictionSuggestions.clear()
                     state.emojiSuggestions.clear()

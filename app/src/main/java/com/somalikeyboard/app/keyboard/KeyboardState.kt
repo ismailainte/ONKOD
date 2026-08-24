@@ -159,6 +159,7 @@ class KeyboardState {
     val recentEmojis = mutableStateListOf<String>()
     val textShortcuts = mutableStateListOf<TextShortcut>()
     val typingHistory = mutableStateListOf<TypingHistoryItem>()
+    val usedPredictionSuggestions = mutableStateListOf<String>()
     var textShortcutToken by mutableStateOf("")
     var systemDark by mutableStateOf(true)
     var themeOverride by mutableStateOf<ThemeMode?>(null)

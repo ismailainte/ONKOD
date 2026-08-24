@@ -89,6 +89,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             usedRecommendationSaver = settings::setUsedRecommendationClipIds,
             textShortcutsSaver = settings::setTextShortcuts,
             typingHistorySaver = settings::setTypingHistory,
+            usedPredictionSuggestionSaver = settings::setUsedPredictionSuggestions,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
             languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
@@ -182,6 +183,8 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.textShortcuts.addAll(settings.textShortcuts())
         state.typingHistory.clear()
         state.typingHistory.addAll(settings.typingHistory())
+        state.usedPredictionSuggestions.clear()
+        state.usedPredictionSuggestions.addAll(settings.usedPredictionSuggestions())
         state.usedRecommendationClipIds.clear()
         state.usedRecommendationClipIds.addAll(settings.usedRecommendationClipIds())
         state.clips.clear()

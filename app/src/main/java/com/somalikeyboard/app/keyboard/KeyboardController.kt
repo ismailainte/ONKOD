@@ -193,6 +193,7 @@ class KeyboardController(
     private val usedRecommendationSaver: ((List<String>) -> Unit)? = null,
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
     private val typingHistorySaver: ((List<TypingHistoryItem>) -> Unit)? = null,
+    private val usedPredictionSuggestionSaver: ((List<String>) -> Unit)? = null,
     private val languageSaver: ((Lang) -> Unit)? = null,
     private val selectedLanguagesSaver: ((List<Lang>) -> Unit)? = null,
     private val languageSwitchMethodSaver: ((LanguageSwitchMethod) -> Unit)? = null,
@@ -613,7 +614,19 @@ class KeyboardController(
         state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
         rememberTypingHistory(prediction)
+        rememberUsedPredictionSuggestion(prediction)
         syncAutoCapitaliseShift()
+    }
+
+    private fun rememberUsedPredictionSuggestion(prediction: String) {
+        val key = predictionSuggestionKey(prediction)
+        if (key.isBlank()) return
+        state.usedPredictionSuggestions.remove(key)
+        state.usedPredictionSuggestions.add(0, key)
+        while (state.usedPredictionSuggestions.size > 400) {
+            state.usedPredictionSuggestions.removeAt(state.usedPredictionSuggestions.lastIndex)
+        }
+        usedPredictionSuggestionSaver?.invoke(state.usedPredictionSuggestions.toList())
     }
 
     private fun rememberTypingHistory(rawWord: String) {
@@ -744,6 +757,7 @@ class KeyboardController(
             state.predictionSuggestions.addAll(
                 (historySuggestions + staticSuggestions)
                     .distinctBy { it.lowercase(Locale.ROOT) }
+                    .filterNot { predictionSuggestionKey(it) in state.usedPredictionSuggestions }
                     .take(3),
             )
         }
@@ -756,6 +770,9 @@ class KeyboardController(
         val before = target.textBeforeCursor(96)
         return before.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
     }
+
+    private fun predictionSuggestionKey(prediction: String): String =
+        "${state.lang.name}:${prediction.trim().lowercase(Locale.ROOT)}"
 
     private fun toggleLayout() {
         val order = layoutCycleForLanguage(state.lang)
