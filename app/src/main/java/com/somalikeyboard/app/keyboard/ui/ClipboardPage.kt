@@ -301,7 +301,7 @@ private fun TiltedPinIcon(tint: Color, modifier: Modifier = Modifier) {
 @Composable
 private fun LineTrashIcon(tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val strokeWidth = size.minDimension * 0.105f
+        val strokeWidth = size.minDimension * 0.13f
         val stroke = Stroke(
             width = strokeWidth,
             cap = StrokeCap.Round,
@@ -309,54 +309,54 @@ private fun LineTrashIcon(tint: Color, modifier: Modifier = Modifier) {
         )
         drawPath(
             path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(size.width * 0.42f, size.height * 0.19f)
-                lineTo(size.width * 0.42f, size.height * 0.12f)
-                lineTo(size.width * 0.58f, size.height * 0.12f)
-                lineTo(size.width * 0.58f, size.height * 0.19f)
+                moveTo(size.width * 0.39f, size.height * 0.20f)
+                lineTo(size.width * 0.39f, size.height * 0.12f)
+                lineTo(size.width * 0.61f, size.height * 0.12f)
+                lineTo(size.width * 0.61f, size.height * 0.20f)
             },
             color = tint,
             style = stroke,
         )
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.28f, size.height * 0.24f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.72f, size.height * 0.24f),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.22f, size.height * 0.24f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.78f, size.height * 0.24f),
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
         drawPath(
             path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(size.width * 0.33f, size.height * 0.32f)
-                lineTo(size.width * 0.37f, size.height * 0.84f)
+                moveTo(size.width * 0.27f, size.height * 0.32f)
+                lineTo(size.width * 0.32f, size.height * 0.83f)
                 quadraticTo(
-                    size.width * 0.37f,
-                    size.height * 0.88f,
-                    size.width * 0.41f,
-                    size.height * 0.88f,
+                    size.width * 0.33f,
+                    size.height * 0.90f,
+                    size.width * 0.40f,
+                    size.height * 0.90f,
                 )
-                lineTo(size.width * 0.59f, size.height * 0.88f)
+                lineTo(size.width * 0.60f, size.height * 0.90f)
                 quadraticTo(
-                    size.width * 0.63f,
-                    size.height * 0.88f,
-                    size.width * 0.63f,
-                    size.height * 0.84f,
+                    size.width * 0.67f,
+                    size.height * 0.90f,
+                    size.width * 0.68f,
+                    size.height * 0.83f,
                 )
-                lineTo(size.width * 0.67f, size.height * 0.32f)
+                lineTo(size.width * 0.73f, size.height * 0.32f)
             },
             color = tint,
             style = stroke,
         )
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.45f, size.height * 0.42f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.45f, size.height * 0.76f),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.43f, size.height * 0.43f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.43f, size.height * 0.76f),
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(size.width * 0.55f, size.height * 0.42f),
-            end = androidx.compose.ui.geometry.Offset(size.width * 0.55f, size.height * 0.76f),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.57f, size.height * 0.43f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.57f, size.height * 0.76f),
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
