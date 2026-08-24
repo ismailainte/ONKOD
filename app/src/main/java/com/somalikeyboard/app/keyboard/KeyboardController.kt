@@ -796,11 +796,11 @@ class KeyboardController(
 
     fun syncSystemClipboard(recommendForSuggestion: Boolean = true): Boolean {
         clipboardImageProvider?.invoke()?.let { imageClip ->
-            return saveClip(imageClip, recommendForSuggestion)
+            return saveClip(imageClip, recommendForSuggestion, updateExistingTimestamp = false)
         }
         val text = clipboardTextProvider?.invoke()?.trim().orEmpty()
         if (text.isEmpty() || text == "Image") return false
-        return saveTextClip(text, recommendForSuggestion)
+        return saveTextClip(text, recommendForSuggestion, updateExistingTimestamp = false)
     }
 
     fun saveExternalClip(
@@ -810,10 +810,15 @@ class KeyboardController(
     ): Boolean = saveClip(clip, recommendForSuggestion, updateExistingTimestamp)
 
     /** Returns true if a new clip was actually appended. */
-    private fun saveTextClip(text: String, recommendForSuggestion: Boolean = true): Boolean {
+    private fun saveTextClip(
+        text: String,
+        recommendForSuggestion: Boolean = true,
+        updateExistingTimestamp: Boolean = true,
+    ): Boolean {
         return saveClip(
             ClipItem("c" + System.currentTimeMillis(), text, createdAt = System.currentTimeMillis()),
             recommendForSuggestion,
+            updateExistingTimestamp,
         )
     }
 
@@ -826,11 +831,6 @@ class KeyboardController(
         val key = clip.contentKey()
         val existingIndex = state.clips.indexOfFirst { it.contentKey() == key }
         val alreadyUsed = key in state.usedRecommendationClipIds
-        if (recommendForSuggestion && !alreadyUsed) {
-            state.usedRecommendationClipIds.remove(key)
-            usedRecommendationSaver?.invoke(state.usedRecommendationClipIds.toList())
-            state.clipboardSuggestionSuppressed = false
-        }
         if (existingIndex >= 0) {
             val existing = state.clips[existingIndex]
             state.clips[existingIndex] = clip.copy(
@@ -839,8 +839,18 @@ class KeyboardController(
                 createdAt = if (updateExistingTimestamp) System.currentTimeMillis() else existing.createdAt,
             )
             normalizeAndSaveClips()
-            if (alreadyUsed) state.clipboardSuggestionSuppressed = true
+            if (recommendForSuggestion) {
+                markRecommendationUsed(state.clips.first { it.id == existing.id })
+                state.clipboardSuggestionSuppressed = true
+            } else if (alreadyUsed) {
+                state.clipboardSuggestionSuppressed = true
+            }
             return true
+        }
+        if (recommendForSuggestion && !alreadyUsed) {
+            state.usedRecommendationClipIds.remove(key)
+            usedRecommendationSaver?.invoke(state.usedRecommendationClipIds.toList())
+            state.clipboardSuggestionSuppressed = false
         }
         state.clips.add(0, clip)
         normalizeAndSaveClips()

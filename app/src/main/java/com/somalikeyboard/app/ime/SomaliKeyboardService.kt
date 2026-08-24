@@ -272,13 +272,14 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                     val dateTakenMs = cursor.getLong(dateTakenColumn).coerceAtLeast(0L)
                     val screenshotTimestamp = maxOf(dateAddedMs, dateTakenMs).coerceAtLeast(1L)
                     if (screenshotTimestamp <= settings.clipboardResetAt) return@use null
+                    val importedAt = maxOf(screenshotTimestamp, System.currentTimeMillis())
                     val mimeType = cursor.getString(mimeColumn)?.takeIf { it.startsWith("image/") } ?: "image/png"
                     val imageUri = ContentUris.withAppendedId(uri, cursor.getLong(idColumn))
                     val imageFile = cacheClipboardImage(imageUri, mimeType) ?: return@use null
                     return@use ClipItem(
                         id = "img_${imageFile.nameWithoutExtension}",
                         text = "Image",
-                        createdAt = screenshotTimestamp,
+                        createdAt = importedAt,
                         imagePath = imageFile.absolutePath,
                         mimeType = mimeType,
                     )
