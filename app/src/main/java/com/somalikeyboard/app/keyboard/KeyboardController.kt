@@ -671,8 +671,7 @@ class KeyboardController(
             state.charCount = target.length
             rememberRecentEmoji(emoji)
         } else if (completedEmojiTokenBeforeCursor().isNotEmpty()) {
-            val completedToken = completedEmojiTokenBeforeCursor()
-            target.replaceBeforeCursor(completedToken.length + 1, "$emoji ")
+            target.insert(emoji)
             state.charCount = target.length
             rememberRecentEmoji(emoji)
             lastCompletedEmojiToken = ""
