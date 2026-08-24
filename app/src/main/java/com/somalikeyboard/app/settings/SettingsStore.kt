@@ -304,16 +304,18 @@ class SettingsStore(context: Context) {
                     else -> null
                 }
             }
+            .filterNot { clipContentKey(it) in deletedClipKeys().toSet() }
             .toList()
 
     fun setClips(clips: List<ClipItem>) {
+        val deletedKeys = deletedClipKeys().toSet()
         val validClips = clips.filter { clip ->
             when {
                 clip.imagePath != null -> File(clip.imagePath).exists()
                 clip.text == "Image" -> false
                 else -> clip.text.isNotBlank()
             }
-        }
+        }.filterNot { clipContentKey(it) in deletedKeys }
         val encoded = validClips.joinToString("\n") { clip ->
             val text = encode(clip.text)
             val imagePath = encode(clip.imagePath.orEmpty())
@@ -324,6 +326,7 @@ class SettingsStore(context: Context) {
     }
 
     fun mergeAndSetClips(clips: List<ClipItem>) {
+        val deletedKeys = deletedClipKeys().toSet()
         val merged = (clips + clips())
             .filter { clip ->
                 when {
@@ -332,7 +335,8 @@ class SettingsStore(context: Context) {
                     else -> clip.text.isNotBlank()
                 }
             }
-            .distinctBy { it.imagePath ?: it.text }
+            .filterNot { clipContentKey(it) in deletedKeys }
+            .distinctBy { clipContentKey(it) }
             .sortedByDescending { it.createdAt }
         setClips(merged)
     }
@@ -359,4 +363,6 @@ class SettingsStore(context: Context) {
 
     private fun decode(value: String): String? =
         runCatching { String(Base64.decode(value, Base64.NO_WRAP), Charsets.UTF_8) }.getOrNull()
+
+    private fun clipContentKey(clip: ClipItem): String = clip.imagePath ?: clip.text
 }

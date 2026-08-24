@@ -47,6 +47,7 @@ fun Toolbar(
             .takeUnless { state.clipboardSuggestionSuppressed }
             .orEmpty()
             .filterNot { it.text == "Image" && it.imagePath == null }
+            .filterNot { (it.imagePath ?: it.text) in state.deletedClipKeys }
             .filterNot { (it.imagePath ?: it.text) in state.usedRecommendationClipIds }
             .maxByOrNull { it.createdAt }
     val predictionSuggestions = state.predictionSuggestions.takeIf {

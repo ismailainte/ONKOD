@@ -339,6 +339,7 @@ class KeyboardController(
             }
             k == "cliplatest" -> {
                 state.clips
+                    .filterNot { it.contentKey() in state.deletedClipKeys }
                     .filterNot { it.contentKey() in state.usedRecommendationClipIds }
                     .maxByOrNull { it.createdAt }
                     ?.let {
@@ -949,7 +950,9 @@ class KeyboardController(
     }
 
     fun normalizeAndSaveClips() {
-        val valid = state.clips.filterNot { it.text == "Image" && it.imagePath == null }
+        val valid = state.clips
+            .filterNot { it.text == "Image" && it.imagePath == null }
+            .filterNot { it.contentKey() in state.deletedClipKeys }
         val pinned = valid
             .filter { it.pinned }
             .sortedByDescending { it.createdAt }
@@ -1103,6 +1106,11 @@ class KeyboardController(
             state.deletedClipKeys.removeAt(state.deletedClipKeys.lastIndex)
         }
         deletedClipSaver?.invoke(state.deletedClipKeys.toList())
+        if (key !in state.usedRecommendationClipIds) {
+            state.usedRecommendationClipIds.add(0, key)
+            usedRecommendationSaver?.invoke(state.usedRecommendationClipIds.toList())
+        }
+        state.clipboardSuggestionSuppressed = true
     }
 
     private fun ClipItem.contentKey(): String =
