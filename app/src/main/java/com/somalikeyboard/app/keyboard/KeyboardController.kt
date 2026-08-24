@@ -732,6 +732,7 @@ class KeyboardController(
     }
 
     fun refreshTypingSuggestions() {
+        suppressInsertedClipSuggestions()
         val token = currentTextShortcutToken()
         state.textShortcutToken = token
         state.predictionSuggestions.clear()
@@ -1005,6 +1006,8 @@ class KeyboardController(
         } else {
             insert(clip.text)
         }
+        markRecommendationUsed(clip)
+        state.clipboardSuggestionSuppressed = true
     }
 
     private fun markRecommendationUsed(clip: ClipItem) {
@@ -1020,6 +1023,30 @@ class KeyboardController(
             state.usedRecommendationClipIds.addAll(normalized)
         }
         usedRecommendationSaver?.invoke(normalized)
+    }
+
+    private fun suppressInsertedClipSuggestions() {
+        val currentText = target.currentText()
+        if (currentText.isBlank()) return
+        var changed = false
+        state.clips
+            .filter { it.imagePath == null }
+            .forEach { clip ->
+                val text = clip.text.trim()
+                if (text.length >= 4 && currentText.contains(text) && clip.contentKey() !in state.usedRecommendationClipIds) {
+                    state.usedRecommendationClipIds.add(0, clip.contentKey())
+                    changed = true
+                }
+            }
+        if (!changed) return
+        val liveKeys = state.clips.map { it.contentKey() }.toSet()
+        val normalized = state.usedRecommendationClipIds
+            .filter { it in liveKeys }
+            .distinct()
+        state.usedRecommendationClipIds.clear()
+        state.usedRecommendationClipIds.addAll(normalized)
+        usedRecommendationSaver?.invoke(normalized)
+        state.clipboardSuggestionSuppressed = true
     }
 
     private fun ClipItem.contentKey(): String =
