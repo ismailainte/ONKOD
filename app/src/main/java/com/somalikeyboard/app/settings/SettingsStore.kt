@@ -20,6 +20,7 @@ private const val KEY_EMOJI_VARIANTS = "emoji_variants"
 private const val KEY_RECENT_EMOJIS = "recent_emojis"
 private const val KEY_CLIPS = "clips"
 private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
+private const val KEY_DELETED_CLIPS = "deleted_clips"
 private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 private const val KEY_TYPING_HISTORY = "typing_history"
 private const val KEY_USED_PREDICTION_SUGGESTIONS = "used_prediction_suggestions"
@@ -187,6 +188,23 @@ class SettingsStore(context: Context) {
 
     fun setUsedRecommendationClipIds(ids: List<String>) {
         prefs.edit().putString(KEY_USED_RECOMMENDATION_CLIPS, ids.joinToString("\n")).apply()
+    }
+
+    fun deletedClipKeys(): List<String> =
+        prefs.getString(KEY_DELETED_CLIPS, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { decode(it) }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .toList()
+
+    fun setDeletedClipKeys(keys: List<String>) {
+        val encoded = keys
+            .filter { it.isNotBlank() }
+            .distinct()
+            .take(400)
+            .joinToString("\n") { encode(it) }
+        prefs.edit().putString(KEY_DELETED_CLIPS, encoded).apply()
     }
 
     fun textShortcuts(): List<TextShortcut> =

@@ -191,6 +191,7 @@ class KeyboardController(
     private val recentEmojiSaver: ((List<String>) -> Unit)? = null,
     private val clipboardSaver: ((List<ClipItem>) -> Unit)? = null,
     private val usedRecommendationSaver: ((List<String>) -> Unit)? = null,
+    private val deletedClipSaver: ((List<String>) -> Unit)? = null,
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
     private val typingHistorySaver: ((List<TypingHistoryItem>) -> Unit)? = null,
     private val usedPredictionSuggestionSaver: ((List<String>) -> Unit)? = null,
@@ -405,9 +406,11 @@ class KeyboardController(
             }
             k.startsWith("clipdelete:") -> {
                 val id = k.removePrefix("clipdelete:")
+                val deletedClip = state.clips.firstOrNull { it.id == id }
                 val removed = state.clips.removeAll { it.id == id }
                 state.selectedClipIds.remove(id)
                 if (removed) {
+                    deletedClip?.let { rememberDeletedClip(it) }
                     normalizeAndSaveClips()
                     showToast("Clip deleted")
                 }
@@ -829,6 +832,7 @@ class KeyboardController(
     ): Boolean {
         if (clip.text == "Image" && clip.imagePath == null) return false
         val key = clip.contentKey()
+        if (key in state.deletedClipKeys) return false
         val existingIndex = state.clips.indexOfFirst { it.contentKey() == key }
         val alreadyUsed = key in state.usedRecommendationClipIds
         if (existingIndex >= 0) {
@@ -887,6 +891,7 @@ class KeyboardController(
             showToast("Select clips first")
             return
         }
+        state.clips.filter { it.id in selected }.forEach { rememberDeletedClip(it) }
         val deleted = state.clips.count { it.id in selected }
         state.clips.removeAll { it.id in selected }
         state.selectedClipIds.clear()
@@ -1057,6 +1062,17 @@ class KeyboardController(
         state.usedRecommendationClipIds.addAll(normalized)
         usedRecommendationSaver?.invoke(normalized)
         state.clipboardSuggestionSuppressed = true
+    }
+
+    private fun rememberDeletedClip(clip: ClipItem) {
+        val key = clip.contentKey()
+        if (key.isBlank()) return
+        state.deletedClipKeys.remove(key)
+        state.deletedClipKeys.add(0, key)
+        while (state.deletedClipKeys.size > 400) {
+            state.deletedClipKeys.removeAt(state.deletedClipKeys.lastIndex)
+        }
+        deletedClipSaver?.invoke(state.deletedClipKeys.toList())
     }
 
     private fun ClipItem.contentKey(): String =

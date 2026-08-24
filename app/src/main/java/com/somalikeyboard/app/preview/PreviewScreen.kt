@@ -116,6 +116,7 @@ fun PreviewScreen() {
             recentEmojiSaver = settings::setRecentEmojis,
             clipboardSaver = settings::mergeAndSetClips,
             usedRecommendationSaver = settings::setUsedRecommendationClipIds,
+            deletedClipSaver = settings::setDeletedClipKeys,
             textShortcutsSaver = settings::setTextShortcuts,
             typingHistorySaver = settings::setTypingHistory,
             usedPredictionSuggestionSaver = settings::setUsedPredictionSuggestions,
@@ -168,6 +169,8 @@ fun PreviewScreen() {
         state.usedPredictionSuggestions.addAll(settings.usedPredictionSuggestions())
         state.usedRecommendationClipIds.clear()
         state.usedRecommendationClipIds.addAll(settings.usedRecommendationClipIds())
+        state.deletedClipKeys.clear()
+        state.deletedClipKeys.addAll(settings.deletedClipKeys())
         state.clips.clear()
         state.clips.addAll(settings.clips())
         controller.normalizeAndSaveClips()
@@ -447,6 +450,7 @@ private fun LanguageSettings(
                     state.clips.clear()
                     state.selectedClipIds.clear()
                     state.usedRecommendationClipIds.clear()
+                    state.deletedClipKeys.clear()
                     state.clipboardSuggestionSuppressed = false
                     state.clipboardManagementMode = false
                     state.clipboardExpanded = false
