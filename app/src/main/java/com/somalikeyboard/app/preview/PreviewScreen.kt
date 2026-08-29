@@ -805,10 +805,43 @@ private fun AboutOnkodPage(
 private fun PrivacyPolicyPage(
     onBack: () -> Unit,
 ) {
-    SettingsHeader(title = "Privacy Policy", onBack = onBack)
+    var showSomali by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(46.dp).clip(CircleShape).clickable(onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
+        }
+        Text(
+            text = if (showSomali) "Siyaasadda Asturnaanta" else "Privacy Policy",
+            color = Color.White,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Normal,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White)
+                .clickable { showSomali = !showSomali }
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = if (showSomali) "So / En" else "En / So",
+                color = Color.Black,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Normal,
+            )
+        }
+    }
     SettingsCard {
         Text(
-            text = ONKOD_PRIVACY_POLICY,
+            text = if (showSomali) ONKOD_PRIVACY_POLICY_SO else ONKOD_PRIVACY_POLICY,
             color = Color.White,
             fontSize = 15.5.sp,
             lineHeight = 22.sp,
@@ -1087,6 +1120,284 @@ Developer: Ismail Ainte
 Email: mail@ismailainte.com
 
 © 2026 Onkod Keyboard. All rights reserved.
+""".trimIndent()
+
+private val ONKOD_PRIVACY_POLICY_SO = """
+Siyaasadda Asturnaanta ee Onkod Keyboard
+
+Taariikhda Dhaqan-galka: 29 Agoosto 2026
+Markii ugu dambeysay ee la cusboonaysiiyey: 29 Agoosto 2026
+
+Onkod Keyboard (“Onkod”, “annaga”, ama “app-ka”) wuxuu muhiimad weyn siinayaa asturnaanta isticmaalaha. Onkod waxaa loo dhisay qaab privacy-first ah, taas oo ka dhigan in hawlaha keyboard-ka, clipboard-ka, saadaasha qoraalka iyo barashada habka qoraalka ay dhammaantood ka dhacaan qalabkaaga gudihiisa.
+
+Onkod ma laha server lagu ururiyo qoraalka aad qorto, mana soo gudbino qoraalkaaga ama xogta clipboard-ka meel ka baxsan qalabkaaga.
+
+1. Xogta aan ururinno
+
+Onkod Keyboard ma ururiyo xog shakhsiyeed oo isticmaalaha ah.
+
+Ma ururinno, ma dirno, mana kaydinno server dibadda ah:
+
+• Qoraalka aad qorto
+• Furayaasha sirta ah (passwords)
+• Farriimaha
+• Waxyaabaha aad raadiso
+• Xogta clipboard-ka
+• Screenshots-ka ku jira clipboard-ka
+• Erayada keyboard-ku kaa barto
+• Habka aad wax u qorto
+• Contacts-kaaga
+• Sawirradaada
+• Faylashaada
+• Goobta aad joogto
+• Aqoonsiga qalabka ee raadraaca loo adeegsado
+• Advertising ID
+• Dhaqdhaqaaqaaga internetka
+
+Onkod sidoo kale ma laha user account ama cloud profile lagu kaydiyo xogta isticmaalaha.
+
+2. Qoraalka aad qorto
+
+Si Onkod Keyboard uu u shaqeeyo, waa inuu gudaha qalabka ka farsameeyaa furayaasha aad taabato iyo qoraalka aad gelinayso.
+
+Qoraalka waxaa qalabkaaga gudihiisa loogu isticmaali karaa hawlo ay ka mid yihiin:
+
+• Qorista qoraalka
+• Predictive text
+• Soo-jeedinta erayada
+• Saxidda higgaadda
+• Auto replace
+• Soo-jeedinta emoji-yada
+• Hawlaha kale ee Smart Typing ee aad shiddo
+
+Qoraalka aad qorto looma diro Onkod, server, ama adeeg kale oo dibadda ah.
+
+Onkod meel fog kama daawado mana kaydiyo waxa aad qorto.
+
+3. Saadaasha gaarka ah iyo barashada qalabka gudihiisa
+
+Onkod wuxuu awood u yeelan karaa inuu barto erayada iyo qaabka aad wax u qorto si uu kuu siiyo saadaal iyo soo-jeedin qoraal oo kaa sii habboon.
+
+Marka personalized learning la shido:
+
+• Barashadu waxay ka dhacaysaa qalabkaaga gudihiisa.
+• Erayada la bartay waxay ku sii jiraan qalabkaaga.
+• Habka qoraalkaaga looma diro Onkod.
+• Xogtaas cid saddexaad lama wadaago.
+• Looma isticmaalo xayeysiis.
+• Looma isticmaalo in lagaa sameeyo profile online ah.
+
+Waxaad mar kasta ka damin kartaa barashada gaarka ah Settings-ka Onkod.
+
+Waxaad sidoo kale tirtiri kartaa erayada iyo xogta uu keyboard-ku kaa bartay.
+
+Onkod si ula kac ah ugama barto qoraalka ku jira meelaha Android u aqoonsado password ama xog kale oo aqoonsi oo xasaasi ah.
+
+4. Predictive Text
+
+Predictive Text wuxuu gudaha qalabkaaga ku falanqayn karaa erayada aad qorayso si uu kuu siiyo erayada xiga ama soo-jeedin ku habboon.
+
+Hawshan oo dhan waxay ka dhacaysaa qalabkaaga gudihiisa.
+
+Shididda Predictive Text macnaheedu ma aha in qoraalkaaga loo diro Onkod.
+
+Waxaad Predictive Text-ka ka shidi ama ka damin kartaa Settings-ka keyboard-ka wakhti kasta.
+
+5. Clipboard
+
+Onkod wuxuu leeyahay clipboard kuu oggolaan kara inaad:
+
+• Aragto waxyaabihii dhowaan aad copy-gareysay
+• Dib u isticmaasho qoraal la copy-gareeyey
+• Pin-gareyso clipboard items
+• Tirtirto clipboard items
+• Ku kaydiso screenshots clipboard-ka haddii feature-kaas la shido
+
+Xogta clipboard-ka waxaa lagu farsameeyaa oo lagu kaydiyaa qalabkaaga gudihiisa.
+
+Onkod ma upload-gareeyo clipboard-ka, mana la wadaago cid saddexaad.
+
+Waxaad tirtiri kartaa clipboard items-ka ama clipboard history-ga wakhti kasta.
+
+Waxyaabaha aad pin-gareyso waxay qalabka ku sii jiri karaan ilaa aad adigu ka tirtirto.
+
+6. Screenshots-ka lagu kaydiyo Clipboard-ka
+
+Haddii aad shiddo “Save screenshots to clipboard”, screenshots-ka aad qaaddo waxay ka soo muuqan karaan clipboard history-ga Onkod.
+
+Screenshots-kaas:
+
+• Waxay ku sii jiraan qalabkaaga
+• Looma diro Onkod
+• Server laguma kaydiyo
+• Meel fog lagama falanqeeyo
+• Cid kale lama wadaago
+
+Waxaad feature-kan ka damin kartaa Settings-ka wakhti kasta.
+
+7. Xogta xasaasiga ah
+
+Keyboard waxaa lagu isticmaali karaa apps badan, waxaana dhici karta in isticmaaluhu qoro xog xasaasi ah.
+
+Onkod waxaa loo dhisay inuu yareeyo kaydinta aan loo baahnayn ee xogta noocaas ah.
+
+Onkod si ula kac ah uma ururiyo mana gudbiyo:
+
+• Passwords
+• PIN codes
+• OTP codes
+• Xogta lacag-bixinta
+• Xogta lagu xaqiijiyo aqoonsiga
+
+Xogta noocaas ah looma isticmaalo remote training ama profiling, sababtoo ah Onkod qoraalkaaga uma gudbiyo server dibadda ah.
+
+8. Internet iyo Server
+
+Onkod Keyboard uma baahna Onkod account ama Onkod cloud server si uu u fuliyo hawlaha muhiimka ah ee keyboard-ka.
+
+Qorista, saadaasha qoraalka, barashada gaarka ah iyo clipboard-ku waxay dhammaantood u shaqeeyaan gudaha qalabkaaga.
+
+Onkod ma hayo database ay ku jiraan qoraallada ay isticmaalayaashu qoreen.
+
+9. Xayeysiis iyo Raadraac
+
+Onkod qoraalka aad qorto uma isticmaalo xayeysiis.
+
+Onkod:
+
+• Ma iibiyo xogtaada shakhsiyeed
+• Ma iibiyo qoraalka aad qorto
+• Kama sameeyo advertising profile qoraalkaaga
+• Qoraalkaaga lama wadaago xayeysiiyeyaasha
+
+10. Analytics iyo Tracking
+
+Onkod qoraalka aad qorto uma isticmaalo analytics ama behavioral tracking.
+
+Haddii mustaqbalka lagu daro analytics, crash reporting, advertising, cloud synchronization, ama adeeg kale oo internet ku shaqeeya, Siyaasaddan Asturnaanta waa la cusboonaysiin doonaa si ay si cad u sheegto xogta adeegyadaas isticmaalaan iyo sababta loo isticmaalo.
+
+11. La wadaagista xogta cid saddexaad
+
+Onkod ma iibiyo, ma kireeyo, mana la wadaago cid saddexaad:
+
+• Qoraalka aad qorto
+• Erayada keyboard-ku kaa bartay
+• Habka aad wax u qorto
+• Clipboard content-kaaga
+
+Maadaama hawlahani qalabkaaga gudihiisa ka dhacaan, looma baahna in xogtaas loo soo diro Onkod.
+
+12. Xogta lagu kaydiyo qalabkaaga
+
+Onkod wuxuu qalabkaaga gudihiisa ku kaydin karaa xog loo baahan yahay si features-ka aad dooratay ay u shaqeeyaan.
+
+Waxaa ka mid noqon kara:
+
+• Erayada la bartay
+• Xogta personalized predictions
+• Keyboard preferences
+• Clipboard history
+• Pinned clipboard items
+• Text shortcuts
+• Language preferences
+• Keyboard configuration
+
+Xogtan waxay ku sii jirtaa qalabkaaga, lagumana kaydiyo Onkod server.
+
+13. Muddada xogta la hayo
+
+Xogta local-ka ah waxay qalabkaaga ku jiri kartaa inta feature-kaas loogu baahan yahay.
+
+Tusaale ahaan:
+
+• Erayada la bartay waxay jiri karaan ilaa aad tirtirto
+• Clipboard entries waxay jiri karaan iyadoo ku xiran habka clipboard-ku u shaqeeyo
+• Pinned items waxay jiri karaan ilaa aad adigu ka saarto
+• Keyboard settings waxay jiri karaan ilaa aad beddesho, reset-gareyso ama app-ka tirtirto
+
+Maadaama Onkod uusan hayn user profile ama database server ku jira, ma jiro server Onkod ah oo xogtan laga tirtirayo.
+
+14. Sida aad xogtaada u tirtiri karto
+
+Adiga ayaa gacanta ku haya xogta Onkod ee qalabkaaga ku kaydsan.
+
+Waxaad xogta tirtiri kartaa adigoo:
+
+• Tirtiraya learned words iyo personalized data
+• Nadiifinaya clipboard history
+• Tirtiraya clipboard item gaar ah
+• Ka saaraya pinned clipboard items
+• Reset-gareynaya keyboard settings
+• Android Settings ka clear-gareynaya app data
+• Uninstall-gareynaya Onkod Keyboard
+
+Marka app data la tirtiro ama Onkod la uninstall-gareeyo, xogta local-ka ah guud ahaan waa laga saaraa qalabka iyadoo la raacayo habka Android u maareeyo app data.
+
+15. Permissions
+
+Onkod wuxuu isticmaali karaa Android permissions ama system access loo baahan yahay si features-ka keyboard-ku u shaqeeyaan.
+
+Permissions-ka waxaa loo isticmaalaa oo keliya hawsha loogu baahan yahay.
+
+Onkod uma isticmaalo keyboard permissions si qarsoodi ah loogu ururiyo ama loogu gudbiyo waxa aad qorto.
+
+Permissions-ka saxda ahi waxay ku xirnaan karaan Android version-kaaga iyo features-ka Onkod ee aad isticmaasho.
+
+16. Input Method Access
+
+Android keyboards waxay u shaqeeyaan sida Input Method Editor (IME). Taas macnaheedu waa in Onkod uu u baahan yahay inuu helo furayaasha aad taabato marka uu yahay keyboard-ka shaqaynaya.
+
+Helitaanka qoraalkan waxaa looga baahan yahay oo keliya inuu qoraalka geliyo app-ka aad isticmaalayso iyo inuu bixiyo features-ka keyboard-ka.
+
+Tani macnaheedu ma aha in qoraalkaaga loo soo diro Onkod.
+
+Qoraalka waxaa lagu farsameeyaa gudaha qalabkaaga.
+
+17. Asturnaanta carruurta
+
+Onkod si ula kac ah ugama ururiyo xog shakhsiyeed carruurta ama dadka waaweyn iyadoo loo marayo qoraalka keyboard-ka, sababtoo ah qoraalka looma gudbiyo Onkod server.
+
+Onkod qoraalka carruurta uma isticmaalo xayeysiis ama remote profiling.
+
+Waalidiinta iyo masuuliyiinta carruurta waxaa lagu dhiirrigelinayaa inay si habboon u maamulaan isticmaalka qalabka iyo apps-ka.
+
+18. Ammaanka
+
+Onkod waxaa loo dhisay inuu yareeyo khataraha asturnaanta isagoo xogta keyboard-ka iyo personalized information-ka ku ilaalinaya qalabka isticmaalaha intii suuragal ah.
+
+Nidaam software ah 100% ammaan lama ballanqaadi karo, laakiin ka fogaanshaha gudbinta aan loo baahnayn ee qoraalka isticmaalaha waxay yaraynaysaa khataraha ka iman kara kaydinta xogta server dibadda ah.
+
+Isticmaalayaasha waxaa sidoo kale lagu dhiirrigelinayaa inay Android-ka iyo apps-kooda si joogto ah u cusboonaysiiyaan.
+
+19. Ma iibinno xogtaada
+
+Onkod ma iibiyo xogtaada shakhsiyeed.
+
+Gaar ahaan ma iibino:
+
+• Qoraalka aad qorto
+• Clipboard content-ka
+• Learned words
+• Typing patterns
+• Keyboard usage content
+
+20. Isbeddellada Siyaasaddan Asturnaanta
+
+Waxaan mararka qaar cusboonaysiin karnaa Siyaasaddan Asturnaanta marka features-ka Onkod, teknoolojiyadda ama shuruudaha sharci ay is beddelaan.
+
+Haddii mustaqbalka Onkod lagu daro feature beddelaya sida xogta isticmaalaha loo farsameeyo, Siyaasaddan Asturnaanta waa la cusboonaysiin doonaa.
+
+Taariikhda “Markii ugu dambeysay ee la cusboonaysiiyey” ee kore ayaa muujinaysa goorta policy-ga ugu dambeysay wax laga beddelay.
+
+21. Nala soo xiriir
+
+Haddii aad qabto su'aal, cabasho ama codsi ku saabsan Siyaasaddan Asturnaanta ama Onkod Keyboard, waxaad nagala soo xiriiri kartaa:
+
+App: Onkod Keyboard
+Developer: Ainte
+Email: mail@ismailainte.com
+
+© 2026 Ainte — Onkod Keyboard. Xuquuqda oo dhan way dhowran tahay.
 """.trimIndent()
 
 @Composable
