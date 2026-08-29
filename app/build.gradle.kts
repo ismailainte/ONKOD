@@ -12,8 +12,8 @@ android {
         applicationId = "com.onkod.keyboard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 37
-        versionName = "1.0.35"
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {
