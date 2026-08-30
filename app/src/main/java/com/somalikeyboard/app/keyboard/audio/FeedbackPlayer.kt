@@ -18,7 +18,7 @@ private const val SAMPLE_RATE = 44100
 private const val CLICK_DURATION_MS = 22
 private const val CLICK_PRIMARY_HZ = 1050.0
 private const val CLICK_SECONDARY_HZ = 1800.0
-private const val CLICK_GAIN = 0.018
+private const val CLICK_GAIN = 0.028
 private const val VIBRATE_DURATION_MS = 8L
 
 /**
