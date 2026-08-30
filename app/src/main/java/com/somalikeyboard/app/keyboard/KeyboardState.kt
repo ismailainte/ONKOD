@@ -56,6 +56,18 @@ enum class ShiftState { NONE, SINGLE, CAPS }
 
 enum class ThemeMode { DARK, LIGHT }
 
+enum class TypingFeedbackMode(val label: String) {
+    SYSTEM("System mode"),
+    SOUND("Click sound"),
+    VIBRATION("Vibration"),
+    SILENT("Silent");
+
+    companion object {
+        fun fromName(value: String?): TypingFeedbackMode =
+            entries.firstOrNull { it.name == value } ?: SYSTEM
+    }
+}
+
 enum class EnterMode { ENTER, SEARCH }
 
 enum class InputFieldKind { NORMAL, EMAIL, WEB }
@@ -170,6 +182,7 @@ class KeyboardState {
     var toast by mutableStateOf("")
     var haptics by mutableStateOf(true)
     var sound by mutableStateOf(false)
+    var typingFeedbackMode by mutableStateOf(TypingFeedbackMode.SYSTEM)
     var autoCapitalise by mutableStateOf(true)
     var autoSpacing by mutableStateOf(true)
     var predictiveText by mutableStateOf(true)

@@ -1,6 +1,7 @@
 package com.somalikeyboard.app.keyboard.audio
 
 import android.content.Context
+import android.media.AudioManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -8,6 +9,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import com.somalikeyboard.app.keyboard.TypingFeedbackMode
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.ln
@@ -27,6 +29,7 @@ private const val VIBRATE_DURATION_MS = 8L
  * WebAudio oscillator that decays from gain 0.05 to 0.0005 over 35ms).
  */
 class FeedbackPlayer(context: Context) {
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
     private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
         val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
@@ -39,9 +42,25 @@ class FeedbackPlayer(context: Context) {
     private val beepSamples: ShortArray by lazy { generateBeep() }
     private var audioTrack: AudioTrack? = null
 
-    fun trigger(haptics: Boolean, sound: Boolean) {
-        if (haptics) vibrateShort()
-        if (sound) beep()
+    fun trigger(
+        haptics: Boolean,
+        sound: Boolean,
+        typingFeedbackMode: TypingFeedbackMode = TypingFeedbackMode.SYSTEM,
+    ) {
+        when (typingFeedbackMode) {
+            TypingFeedbackMode.SYSTEM -> triggerSystemMode()
+            TypingFeedbackMode.SOUND -> beep()
+            TypingFeedbackMode.VIBRATION -> vibrateShort()
+            TypingFeedbackMode.SILENT -> Unit
+        }
+    }
+
+    private fun triggerSystemMode() {
+        when (audioManager?.ringerMode) {
+            AudioManager.RINGER_MODE_VIBRATE -> vibrateShort()
+            AudioManager.RINGER_MODE_NORMAL -> beep()
+            else -> Unit
+        }
     }
 
     private fun vibrateShort() {

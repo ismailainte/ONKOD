@@ -83,6 +83,7 @@ import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.Page
 import com.somalikeyboard.app.keyboard.ShiftState
 import com.somalikeyboard.app.keyboard.ThemeMode
+import com.somalikeyboard.app.keyboard.TypingFeedbackMode
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
 import com.somalikeyboard.app.keyboard.defaultLayoutForLanguage
 import com.somalikeyboard.app.keyboard.keyboardColorsFor
@@ -135,6 +136,7 @@ fun PreviewScreen() {
     LaunchedEffect(Unit) {
         state.haptics = settings.haptics
         state.sound = settings.sound
+        state.typingFeedbackMode = settings.typingFeedbackMode
         state.autoCapitalise = settings.autoCapitalise
         state.autoSpacing = settings.autoSpacing
         state.predictiveText = settings.predictiveText
@@ -177,6 +179,7 @@ fun PreviewScreen() {
     }
     LaunchedEffect(state.haptics) { settings.haptics = state.haptics }
     LaunchedEffect(state.sound) { settings.sound = state.sound }
+    LaunchedEffect(state.typingFeedbackMode) { settings.typingFeedbackMode = state.typingFeedbackMode }
     LaunchedEffect(state.autoCapitalise) { settings.autoCapitalise = state.autoCapitalise }
     LaunchedEffect(state.autoSpacing) { settings.autoSpacing = state.autoSpacing }
     LaunchedEffect(state.predictiveText) { settings.predictiveText = state.predictiveText }
@@ -224,6 +227,7 @@ private fun LanguageSettings(
     var showLayoutPage by remember { mutableStateOf(false) }
     var showFontSizePage by remember { mutableStateOf(false) }
     var showThemePopup by remember { mutableStateOf(false) }
+    var showTypingFeedbackPopup by remember { mutableStateOf(false) }
     var suggestStickers by remember { mutableStateOf(true) }
     var keyboardToolbar by remember { mutableStateOf(true) }
     var highContrastKeyboard by remember { mutableStateOf(false) }
@@ -388,6 +392,21 @@ private fun LanguageSettings(
                     controller.refreshTypingSuggestions()
                 },
             )
+            SettingsDivider()
+            SettingsRow(
+                title = "Typing methods",
+                subtitle = state.typingFeedbackMode.label,
+                onClick = { showTypingFeedbackPopup = !showTypingFeedbackPopup },
+            )
+            if (showTypingFeedbackPopup) {
+                TypingFeedbackModePopup(
+                    selected = state.typingFeedbackMode,
+                    onSelect = {
+                        state.typingFeedbackMode = it
+                        showTypingFeedbackPopup = false
+                    },
+                )
+            }
         }
         Text("Style and layout", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
@@ -467,6 +486,7 @@ private fun LanguageSettings(
                     state.shift = ShiftState.NONE
                     state.haptics = true
                     state.sound = false
+                    state.typingFeedbackMode = TypingFeedbackMode.SYSTEM
                     state.autoCapitalise = true
                     state.autoSpacing = true
                     state.predictiveText = true
@@ -1629,6 +1649,46 @@ private fun ThemeModePopup(
             ) {
                 Text(
                     label,
+                    color = if (mode == selected) Color(0xFF4B8CF7) else Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = if (mode == selected) FontWeight.SemiBold else FontWeight.Normal,
+                    modifier = Modifier.weight(1f),
+                )
+                if (mode == selected) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = "Selected",
+                        tint = Color(0xFF4B8CF7),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TypingFeedbackModePopup(
+    selected: TypingFeedbackMode,
+    onSelect: (TypingFeedbackMode) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color(0xFF3A3A3C))
+            .padding(vertical = 14.dp),
+    ) {
+        TypingFeedbackMode.entries.forEach { mode ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelect(mode) }
+                    .padding(horizontal = 24.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    mode.label,
                     color = if (mode == selected) Color(0xFF4B8CF7) else Color.White,
                     fontSize = 18.sp,
                     fontWeight = if (mode == selected) FontWeight.SemiBold else FontWeight.Normal,

@@ -10,12 +10,14 @@ import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
 import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.TextShortcut
 import com.somalikeyboard.app.keyboard.ThemeMode
+import com.somalikeyboard.app.keyboard.TypingFeedbackMode
 import com.somalikeyboard.app.keyboard.TypingHistoryItem
 import java.io.File
 
 private const val PREFS_NAME = "somali_keyboard_settings"
 private const val KEY_HAPTICS = "haptics"
 private const val KEY_SOUND = "sound"
+private const val KEY_TYPING_FEEDBACK_MODE = "typing_feedback_mode"
 private const val KEY_EMOJI_VARIANTS = "emoji_variants"
 private const val KEY_RECENT_EMOJIS = "recent_emojis"
 private const val KEY_CLIPS = "clips"
@@ -57,6 +59,12 @@ class SettingsStore(context: Context) {
     var sound: Boolean
         get() = prefs.getBoolean(KEY_SOUND, false)
         set(value) = prefs.edit().putBoolean(KEY_SOUND, value).apply()
+
+    var typingFeedbackMode: TypingFeedbackMode
+        get() = TypingFeedbackMode.fromName(
+            prefs.getString(KEY_TYPING_FEEDBACK_MODE, TypingFeedbackMode.SYSTEM.name),
+        )
+        set(value) = prefs.edit().putString(KEY_TYPING_FEEDBACK_MODE, value.name).apply()
 
     var language: Lang
         get() = Lang.fromName(prefs.getString(KEY_LANGUAGE, Lang.SO.name))

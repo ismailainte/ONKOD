@@ -216,7 +216,7 @@ class KeyboardController(
 
     fun onKeyDown(id: String, x: Float) {
         if (id != "bs") {
-            feedback.trigger(state.haptics, state.sound)
+            feedback.trigger(state.haptics, state.sound, state.typingFeedbackMode)
         }
 
         if (id == "space") {
@@ -675,7 +675,7 @@ class KeyboardController(
     }
 
     private fun acceptEmojiSuggestion(emoji: String) {
-        feedback.trigger(state.haptics, state.sound)
+        feedback.trigger(state.haptics, state.sound, state.typingFeedbackMode)
         val token = currentTextShortcutToken()
         if (token.isNotEmpty()) {
             target.replaceBeforeCursor(token.length, emoji)
@@ -728,7 +728,7 @@ class KeyboardController(
     }
 
     fun insertEmoji(emoji: String) {
-        feedback.trigger(state.haptics, state.sound)
+        feedback.trigger(state.haptics, state.sound, state.typingFeedbackMode)
         insert(emoji)
         rememberRecentEmoji(emoji)
     }
