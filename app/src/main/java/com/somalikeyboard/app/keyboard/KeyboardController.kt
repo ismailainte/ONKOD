@@ -772,6 +772,7 @@ class KeyboardController(
                     lang = state.lang,
                     selectedLanguages = state.selectedLanguages,
                     multilingual = state.multilanguagePrediction,
+                    maxSuggestions = 12,
                 )
             } else {
                 emptyList()
@@ -781,12 +782,13 @@ class KeyboardController(
                 lang = state.lang,
                 selectedLanguages = state.selectedLanguages,
                 multilingual = state.multilanguagePrediction,
+                maxSuggestions = 12,
             )
             state.predictionSuggestions.addAll(
                 (historySuggestions + staticSuggestions)
                     .distinctBy { it.lowercase(Locale.ROOT) }
                     .filterNot { predictionSuggestionKey(it) in state.usedPredictionSuggestions }
-                    .take(3),
+                    .take(12),
             )
         }
         if (state.suggestEmojis && emojiToken.isNotEmpty()) {

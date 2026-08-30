@@ -4,11 +4,15 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentPaste
@@ -57,7 +61,7 @@ fun Toolbar(
         !state.translateOpen && textShortcut == null && it.isNotEmpty()
     }.orEmpty()
     val combinedSuggestions = (emojiSuggestions.map { "emojiprediction:$it" to it } +
-        predictionSuggestions.map { "prediction:$it" to it }).take(3)
+        predictionSuggestions.map { "prediction:$it" to it }).take(12)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -66,23 +70,30 @@ fun Toolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (combinedSuggestions.isNotEmpty()) {
-            combinedSuggestions.forEach { (keyId, suggestion) ->
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Text(
-                        suggestion,
-                        color = colors.fg,
-                        fontSize = if (keyId.startsWith("emojiprediction:")) 22.sp else 18.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .keyPressGesture(keyId, controller)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val suggestionWidth = maxWidth / 3
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    combinedSuggestions.forEach { (keyId, suggestion) ->
+                        Box(Modifier.width(suggestionWidth), contentAlignment = Alignment.Center) {
+                            Text(
+                                suggestion,
+                                color = colors.fg,
+                                fontSize = if (keyId.startsWith("emojiprediction:")) 22.sp else 18.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .keyPressGesture(keyId, controller)
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
                 }
-            }
-            repeat(3 - combinedSuggestions.size) {
-                Box(Modifier.weight(1f))
             }
             return@Row
         }
