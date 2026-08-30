@@ -12,21 +12,17 @@ import android.os.VibratorManager
 import com.somalikeyboard.app.keyboard.TypingFeedbackMode
 import kotlin.math.PI
 import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.sin
 
 private const val SAMPLE_RATE = 44100
-private const val BEEP_DURATION_MS = 40
-private const val BEEP_FREQUENCY_HZ = 1500.0
-private const val BEEP_PEAK_GAIN = 0.05
-private const val BEEP_TAIL_GAIN = 0.0005
-private const val BEEP_DECAY_WINDOW_S = 0.035
+private const val CLICK_DURATION_MS = 22
+private const val CLICK_PRIMARY_HZ = 1050.0
+private const val CLICK_SECONDARY_HZ = 1800.0
+private const val CLICK_GAIN = 0.018
 private const val VIBRATE_DURATION_MS = 8L
 
 /**
- * Per-keypress feedback: an 8ms vibration and/or a short synthesized click, matching
- * `feedback()` in the original design (`navigator.vibrate(8)` + a 1500Hz square-wave
- * WebAudio oscillator that decays from gain 0.05 to 0.0005 over 35ms).
+ * Per-keypress feedback: an 8ms vibration and/or a short soft synthesized keyboard click.
  */
 class FeedbackPlayer(context: Context) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -39,7 +35,7 @@ class FeedbackPlayer(context: Context) {
         context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
     }
 
-    private val beepSamples: ShortArray by lazy { generateBeep() }
+    private val clickSamples: ShortArray by lazy { generateClick() }
     private var audioTrack: AudioTrack? = null
 
     fun trigger(
@@ -49,7 +45,7 @@ class FeedbackPlayer(context: Context) {
     ) {
         when (typingFeedbackMode) {
             TypingFeedbackMode.SYSTEM -> triggerSystemMode()
-            TypingFeedbackMode.SOUND -> beep()
+            TypingFeedbackMode.SOUND -> click()
             TypingFeedbackMode.VIBRATION -> vibrateShort()
             TypingFeedbackMode.SILENT -> Unit
         }
@@ -58,7 +54,7 @@ class FeedbackPlayer(context: Context) {
     private fun triggerSystemMode() {
         when (audioManager?.ringerMode) {
             AudioManager.RINGER_MODE_VIBRATE -> vibrateShort()
-            AudioManager.RINGER_MODE_NORMAL -> beep()
+            AudioManager.RINGER_MODE_NORMAL -> click()
             else -> Unit
         }
     }
@@ -72,7 +68,7 @@ class FeedbackPlayer(context: Context) {
         }
     }
 
-    private fun beep() {
+    private fun click() {
         try {
             val track = ensureAudioTrack()
             track.stop()
@@ -85,7 +81,7 @@ class FeedbackPlayer(context: Context) {
 
     private fun ensureAudioTrack(): AudioTrack {
         audioTrack?.let { return it }
-        val bytes = beepSamples.size * 2
+        val bytes = clickSamples.size * 2
         val track = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -103,20 +99,22 @@ class FeedbackPlayer(context: Context) {
             .setBufferSizeInBytes(bytes)
             .setTransferMode(AudioTrack.MODE_STATIC)
             .build()
-        track.write(beepSamples, 0, beepSamples.size)
+        track.write(clickSamples, 0, clickSamples.size)
         audioTrack = track
         return track
     }
 
-    private fun generateBeep(): ShortArray {
-        val sampleCount = SAMPLE_RATE * BEEP_DURATION_MS / 1000
-        val tau = BEEP_DECAY_WINDOW_S / ln(BEEP_PEAK_GAIN / BEEP_TAIL_GAIN)
+    private fun generateClick(): ShortArray {
+        val sampleCount = SAMPLE_RATE * CLICK_DURATION_MS / 1000
         val buffer = ShortArray(sampleCount)
         for (i in 0 until sampleCount) {
             val t = i.toDouble() / SAMPLE_RATE
-            val square = if (sin(2 * PI * BEEP_FREQUENCY_HZ * t) >= 0) 1.0 else -1.0
-            val envelope = BEEP_PEAK_GAIN * exp(-t / tau)
-            buffer[i] = (square * envelope * Short.MAX_VALUE).toInt().toShort()
+            val progress = i.toDouble() / sampleCount
+            val attack = (i / 28.0).coerceAtMost(1.0)
+            val envelope = attack * exp(-progress * 9.0)
+            val body = sin(2 * PI * CLICK_PRIMARY_HZ * t) * 0.72 +
+                sin(2 * PI * CLICK_SECONDARY_HZ * t) * 0.28
+            buffer[i] = (body * envelope * CLICK_GAIN * Short.MAX_VALUE).toInt().toShort()
         }
         return buffer
     }
