@@ -14,8 +14,8 @@ private const val TOAST_DURATION_MS = 1400L
 private const val SPACE_LONG_PRESS_MS = 500L
 private const val SYMBOL_LONG_PRESS_MS = 420L
 private const val SPACE_SWIPE_THRESHOLD_PX = 26f
-private const val BACKSPACE_REPEAT_DELAY_MS = 380L
-private const val BACKSPACE_REPEAT_INTERVAL_MS = 55L
+private const val BACKSPACE_REPEAT_DELAY_MS = 220L
+private const val BACKSPACE_REPEAT_INTERVAL_MS = 24L
 private const val MAX_RECENT_EMOJIS = 48
 private const val MAX_TYPING_HISTORY = 240
 private val SYMBOL_VARIANTS = mapOf(
@@ -210,11 +210,14 @@ class KeyboardController(
     private var pendingLongPressKey: String? = null
     private var symbolPopupShownForKey: String? = null
     private var lastCompletedEmojiToken = ""
+    private var backspaceRepeatCount = 0
 
     private val shortcutBoundaries = setOf("space", "enter", ".", ",", "!", "?", ":", ";")
 
     fun onKeyDown(id: String, x: Float) {
-        feedback.trigger(state.haptics, state.sound)
+        if (id != "bs") {
+            feedback.trigger(state.haptics, state.sound)
+        }
 
         if (id == "space") {
             dismissSymbolPopup()
@@ -248,11 +251,17 @@ class KeyboardController(
 
         if (id == "bs") {
             repeatJob?.cancel()
+            backspaceRepeatCount = 0
             repeatJob = scope.launch {
                 delay(BACKSPACE_REPEAT_DELAY_MS)
                 while (isActive) {
-                    feedback.trigger(state.haptics, state.sound)
-                    backspace()
+                    val deleteCount = when {
+                        backspaceRepeatCount >= 24 -> 4
+                        backspaceRepeatCount >= 10 -> 2
+                        else -> 1
+                    }
+                    backspace(deleteCount)
+                    backspaceRepeatCount++
                     delay(BACKSPACE_REPEAT_INTERVAL_MS)
                 }
             }
@@ -302,6 +311,7 @@ class KeyboardController(
     private fun stopRepeat() {
         holdJob?.cancel(); holdJob = null
         repeatJob?.cancel(); repeatJob = null
+        backspaceRepeatCount = 0
     }
 
     // Mirrors Component.press(k) — note several branches `return` before reaching the
@@ -738,14 +748,14 @@ class KeyboardController(
         recentEmojiSaver?.invoke(state.recentEmojis.toList())
     }
 
-    private fun backspace() {
+    private fun backspace(count: Int = 1) {
         if (state.translateOpen) {
             if (state.translateDraft.isNotEmpty()) {
-                state.translateDraft = state.translateDraft.dropLast(1)
+                state.translateDraft = state.translateDraft.dropLast(count.coerceAtLeast(1))
             }
             return
         }
-        target.backspace()
+        target.backspace(count.coerceAtLeast(1))
         state.charCount = target.length
         refreshTypingSuggestions()
         syncAutoCapitaliseShift()

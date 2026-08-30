@@ -26,7 +26,7 @@ interface TextTarget {
     fun enter(mode: EnterMode)
     fun textBeforeCursor(maxChars: Int): String
     fun replaceBeforeCursor(deleteChars: Int, replacement: String)
-    fun backspace()
+    fun backspace(count: Int = 1)
 
     /** Whole current field contents, used by the "save current draft as a clip" feature. */
     fun currentText(): String
@@ -42,6 +42,20 @@ private fun previousGraphemeLength(text: CharSequence): Int {
     iterator.setText(value)
     val boundary = iterator.preceding(value.length)
     return if (boundary == BreakIterator.DONE) 1 else value.length - boundary
+}
+
+private fun previousGraphemeLength(text: CharSequence, count: Int): Int {
+    if (text.isEmpty()) return 0
+    val value = text.toString()
+    val iterator = BreakIterator.getCharacterInstance()
+    iterator.setText(value)
+    var boundary = value.length
+    repeat(count.coerceAtLeast(1)) {
+        val previous = iterator.preceding(boundary)
+        if (previous == BreakIterator.DONE) return value.length - boundary
+        boundary = previous
+    }
+    return value.length - boundary
 }
 
 class InputConnectionTextTarget(private val service: InputMethodService) : TextTarget {
@@ -128,14 +142,14 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         refreshCount()
     }
 
-    override fun backspace() {
+    override fun backspace(count: Int) {
         val ic = service.currentInputConnection ?: return
         val selected = ic.getSelectedText(0)
         if (!selected.isNullOrEmpty()) {
             ic.commitText("", 1)
         } else {
             val before = ic.getTextBeforeCursor(BACKSPACE_LOOKBEHIND_LIMIT, 0)?.toString().orEmpty()
-            val deleteLength = previousGraphemeLength(before)
+            val deleteLength = previousGraphemeLength(before, count)
             if (deleteLength > 0) {
                 ic.deleteSurroundingText(deleteLength, 0)
             }
@@ -206,7 +220,7 @@ class LocalTextTarget(private val fieldState: MutableState<TextFieldValue>) : Te
         fieldState.value = TextFieldValue(newText, TextRange(deleteStart + replacement.length))
     }
 
-    override fun backspace() {
+    override fun backspace(count: Int) {
         val cur = fieldState.value
         val start = cur.selection.start.coerceIn(0, cur.text.length)
         val end = cur.selection.end.coerceIn(0, cur.text.length)
@@ -214,7 +228,7 @@ class LocalTextTarget(private val fieldState: MutableState<TextFieldValue>) : Te
             val newText = cur.text.removeRange(start, end)
             fieldState.value = TextFieldValue(newText, TextRange(start))
         } else if (start > 0) {
-            val deleteLength = previousGraphemeLength(cur.text.substring(0, start))
+            val deleteLength = previousGraphemeLength(cur.text.substring(0, start), count)
             val deleteStart = (start - deleteLength).coerceAtLeast(0)
             val newText = cur.text.removeRange(deleteStart, start)
             fieldState.value = TextFieldValue(newText, TextRange(deleteStart))
