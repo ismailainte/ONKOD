@@ -4,6 +4,15 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+import java.util.Properties
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+val releaseStoreFilePath = localProperties.getProperty("ONKOD_RELEASE_STORE_FILE")
+val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank()
+
 android {
     namespace = "com.somalikeyboard.app"
     compileSdk = 35
@@ -16,9 +25,23 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = rootProject.file(releaseStoreFilePath!!)
+                storePassword = localProperties.getProperty("ONKOD_RELEASE_STORE_PASSWORD")
+                keyAlias = localProperties.getProperty("ONKOD_RELEASE_KEY_ALIAS")
+                keyPassword = localProperties.getProperty("ONKOD_RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
