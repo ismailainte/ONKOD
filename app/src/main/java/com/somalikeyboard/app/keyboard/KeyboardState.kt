@@ -195,6 +195,8 @@ class KeyboardState {
     var typingFeedbackMode by mutableStateOf(TypingFeedbackMode.SYSTEM)
     var autoCapitalise by mutableStateOf(true)
     var autoSpacing by mutableStateOf(true)
+    val autoReplaceLanguages = mutableStateListOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL)
+    val autoSpellCheckLanguages = mutableStateListOf(Lang.SO, Lang.EN, Lang.FR, Lang.EL)
     var predictiveText by mutableStateOf(true)
     var typingHistoryEnabled by mutableStateOf(true)
     var doubleTapPeriod by mutableStateOf(true)

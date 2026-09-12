@@ -121,6 +121,47 @@ fun nextWordSuggestionsFor(
         .toList()
 }
 
+fun spellingCorrectionSuggestionsFor(
+    token: String,
+    history: List<TypingHistoryItem>,
+    lang: Lang,
+    selectedLanguages: List<Lang>,
+    multilingual: Boolean,
+    maxSuggestions: Int = 3,
+): List<String> {
+    val cleanToken = token.trim()
+    if (cleanToken.length < 3) return emptyList()
+    val cleanKey = cleanToken.normalizedPredictionKey()
+    val languages = if (multilingual) (listOf(lang) + selectedLanguages).distinct() else listOf(lang)
+    val dictionaryCandidates = languages.flatMap { predictionsByLanguage[it].orEmpty() }
+    val learnedCandidates = history
+        .asSequence()
+        .filter { item -> item.lang in languages }
+        .map { it.text }
+        .toList()
+    return (learnedCandidates + dictionaryCandidates)
+        .asSequence()
+        .filter { candidate -> candidate.length >= 3 }
+        .filterNot { candidate -> candidate.equals(cleanToken, ignoreCase = true) }
+        .distinctBy { candidate -> candidate.normalizedPredictionKey() }
+        .mapNotNull { candidate ->
+            val candidateKey = candidate.normalizedPredictionKey()
+            val maxDistance = if (cleanKey.length <= 5) 1 else 2
+            val distance = levenshteinDistance(cleanKey, candidateKey, maxDistance)
+            if (distance <= maxDistance) candidate to distance else null
+        }
+        .sortedWith(
+            compareBy<Pair<String, Int>> { it.second }
+                .thenByDescending { pair ->
+                    history.firstOrNull { item -> item.text.equals(pair.first, ignoreCase = true) }?.uses ?: 0
+                }
+                .thenBy { it.first.length },
+        )
+        .map { (candidate, _) -> candidate.matchCaseOf(cleanToken) }
+        .take(maxSuggestions)
+        .toList()
+}
+
 private val emojiKeywords: Map<String, List<String>> = mapOf(
     "happy" to listOf("😊", "😄"), "farax" to listOf("😊"), "farxad" to listOf("😊"), "smile" to listOf("😊"),
     "laugh" to listOf("😂", "🤣"), "haha" to listOf("😂"), "lol" to listOf("😂"), "qosol" to listOf("😂"),
@@ -249,6 +290,36 @@ private fun String.normalizedEmojiKey(): String =
     Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFD)
         .replace("\\p{Mn}+".toRegex(), "")
         .filter { it.isLetterOrDigit() }
+
+private fun String.normalizedPredictionKey(): String =
+    Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        .replace("\\p{Mn}+".toRegex(), "")
+        .filter { it.isLetterOrDigit() }
+
+private fun levenshteinDistance(left: String, right: String, limit: Int): Int {
+    if (kotlin.math.abs(left.length - right.length) > limit) return limit + 1
+    if (left == right) return 0
+    var previous = IntArray(right.length + 1) { it }
+    var current = IntArray(right.length + 1)
+    for (leftIndex in 1..left.length) {
+        current[0] = leftIndex
+        var rowMin = current[0]
+        for (rightIndex in 1..right.length) {
+            val cost = if (left[leftIndex - 1] == right[rightIndex - 1]) 0 else 1
+            current[rightIndex] = minOf(
+                current[rightIndex - 1] + 1,
+                previous[rightIndex] + 1,
+                previous[rightIndex - 1] + cost,
+            )
+            rowMin = minOf(rowMin, current[rightIndex])
+        }
+        if (rowMin > limit) return limit + 1
+        val swap = previous
+        previous = current
+        current = swap
+    }
+    return previous[right.length]
+}
 
 private fun flagEmojiForCountryCode(countryCode: String): String =
     countryCode.uppercase(Locale.ROOT)

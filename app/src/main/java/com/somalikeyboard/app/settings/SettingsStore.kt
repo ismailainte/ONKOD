@@ -36,6 +36,8 @@ private const val KEY_PREFERRED_LAYOUTS = "preferred_layouts"
 private const val KEY_CLIPBOARD_RESET_AT = "clipboard_reset_at"
 private const val KEY_AUTO_CAPITALISE = "auto_capitalise"
 private const val KEY_AUTO_SPACING = "auto_spacing"
+private const val KEY_AUTO_REPLACE_LANGUAGES = "auto_replace_languages"
+private const val KEY_AUTO_SPELL_CHECK_LANGUAGES = "auto_spell_check_languages"
 private const val KEY_PREDICTIVE_TEXT = "predictive_text"
 private const val KEY_TYPING_HISTORY_ENABLED = "typing_history_enabled"
 private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
@@ -125,6 +127,20 @@ class SettingsStore(context: Context) {
     var autoSpacing: Boolean
         get() = prefs.getBoolean(KEY_AUTO_SPACING, true)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_SPACING, value).apply()
+
+    fun autoReplaceLanguages(): List<Lang> =
+        languageListPreference(KEY_AUTO_REPLACE_LANGUAGES)
+
+    fun setAutoReplaceLanguages(languages: List<Lang>) {
+        setLanguageListPreference(KEY_AUTO_REPLACE_LANGUAGES, languages)
+    }
+
+    fun autoSpellCheckLanguages(): List<Lang> =
+        languageListPreference(KEY_AUTO_SPELL_CHECK_LANGUAGES)
+
+    fun setAutoSpellCheckLanguages(languages: List<Lang>) {
+        setLanguageListPreference(KEY_AUTO_SPELL_CHECK_LANGUAGES, languages)
+    }
 
     var predictiveText: Boolean
         get() = prefs.getBoolean(KEY_PREDICTIVE_TEXT, true)
@@ -404,4 +420,18 @@ class SettingsStore(context: Context) {
         runCatching { String(Base64.decode(value, Base64.NO_WRAP), Charsets.UTF_8) }.getOrNull()
 
     private fun clipContentKey(clip: ClipItem): String = clip.imagePath ?: clip.text
+
+    private fun languageListPreference(key: String): List<Lang> =
+        prefs.getString(key, null)
+            ?.lineSequence()
+            ?.map { Lang.fromName(it) }
+            ?.distinct()
+            ?.toList()
+            ?: selectedLanguages()
+
+    private fun setLanguageListPreference(key: String, languages: List<Lang>) {
+        prefs.edit()
+            .putString(key, languages.distinct().joinToString("\n") { it.name })
+            .apply()
+    }
 }

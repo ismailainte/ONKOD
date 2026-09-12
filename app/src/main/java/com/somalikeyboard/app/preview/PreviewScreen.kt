@@ -126,6 +126,8 @@ fun PreviewScreen() {
             usedPredictionSuggestionSaver = settings::setUsedPredictionSuggestions,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
+            autoReplaceLanguagesSaver = settings::setAutoReplaceLanguages,
+            autoSpellCheckLanguagesSaver = settings::setAutoSpellCheckLanguages,
             languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
             preferredLayoutsSaver = settings::setPreferredLayouts,
             settingsOpener = {},
@@ -155,6 +157,10 @@ fun PreviewScreen() {
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
         if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
+        state.autoReplaceLanguages.clear()
+        state.autoReplaceLanguages.addAll(settings.autoReplaceLanguages().filter { it in state.selectedLanguages })
+        state.autoSpellCheckLanguages.clear()
+        state.autoSpellCheckLanguages.addAll(settings.autoSpellCheckLanguages().filter { it in state.selectedLanguages })
         state.preferredLayouts.clear()
         state.preferredLayouts.putAll(settings.preferredLayouts())
         val layoutCycle = layoutCycleForLanguage(state.lang)
@@ -224,6 +230,8 @@ private fun LanguageSettings(
     val context = LocalContext.current
     val settings = remember { SettingsStore(context) }
     val languageSummary = state.selectedLanguages.joinToString(", ") { it.label }
+    var showAutoReplace by remember { mutableStateOf(false) }
+    var showAutoSpellCheck by remember { mutableStateOf(false) }
     var showTextShortcuts by remember { mutableStateOf(false) }
     var showSavedText by remember { mutableStateOf(false) }
     var showLanguageTypes by remember { mutableStateOf(false) }
@@ -241,6 +249,8 @@ private fun LanguageSettings(
         enabled = showLayoutPage ||
             showFontSizePage ||
             showAbout ||
+            showAutoReplace ||
+            showAutoSpellCheck ||
             showTextShortcuts ||
             showSavedText ||
             showManageLanguages ||
@@ -251,6 +261,8 @@ private fun LanguageSettings(
             showLayoutPage -> showLayoutPage = false
             showFontSizePage -> showFontSizePage = false
             showAbout -> showAbout = false
+            showAutoReplace -> showAutoReplace = false
+            showAutoSpellCheck -> showAutoSpellCheck = false
             showTextShortcuts -> showTextShortcuts = false
             showSavedText -> showSavedText = false
             showManageLanguages -> showManageLanguages = false
@@ -289,6 +301,30 @@ private fun LanguageSettings(
                 state = state,
                 controller = controller,
                 onBack = { showTextShortcuts = false },
+            )
+            return@Column
+        }
+        if (showAutoReplace) {
+            LanguageFeatureSettingsPage(
+                title = "Auto replace",
+                description = "Replace misspelled words with the best correction when you press space, Enter, or punctuation.",
+                state = state,
+                enabledLanguages = state.autoReplaceLanguages,
+                onBack = { showAutoReplace = false },
+                onToggle = controller::setAutoReplaceEnabled,
+                subtitleFor = { layoutDisplayName(selectedLayoutFor(state, it), it) },
+            )
+            return@Column
+        }
+        if (showAutoSpellCheck) {
+            LanguageFeatureSettingsPage(
+                title = "Auto spell check",
+                description = "Suggest corrections for misspelled words while you type.",
+                state = state,
+                enabledLanguages = state.autoSpellCheckLanguages,
+                onBack = { showAutoSpellCheck = false },
+                onToggle = controller::setAutoSpellCheckEnabled,
+                subtitleFor = { "" },
             )
             return@Column
         }
@@ -335,9 +371,17 @@ private fun LanguageSettings(
         }
         Text("Smart typing", color = Color(0xFF8E8E93), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         SettingsCard {
-            SettingsRow("Auto replace", languageSummary)
+            SettingsRow(
+                title = "Auto replace",
+                subtitle = enabledLanguageSummary(state.autoReplaceLanguages, state.selectedLanguages),
+                onClick = { showAutoReplace = true },
+            )
             SettingsDivider()
-            SettingsRow("Auto spell check", state.selectedLanguages.take(5).joinToString(", ") { it.label })
+            SettingsRow(
+                title = "Auto spell check",
+                subtitle = enabledLanguageSummary(state.autoSpellCheckLanguages, state.selectedLanguages),
+                onClick = { showAutoSpellCheck = true },
+            )
             SettingsDivider()
             SettingsRow(
                 title = "Keyboard Settings",
@@ -513,6 +557,12 @@ private fun LanguageSettings(
                     state.typingFeedbackMode = TypingFeedbackMode.SYSTEM
                     state.autoCapitalise = true
                     state.autoSpacing = true
+                    state.autoReplaceLanguages.clear()
+                    state.autoReplaceLanguages.addAll(state.selectedLanguages)
+                    state.autoSpellCheckLanguages.clear()
+                    state.autoSpellCheckLanguages.addAll(state.selectedLanguages)
+                    settings.setAutoReplaceLanguages(state.autoReplaceLanguages)
+                    settings.setAutoSpellCheckLanguages(state.autoSpellCheckLanguages)
                     state.predictiveText = true
                     state.typingHistoryEnabled = true
                     state.doubleTapPeriod = true
@@ -1737,6 +1787,15 @@ private fun themeSettingLabel(themeOverride: ThemeMode?): String = when (themeOv
     ThemeMode.LIGHT -> "Light mode"
 }
 
+private fun enabledLanguageSummary(enabledLanguages: List<Lang>, selectedLanguages: List<Lang>): String {
+    val enabledSelectedLanguages = selectedLanguages.filter { it in enabledLanguages }
+    return if (enabledSelectedLanguages.isEmpty()) {
+        "Off"
+    } else {
+        enabledSelectedLanguages.take(5).joinToString(", ") { it.label }
+    }
+}
+
 @Composable
 private fun ManageInputLanguagesPage(
     state: KeyboardState,
@@ -1760,6 +1819,38 @@ private fun ManageInputLanguagesPage(
                 onToggle = { controller.toggleSelectedLanguage(lang) },
             )
             if (index != orderedLanguages.lastIndex) SettingsDivider()
+        }
+    }
+}
+
+@Composable
+private fun LanguageFeatureSettingsPage(
+    title: String,
+    description: String,
+    state: KeyboardState,
+    enabledLanguages: List<Lang>,
+    onBack: () -> Unit,
+    onToggle: (Lang, Boolean) -> Unit,
+    subtitleFor: (Lang) -> String,
+) {
+    SettingsHeader(title = title, onBack = onBack)
+    Text(
+        description,
+        color = Color(0xFFE5E5EA),
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+    Spacer(Modifier.height(18.dp))
+    SettingsCard {
+        state.selectedLanguages.forEachIndexed { index, lang ->
+            SwitchSettingsRow(
+                title = lang.label,
+                subtitle = subtitleFor(lang),
+                checked = lang in enabledLanguages,
+                onCheckedChange = { enabled -> onToggle(lang, enabled) },
+            )
+            if (index != state.selectedLanguages.lastIndex) SettingsDivider()
         }
     }
 }

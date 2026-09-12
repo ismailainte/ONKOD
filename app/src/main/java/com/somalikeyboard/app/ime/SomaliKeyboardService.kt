@@ -94,6 +94,8 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             usedPredictionSuggestionSaver = settings::setUsedPredictionSuggestions,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
+            autoReplaceLanguagesSaver = settings::setAutoReplaceLanguages,
+            autoSpellCheckLanguagesSaver = settings::setAutoSpellCheckLanguages,
             languageSwitchMethodSaver = { settings.languageSwitchMethod = it },
             preferredLayoutsSaver = settings::setPreferredLayouts,
             settingsOpener = ::openSettingsApp,
@@ -187,6 +189,10 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.selectedLanguages.clear()
         state.selectedLanguages.addAll(settings.selectedLanguages())
         if (state.lang !in state.selectedLanguages) state.lang = state.selectedLanguages.first()
+        state.autoReplaceLanguages.clear()
+        state.autoReplaceLanguages.addAll(settings.autoReplaceLanguages().filter { it in state.selectedLanguages })
+        state.autoSpellCheckLanguages.clear()
+        state.autoSpellCheckLanguages.addAll(settings.autoSpellCheckLanguages().filter { it in state.selectedLanguages })
         state.preferredLayouts.clear()
         state.preferredLayouts.putAll(settings.preferredLayouts())
         val layoutCycle = layoutCycleForLanguage(state.lang)
