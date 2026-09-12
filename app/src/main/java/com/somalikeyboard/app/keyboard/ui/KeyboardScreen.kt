@@ -71,7 +71,7 @@ fun KeyboardScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(PaddingValues(start = 7.dp, end = 7.dp, top = 9.dp, bottom = 11.dp)),
+                    .padding(PaddingValues(start = 5.dp, end = 5.dp, top = 7.dp, bottom = 9.dp)),
             ) {
                 when (state.page) {
                     Page.ABC -> AbcPage(state, colors, controller)

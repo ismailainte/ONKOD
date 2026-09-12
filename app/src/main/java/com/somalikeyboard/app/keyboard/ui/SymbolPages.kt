@@ -47,7 +47,7 @@ private fun SymbolsPage(
     controller: KeyboardController,
     rows: List<List<com.somalikeyboard.app.keyboard.RowItem>>,
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (state.numberSymbolLayout != NumberSymbolLayout.THREE_BY_FOUR) {
             val numberRow = when (state.numberSymbolLayout) {
                 NumberSymbolLayout.LANGUAGE_DEPENDENT -> Layouts.numberRow(state.lang)

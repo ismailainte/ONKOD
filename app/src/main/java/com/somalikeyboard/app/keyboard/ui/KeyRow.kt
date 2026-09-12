@@ -13,7 +13,7 @@ import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
 import com.somalikeyboard.app.keyboard.RowItem
 
-/** Renders one horizontal row of keys/blanks, 6dp gaps, matching the source design's row CSS. */
+/** Renders one horizontal row of keys/blanks with compact, easy-to-hit spacing. */
 @Composable
 fun KeyRow(
     row: List<RowItem>,
@@ -21,11 +21,11 @@ fun KeyRow(
     colors: KeyboardColors,
     controller: KeyboardController,
     applyCase: Boolean,
-    height: Dp = 38.dp,
+    height: Dp = 42.dp,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().height(height),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         row.forEach { item ->
             when (item) {

@@ -13,7 +13,7 @@ import com.somalikeyboard.app.keyboard.Layouts
 
 @Composable
 fun AbcPage(state: KeyboardState, colors: KeyboardColors, controller: KeyboardController) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         KeyRow(Layouts.numberRow(state.lang, state.layout), state, colors, controller, applyCase = true)
         Layouts.layoutRows(state.lang, state.layout).forEach { row ->
             KeyRow(row, state, colors, controller, applyCase = true)

@@ -40,7 +40,7 @@ fun RowScope.KeyCell(
         modifier = Modifier
             .weight(spec.weight)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(11.dp))
             .background(displayColor)
             .then(if (spec.bottomAlign) Modifier.padding(bottom = 6.dp) else Modifier)
             .keyPressGesture(spec.id, controller) { pressed = it },

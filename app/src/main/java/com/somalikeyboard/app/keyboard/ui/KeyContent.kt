@@ -39,7 +39,7 @@ import com.somalikeyboard.app.keyboard.defaultCurrencySymbol
  */
 @Composable
 fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, applyCase: Boolean) {
-    val keyFontScale = state.keyFontScale.coerceIn(0.82f, 1.22f)
+    val keyFontScale = (state.keyFontScale * 1.08f).coerceIn(0.9f, 1.32f)
     when (spec.id) {
         "shift" -> ShiftIcon(state.shift, colors)
         "bs" -> Icon(
