@@ -148,6 +148,14 @@ data class TypingHistoryItem(
     val uses: Int = 1,
 )
 
+data class NextWordPredictionItem(
+    val previous: String,
+    val next: String,
+    val lang: Lang,
+    val lastUsedAt: Long = System.currentTimeMillis(),
+    val uses: Int = 1,
+)
+
 /**
  * Mirrors the `state` object of the original design's Component class
  * (Somali Keyboard.dc.html) so the interaction logic can be ported 1:1.
@@ -172,8 +180,10 @@ class KeyboardState {
     val recentEmojis = mutableStateListOf<String>()
     val textShortcuts = mutableStateListOf<TextShortcut>()
     val typingHistory = mutableStateListOf<TypingHistoryItem>()
+    val nextWordPredictions = mutableStateListOf<NextWordPredictionItem>()
     val usedPredictionSuggestions = mutableStateListOf<String>()
     var textShortcutToken by mutableStateOf("")
+    var predictionSavePrompt by mutableStateOf("")
     var systemDark by mutableStateOf(true)
     var themeOverride by mutableStateOf<ThemeMode?>(null)
     var page by mutableStateOf(Page.ABC)
@@ -205,6 +215,7 @@ class KeyboardState {
     var numberSymbolLayout by mutableStateOf(NumberSymbolLayout.LANGUAGE_DEPENDENT)
     var symbolPopupSymbols by mutableStateOf<List<String>>(emptyList())
     val predictionSuggestions = mutableStateListOf<String>()
+    val nextWordPredictionSuggestions = mutableStateListOf<String>()
     val emojiSuggestions = mutableStateListOf<String>()
 
     /** Derived from EditorInfo in the real IME, or fixed in the preview screen. */

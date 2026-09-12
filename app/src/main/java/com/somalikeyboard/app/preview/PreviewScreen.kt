@@ -83,6 +83,7 @@ import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.Page
 import com.somalikeyboard.app.keyboard.ShiftState
 import com.somalikeyboard.app.keyboard.ThemeMode
+import com.somalikeyboard.app.keyboard.TypingHistoryItem
 import com.somalikeyboard.app.keyboard.TypingFeedbackMode
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
 import com.somalikeyboard.app.keyboard.defaultLayoutForLanguage
@@ -91,6 +92,7 @@ import com.somalikeyboard.app.keyboard.layoutCycleForLanguage
 import com.somalikeyboard.app.keyboard.layoutDisplayName
 import com.somalikeyboard.app.keyboard.ui.KeyboardScreen
 import com.somalikeyboard.app.settings.SettingsStore
+import java.util.Locale
 
 /**
  * Recreates the phone-frame mockup from the original design 1:1 (status bar, app header,
@@ -120,6 +122,7 @@ fun PreviewScreen() {
             deletedClipSaver = settings::setDeletedClipKeys,
             textShortcutsSaver = settings::setTextShortcuts,
             typingHistorySaver = settings::setTypingHistory,
+            nextWordPredictionSaver = settings::setNextWordPredictions,
             usedPredictionSuggestionSaver = settings::setUsedPredictionSuggestions,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
@@ -167,6 +170,8 @@ fun PreviewScreen() {
         state.textShortcuts.addAll(settings.textShortcuts())
         state.typingHistory.clear()
         state.typingHistory.addAll(settings.typingHistory())
+        state.nextWordPredictions.clear()
+        state.nextWordPredictions.addAll(settings.nextWordPredictions())
         state.usedPredictionSuggestions.clear()
         state.usedPredictionSuggestions.addAll(settings.usedPredictionSuggestions())
         state.usedRecommendationClipIds.clear()
@@ -220,6 +225,7 @@ private fun LanguageSettings(
     val settings = remember { SettingsStore(context) }
     val languageSummary = state.selectedLanguages.joinToString(", ") { it.label }
     var showTextShortcuts by remember { mutableStateOf(false) }
+    var showSavedText by remember { mutableStateOf(false) }
     var showLanguageTypes by remember { mutableStateOf(false) }
     var showManageLanguages by remember { mutableStateOf(false) }
     var showMoreTypingOptions by remember { mutableStateOf(false) }
@@ -236,6 +242,7 @@ private fun LanguageSettings(
             showFontSizePage ||
             showAbout ||
             showTextShortcuts ||
+            showSavedText ||
             showManageLanguages ||
             showLanguageTypes ||
             showMoreTypingOptions,
@@ -245,6 +252,7 @@ private fun LanguageSettings(
             showFontSizePage -> showFontSizePage = false
             showAbout -> showAbout = false
             showTextShortcuts -> showTextShortcuts = false
+            showSavedText -> showSavedText = false
             showManageLanguages -> showManageLanguages = false
             showLanguageTypes -> showLanguageTypes = false
             showMoreTypingOptions -> showMoreTypingOptions = false
@@ -281,6 +289,14 @@ private fun LanguageSettings(
                 state = state,
                 controller = controller,
                 onBack = { showTextShortcuts = false },
+            )
+            return@Column
+        }
+        if (showSavedText) {
+            SavedTextSettings(
+                state = state,
+                controller = controller,
+                onBack = { showSavedText = false },
             )
             return@Column
         }
@@ -349,6 +365,13 @@ private fun LanguageSettings(
                 title = "Save screenshots to clipboard",
                 checked = state.saveScreenshotsToClipboard,
                 onCheckedChange = { state.saveScreenshotsToClipboard = it },
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = "Saved text",
+                subtitle = "Edit words saved for suggestions",
+                trailing = state.typingHistory.size.takeIf { it > 0 }?.toString(),
+                onClick = { showSavedText = true },
             )
             SettingsDivider()
             SwitchSettingsRow(
@@ -480,6 +503,7 @@ private fun LanguageSettings(
                     state.usedPredictionSuggestions.clear()
                     state.textShortcutToken = ""
                     state.predictionSuggestions.clear()
+                    state.nextWordPredictionSuggestions.clear()
                     state.emojiSuggestions.clear()
                     state.themeOverride = null
                     state.page = Page.ABC
@@ -2071,6 +2095,199 @@ private fun TextShortcutsSettings(
                         Text(
                             "Add",
                             color = if (shortcut.isNotBlank() && phrase.isNotBlank()) Color.White else Color(0xFF8E8E93),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedTextSettings(
+    state: KeyboardState,
+    controller: KeyboardController,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var savedText by remember { mutableStateOf("") }
+    var editingItem by remember { mutableStateOf<TypingHistoryItem?>(null) }
+    var editingText by remember { mutableStateOf("") }
+    var showAddDialog by remember { mutableStateOf(false) }
+    val savedItems = state.typingHistory
+        .sortedWith(
+            compareBy<TypingHistoryItem> { it.text.lowercase(Locale.ROOT) }
+                .thenBy { it.lang.label },
+        )
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
+            }
+            Text("Saved text", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
+            Box(
+                Modifier
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .clickable { showAddDialog = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Add saved text", tint = Color.White, modifier = Modifier.size(31.dp))
+            }
+        }
+        Text(
+            "Edit or delete the words Onkod saved for predictions. New words are saved for your current keyboard language.",
+            color = Color(0xFFE5E5EA),
+            fontSize = 14.5.sp,
+            lineHeight = 21.sp,
+        )
+        Spacer(Modifier.height(18.dp))
+        if (savedItems.isEmpty()) {
+            SettingsCard {
+                Text("No saved text", color = Color.White, fontSize = 19.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("Words you use will appear here.", color = Color(0xFF8E8E93), fontSize = 14.5.sp)
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                savedItems
+                    .groupBy { it.text.firstOrNull()?.uppercaseChar()?.toString() ?: "#" }
+                    .forEach { (letter, items) ->
+                        Text(letter, color = Color(0xFF8E8E93), fontSize = 14.sp, fontWeight = FontWeight.Normal)
+                        items.forEach { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(Color(0xFF1C1C1E))
+                                    .clickable {
+                                        editingItem = item
+                                        editingText = item.text
+                                    }
+                                    .padding(horizontal = 18.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(item.text, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Normal)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text("${item.lang.label} • Used ${item.uses.coerceAtLeast(1)} times", color = Color(0xFFAEAEB2), fontSize = 14.5.sp, maxLines = 1)
+                                }
+                                Box(
+                                    Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .clickable { controller.deleteSavedText(item.text, item.lang) },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Filled.Delete, contentDescription = "Delete saved text", tint = Color.White, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        Dialog(onDismissRequest = { showAddDialog = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Color(0xFF242426))
+                    .padding(horizontal = 26.dp, vertical = 24.dp),
+            ) {
+                Text("Add saved text", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(20.dp))
+                OutlinedTextField(
+                    value = savedText,
+                    onValueChange = { savedText = it },
+                    label = { Text("Word") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(22.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { showAddDialog = false }) {
+                        Text("Cancel", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Box(Modifier.width(1.dp).height(26.dp).background(Color(0xFF4A4A4C)))
+                    TextButton(
+                        enabled = savedText.isNotBlank(),
+                        onClick = {
+                            if (controller.addSavedText(savedText)) {
+                                savedText = ""
+                                showAddDialog = false
+                            }
+                        },
+                    ) {
+                        Text(
+                            "Add",
+                            color = if (savedText.isNotBlank()) Color.White else Color(0xFF8E8E93),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    editingItem?.let { item ->
+        Dialog(onDismissRequest = { editingItem = null }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Color(0xFF242426))
+                    .padding(horizontal = 26.dp, vertical = 24.dp),
+            ) {
+                Text("Edit saved text", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(20.dp))
+                OutlinedTextField(
+                    value = editingText,
+                    onValueChange = { editingText = it },
+                    label = { Text("Word") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(22.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { editingItem = null }) {
+                        Text("Cancel", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Box(Modifier.width(1.dp).height(26.dp).background(Color(0xFF4A4A4C)))
+                    TextButton(
+                        enabled = editingText.isNotBlank(),
+                        onClick = {
+                            if (controller.updateSavedText(item.text, item.lang, editingText)) {
+                                editingItem = null
+                            }
+                        },
+                    ) {
+                        Text(
+                            "Save",
+                            color = if (editingText.isNotBlank()) Color.White else Color(0xFF8E8E93),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
                         )

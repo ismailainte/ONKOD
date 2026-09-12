@@ -7,6 +7,7 @@ import com.somalikeyboard.app.keyboard.ClipItem
 import com.somalikeyboard.app.keyboard.KeyboardLayout
 import com.somalikeyboard.app.keyboard.Lang
 import com.somalikeyboard.app.keyboard.LanguageSwitchMethod
+import com.somalikeyboard.app.keyboard.NextWordPredictionItem
 import com.somalikeyboard.app.keyboard.NumberSymbolLayout
 import com.somalikeyboard.app.keyboard.TextShortcut
 import com.somalikeyboard.app.keyboard.ThemeMode
@@ -25,6 +26,7 @@ private const val KEY_USED_RECOMMENDATION_CLIPS = "used_recommendation_clips"
 private const val KEY_DELETED_CLIPS = "deleted_clips"
 private const val KEY_TEXT_SHORTCUTS = "text_shortcuts"
 private const val KEY_TYPING_HISTORY = "typing_history"
+private const val KEY_NEXT_WORD_PREDICTIONS = "next_word_predictions"
 private const val KEY_USED_PREDICTION_SUGGESTIONS = "used_prediction_suggestions"
 private const val KEY_LANGUAGE = "language"
 private const val KEY_SELECTED_LANGUAGES = "selected_languages"
@@ -260,6 +262,35 @@ class SettingsStore(context: Context) {
                 "${encode(item.text)}\t${item.lang.name}\t${item.lastUsedAt}\t${item.uses.coerceAtLeast(1)}"
             }
         prefs.edit().putString(KEY_TYPING_HISTORY, encoded).apply()
+    }
+
+    fun nextWordPredictions(): List<NextWordPredictionItem> =
+        prefs.getString(KEY_NEXT_WORD_PREDICTIONS, "").orEmpty()
+            .lineSequence()
+            .mapNotNull { line ->
+                val parts = line.split('\t')
+                if (parts.size != 5) return@mapNotNull null
+                val previous = decode(parts[0]).orEmpty()
+                val next = decode(parts[1]).orEmpty()
+                if (previous.isBlank() || next.isBlank()) return@mapNotNull null
+                NextWordPredictionItem(
+                    previous = previous,
+                    next = next,
+                    lang = Lang.fromName(parts[2]),
+                    lastUsedAt = parts[3].toLongOrNull() ?: 0L,
+                    uses = parts[4].toIntOrNull()?.coerceAtLeast(1) ?: 1,
+                )
+            }
+            .toList()
+
+    fun setNextWordPredictions(history: List<NextWordPredictionItem>) {
+        val encoded = history
+            .filter { it.previous.isNotBlank() && it.next.isNotBlank() }
+            .take(600)
+            .joinToString("\n") { item ->
+                "${encode(item.previous)}\t${encode(item.next)}\t${item.lang.name}\t${item.lastUsedAt}\t${item.uses.coerceAtLeast(1)}"
+            }
+        prefs.edit().putString(KEY_NEXT_WORD_PREDICTIONS, encoded).apply()
     }
 
     fun usedPredictionSuggestions(): List<String> =

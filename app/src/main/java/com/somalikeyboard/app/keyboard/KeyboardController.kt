@@ -18,6 +18,7 @@ private const val BACKSPACE_REPEAT_DELAY_MS = 220L
 private const val BACKSPACE_REPEAT_INTERVAL_MS = 24L
 private const val MAX_RECENT_EMOJIS = 48
 private const val MAX_TYPING_HISTORY = 240
+private const val MAX_NEXT_WORD_PREDICTIONS = 600
 private val SYMBOL_VARIANTS = mapOf(
     "$" to listOf("$", "€", "£", "¥", "₩", "₺", "₽", "₹", "₦", "₱", "₫", "฿", "₴", "₪", "₡", "₲", "₵", "₸", "¤"),
     "%" to listOf("%", "‰", "‱"),
@@ -194,6 +195,7 @@ class KeyboardController(
     private val deletedClipSaver: ((List<String>) -> Unit)? = null,
     private val textShortcutsSaver: ((List<TextShortcut>) -> Unit)? = null,
     private val typingHistorySaver: ((List<TypingHistoryItem>) -> Unit)? = null,
+    private val nextWordPredictionSaver: ((List<NextWordPredictionItem>) -> Unit)? = null,
     private val usedPredictionSuggestionSaver: ((List<String>) -> Unit)? = null,
     private val languageSaver: ((Lang) -> Unit)? = null,
     private val selectedLanguagesSaver: ((List<Lang>) -> Unit)? = null,
@@ -210,7 +212,9 @@ class KeyboardController(
     private var pendingLongPressKey: String? = null
     private var symbolPopupShownForKey: String? = null
     private var lastCompletedEmojiToken = ""
+    private var lastCompletedWordForPrediction = ""
     private var backspaceRepeatCount = 0
+    private var pendingSavePredictionKey = ""
 
     private val shortcutBoundaries = setOf("space", "enter", ".", ",", "!", "?", ":", ";")
 
@@ -304,8 +308,15 @@ class KeyboardController(
     }
 
     fun syncAutoCapitaliseShift() {
+        syncWebShortcutLabel()
         if (!state.autoCapitalise || state.page != Page.ABC || state.shift == ShiftState.CAPS) return
         state.shift = if (shouldAutoCapitaliseNextLetter()) ShiftState.SINGLE else ShiftState.NONE
+    }
+
+    fun syncWebShortcutLabel() {
+        if (state.inputFieldKind != InputFieldKind.WEB) return
+        val before = target.textBeforeCursor(96).trim()
+        state.webShortcutLabel = if (before.isEmpty()) "www." else ".com"
     }
 
     private fun stopRepeat() {
@@ -341,6 +352,10 @@ class KeyboardController(
             }
             k.startsWith("prediction:") -> {
                 acceptPrediction(k.removePrefix("prediction:"))
+                return
+            }
+            k.startsWith("nextprediction:") -> {
+                acceptNextWordPrediction(k.removePrefix("nextprediction:"))
                 return
             }
             k.startsWith("emojiprediction:") -> {
@@ -510,8 +525,15 @@ class KeyboardController(
             }
             k == "webshortcut" -> {
                 val shortcut = state.webShortcutLabel
-                insert(shortcut)
-                state.webShortcutLabel = if (shortcut == "www.") ".com" else "www."
+                val before = target.textBeforeCursor(4)
+                insert(if (shortcut == ".com" && before.endsWith(".")) "com" else shortcut)
+                state.webShortcutLabel = if (state.resolvedEnterMode == EnterMode.SEARCH) {
+                    ".com"
+                } else if (shortcut == "www.") {
+                    ".com"
+                } else {
+                    "www."
+                }
                 return
             }
             // Decorative search field in the emoji panel — not wired up in the source design.
@@ -528,7 +550,7 @@ class KeyboardController(
                     state.shift != ShiftState.NONE &&
                     state.layout != KeyboardLayout.OSMANYA &&
                     state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO, Lang.RU, Lang.UK)
-                insert(if (upper) out.uppercase() else out)
+                insert(if (upper) shiftedOutputFor(out, k) else out)
             }
         }
 
@@ -559,7 +581,7 @@ class KeyboardController(
         }
         val tokenBeforeBoundary = currentTextShortcutToken()
         val expandedShortcut = expandTextShortcut()
-        if (!expandedShortcut) rememberTypingHistory(tokenBeforeBoundary)
+        if (!expandedShortcut) rememberCompletedWord(tokenBeforeBoundary, id)
         if (id == "enter") {
             lastCompletedEmojiToken = ""
             target.enter(state.resolvedEnterMode)
@@ -581,10 +603,12 @@ class KeyboardController(
     }
 
     private fun shouldAutoCapitaliseNextLetter(): Boolean {
+        if (state.inputFieldKind != InputFieldKind.NORMAL || state.resolvedEnterMode == EnterMode.SEARCH) return false
         if (state.lang in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO, Lang.RU, Lang.UK)) return false
         if (state.layout == KeyboardLayout.OSMANYA) return false
         val before = if (state.translateOpen) state.translateDraft.takeLast(96) else target.textBeforeCursor(96)
         if (before.isBlank()) return true
+        if (before.lastOrNull()?.isWhitespace() != true) return false
         val trimmed = before.trimEnd()
         if (trimmed.isEmpty()) return true
         return trimmed.last() in ".!?؟。"
@@ -598,6 +622,13 @@ class KeyboardController(
         return !previous.isWhitespace() && previous !in ".!?؟。"
     }
 
+    private fun shiftedOutputFor(out: String, keyId: String): String =
+        if (state.lang == Lang.SO && keyId in setOf("sh", "dh", "kh")) {
+            out.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase(Locale.ROOT) }
+        } else {
+            out.uppercase(Locale.ROOT)
+        }
+
     private fun expandTextShortcut(): Boolean {
         if (state.textShortcuts.isEmpty()) return false
         val before = target.textBeforeCursor(96)
@@ -608,6 +639,7 @@ class KeyboardController(
         state.charCount = target.length
         state.textShortcutToken = ""
         state.predictionSuggestions.clear()
+        state.nextWordPredictionSuggestions.clear()
         state.emojiSuggestions.clear()
         return true
     }
@@ -620,6 +652,7 @@ class KeyboardController(
         state.charCount = target.length
         state.textShortcutToken = ""
         state.predictionSuggestions.clear()
+        state.nextWordPredictionSuggestions.clear()
         state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
     }
@@ -627,15 +660,68 @@ class KeyboardController(
     private fun acceptPrediction(prediction: String) {
         val token = currentTextShortcutToken()
         if (token.isEmpty()) return
-        target.replaceBeforeCursor(token.length, "$prediction ")
+        val cleanPrediction = prediction.trim()
+        if (cleanPrediction.equals(token, ignoreCase = true)) {
+            val saveKey = predictionSuggestionKey(token)
+            if (isTypingHistoryWord(token)) {
+                pendingSavePredictionKey = ""
+                state.predictionSavePrompt = ""
+                insertBoundary("space")
+                return
+            }
+            if (pendingSavePredictionKey == saveKey) {
+                rememberTypingHistory(token)
+                pendingSavePredictionKey = ""
+                state.predictionSavePrompt = ""
+                showToast("Saved")
+                insertBoundary("space")
+            } else {
+                pendingSavePredictionKey = saveKey
+                state.predictionSavePrompt = "← Touch again to save \"$token\""
+                showToast("Touch again to save \"$token\"")
+            }
+            return
+        }
+        pendingSavePredictionKey = ""
+        state.predictionSavePrompt = ""
+        target.replaceBeforeCursor(token.length, cleanPrediction)
         state.charCount = target.length
-        state.textShortcutToken = ""
-        state.predictionSuggestions.clear()
-        state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
-        rememberTypingHistory(prediction)
-        rememberUsedPredictionSuggestion(prediction)
+        rememberUsedPredictionSuggestion(cleanPrediction)
+        refreshTypingSuggestions()
         syncAutoCapitaliseShift()
+    }
+
+    private fun acceptNextWordPrediction(prediction: String) {
+        val cleanPrediction = cleanWordForPrediction(prediction) ?: return
+        val token = currentTextShortcutToken()
+        val previousWord = if (token.isNotEmpty()) {
+            cleanWordForPrediction(token)
+        } else {
+            lastCompletedWordForPrediction.takeIf { it.isNotEmpty() } ?: previousCompletedWordBeforeCursor()
+        }
+        if (token.isNotEmpty()) {
+            target.replaceBeforeCursor(token.length, "$token $cleanPrediction ")
+        } else {
+            target.insert("$cleanPrediction ")
+        }
+        state.charCount = target.length
+        previousWord?.let { rememberNextWordPrediction(it, cleanPrediction) }
+        rememberTypingHistory(cleanPrediction)
+        lastCompletedWordForPrediction = cleanPrediction
+        pendingSavePredictionKey = ""
+        state.predictionSavePrompt = ""
+        state.clipboardSuggestionSuppressed = true
+        refreshTypingSuggestions()
+        syncAutoCapitaliseShift()
+    }
+
+    private fun isTypingHistoryWord(rawWord: String): Boolean {
+        val normalized = rawWord.trim().lowercase(Locale.ROOT)
+        if (normalized.isEmpty()) return false
+        return state.typingHistory.any {
+            it.lang == state.lang && it.text.lowercase(Locale.ROOT) == normalized
+        }
     }
 
     private fun rememberUsedPredictionSuggestion(prediction: String) {
@@ -674,6 +760,60 @@ class KeyboardController(
         typingHistorySaver?.invoke(trimmed)
     }
 
+    private fun rememberCompletedWord(rawWord: String, boundaryId: String) {
+        val word = cleanWordForPrediction(rawWord)
+        if (word == null) {
+            if (boundaryId != "space") lastCompletedWordForPrediction = ""
+            return
+        }
+        if (lastCompletedWordForPrediction.isNotEmpty()) {
+            rememberNextWordPrediction(lastCompletedWordForPrediction, word)
+        }
+        rememberTypingHistory(word)
+        lastCompletedWordForPrediction = if (boundaryId == "space") word else ""
+    }
+
+    private fun rememberNextWordPrediction(previousWord: String, nextWord: String) {
+        if (!state.typingHistoryEnabled) return
+        val previous = cleanWordForPrediction(previousWord) ?: return
+        val next = cleanWordForPrediction(nextWord) ?: return
+        if (previous.equals(next, ignoreCase = true)) return
+        val previousKey = previous.lowercase(Locale.ROOT)
+        val nextKey = next.lowercase(Locale.ROOT)
+        val existing = state.nextWordPredictions.firstOrNull {
+            it.lang == state.lang &&
+                it.previous.lowercase(Locale.ROOT) == previousKey &&
+                it.next.lowercase(Locale.ROOT) == nextKey
+        }
+        val updated = if (existing == null) {
+            NextWordPredictionItem(previous = previous, next = next, lang = state.lang)
+        } else {
+            existing.copy(previous = previous, next = next, lastUsedAt = System.currentTimeMillis(), uses = existing.uses + 1)
+        }
+        val nextItems = state.nextWordPredictions
+            .filterNot {
+                it.lang == state.lang &&
+                    it.previous.lowercase(Locale.ROOT) == previousKey &&
+                    it.next.lowercase(Locale.ROOT) == nextKey
+            }
+            .toMutableList()
+        nextItems.add(0, updated)
+        val trimmed = nextItems
+            .sortedWith(compareByDescending<NextWordPredictionItem> { it.lastUsedAt }.thenByDescending { it.uses })
+            .take(MAX_NEXT_WORD_PREDICTIONS)
+        state.nextWordPredictions.clear()
+        state.nextWordPredictions.addAll(trimmed)
+        nextWordPredictionSaver?.invoke(trimmed)
+    }
+
+    private fun cleanWordForPrediction(rawWord: String): String? {
+        val word = rawWord.trim().trim { it in "\"'“”‘’()[]{}<>.,!?؛;:،" }
+        if (word.length < 2) return null
+        if (!word.any { it.isLetter() }) return null
+        if (word.any { it.isDigit() }) return null
+        return word
+    }
+
     private fun acceptEmojiSuggestion(emoji: String) {
         feedback.trigger(state.haptics, state.sound, state.typingFeedbackMode)
         val token = currentTextShortcutToken()
@@ -691,6 +831,7 @@ class KeyboardController(
         }
         state.textShortcutToken = ""
         state.predictionSuggestions.clear()
+        state.nextWordPredictionSuggestions.clear()
         state.emojiSuggestions.clear()
         state.clipboardSuggestionSuppressed = true
         syncAutoCapitaliseShift()
@@ -725,6 +866,89 @@ class KeyboardController(
             textShortcutsSaver?.invoke(state.textShortcuts.toList())
             showToast("Shortcut deleted")
         }
+    }
+
+    fun addSavedText(text: String): Boolean {
+        val cleanText = cleanSavedText(text)
+        if (cleanText == null) {
+            showToast("Add a valid word")
+            return false
+        }
+        upsertSavedText(cleanText, state.lang)
+        showToast("Saved text added")
+        return true
+    }
+
+    fun updateSavedText(originalText: String, originalLang: Lang, newText: String): Boolean {
+        val cleanText = cleanSavedText(newText)
+        if (cleanText == null) {
+            showToast("Add a valid word")
+            return false
+        }
+        val originalKey = originalText.lowercase(Locale.ROOT)
+        val next = state.typingHistory
+            .filterNot { it.lang == originalLang && it.text.lowercase(Locale.ROOT) == originalKey }
+            .toMutableList()
+        val existing = next.firstOrNull {
+            it.lang == originalLang && it.text.lowercase(Locale.ROOT) == cleanText.lowercase(Locale.ROOT)
+        }
+        if (existing != null) next.remove(existing)
+        next.add(
+            0,
+            (existing ?: TypingHistoryItem(text = cleanText, lang = originalLang)).copy(
+                text = cleanText,
+                lang = originalLang,
+                lastUsedAt = System.currentTimeMillis(),
+            ),
+        )
+        saveTypingHistory(next)
+        refreshTypingSuggestions()
+        showToast("Saved text updated")
+        return true
+    }
+
+    fun deleteSavedText(text: String, lang: Lang) {
+        val key = text.lowercase(Locale.ROOT)
+        val next = state.typingHistory
+            .filterNot { it.lang == lang && it.text.lowercase(Locale.ROOT) == key }
+        if (next.size != state.typingHistory.size) {
+            saveTypingHistory(next)
+            refreshTypingSuggestions()
+            showToast("Saved text deleted")
+        }
+    }
+
+    private fun upsertSavedText(text: String, lang: Lang) {
+        val key = text.lowercase(Locale.ROOT)
+        val existing = state.typingHistory.firstOrNull {
+            it.lang == lang && it.text.lowercase(Locale.ROOT) == key
+        }
+        val updated = if (existing == null) {
+            TypingHistoryItem(text = text, lang = lang)
+        } else {
+            existing.copy(text = text, lastUsedAt = System.currentTimeMillis(), uses = existing.uses + 1)
+        }
+        val next = state.typingHistory
+            .filterNot { it.lang == lang && it.text.lowercase(Locale.ROOT) == key }
+            .toMutableList()
+        next.add(0, updated)
+        saveTypingHistory(next)
+        refreshTypingSuggestions()
+    }
+
+    private fun saveTypingHistory(items: List<TypingHistoryItem>) {
+        val trimmed = items.take(MAX_TYPING_HISTORY)
+        state.typingHistory.clear()
+        state.typingHistory.addAll(trimmed)
+        typingHistorySaver?.invoke(trimmed)
+    }
+
+    private fun cleanSavedText(text: String): String? {
+        val cleanText = text.trim().trim { it in "\"'“”‘’()[]{}<>.,!?؛;:،" }
+        if (cleanText.length < 2) return null
+        if (!cleanText.any { it.isLetter() }) return null
+        if (cleanText.any { it.isDigit() }) return null
+        return cleanText
     }
 
     fun insertEmoji(emoji: String) {
@@ -771,35 +995,51 @@ class KeyboardController(
         suppressInsertedClipSuggestions()
         val token = currentTextShortcutToken()
         val emojiToken = if (token.isNotEmpty()) token else completedEmojiTokenBeforeCursor()
+        if (token.isEmpty() || pendingSavePredictionKey != predictionSuggestionKey(token)) {
+            pendingSavePredictionKey = ""
+            state.predictionSavePrompt = ""
+        }
         state.textShortcutToken = token
         state.predictionSuggestions.clear()
+        state.nextWordPredictionSuggestions.clear()
         state.emojiSuggestions.clear()
-        if (state.predictiveText && token.isNotEmpty()) {
-            val historySuggestions = if (state.typingHistoryEnabled) {
-                typingHistorySuggestionsFor(
+        if (state.predictiveText) {
+            if (token.isNotEmpty()) {
+                val currentTokenSuggestion = token.takeIf { shouldSuggestTypedToken(it) }
+                val historySuggestions = if (state.typingHistoryEnabled) {
+                    typingHistorySuggestionsFor(
+                        token = token,
+                        history = state.typingHistory,
+                        lang = state.lang,
+                        selectedLanguages = state.selectedLanguages,
+                        multilingual = state.multilanguagePrediction,
+                        maxSuggestions = 12,
+                    )
+                } else {
+                    emptyList()
+                }
+                val staticSuggestions = predictionSuggestionsFor(
                     token = token,
-                    history = state.typingHistory,
                     lang = state.lang,
                     selectedLanguages = state.selectedLanguages,
                     multilingual = state.multilanguagePrediction,
                     maxSuggestions = 12,
                 )
+                state.predictionSuggestions.addAll(
+                    (listOfNotNull(currentTokenSuggestion) + historySuggestions + staticSuggestions)
+                        .distinctBy { it.lowercase(Locale.ROOT) }
+                        .filterNot {
+                            !it.equals(token, ignoreCase = true) &&
+                                predictionSuggestionKey(it) in state.usedPredictionSuggestions
+                        }
+                        .take(12),
+                )
+                addNextWordSuggestions(token, exclude = state.predictionSuggestions)
             } else {
-                emptyList()
+                val previousWord = lastCompletedWordForPrediction.takeIf { it.isNotEmpty() }
+                    ?: previousCompletedWordBeforeCursor()
+                previousWord?.let { addNextWordSuggestions(it) }
             }
-            val staticSuggestions = predictionSuggestionsFor(
-                token = token,
-                lang = state.lang,
-                selectedLanguages = state.selectedLanguages,
-                multilingual = state.multilanguagePrediction,
-                maxSuggestions = 12,
-            )
-            state.predictionSuggestions.addAll(
-                (historySuggestions + staticSuggestions)
-                    .distinctBy { it.lowercase(Locale.ROOT) }
-                    .filterNot { predictionSuggestionKey(it) in state.usedPredictionSuggestions }
-                    .take(12),
-            )
         }
         if (state.suggestEmojis && emojiToken.isNotEmpty()) {
             state.emojiSuggestions.addAll(emojiSuggestionsFor(emojiToken))
@@ -811,11 +1051,39 @@ class KeyboardController(
         return before.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
     }
 
+    private fun shouldSuggestTypedToken(token: String): Boolean =
+        token.length >= 2 && token.any { it.isLetter() } && token.none { it.isDigit() }
+
     private fun completedEmojiTokenBeforeCursor(): String {
         val token = lastCompletedEmojiToken
         if (token.isEmpty()) return ""
         val before = target.textBeforeCursor(token.length + 1)
         return if (before == "$token ") token else ""
+    }
+
+    private fun previousCompletedWordBeforeCursor(): String? {
+        val before = target.textBeforeCursor(128).trimEnd()
+        if (before.isEmpty()) return null
+        val word = before.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
+        return cleanWordForPrediction(word)
+    }
+
+    private fun addNextWordSuggestions(previousWord: String, exclude: List<String> = emptyList()) {
+        if (!state.typingHistoryEnabled) return
+        val suggestions = nextWordSuggestionsFor(
+            previousWord = previousWord,
+            history = state.nextWordPredictions,
+            lang = state.lang,
+            selectedLanguages = state.selectedLanguages,
+            multilingual = state.multilanguagePrediction,
+            maxSuggestions = 12,
+        )
+        val blocked = exclude.map { it.lowercase(Locale.ROOT) }.toSet()
+        state.nextWordPredictionSuggestions.addAll(
+            suggestions
+                .filterNot { it.lowercase(Locale.ROOT) in blocked }
+                .take(12),
+        )
     }
 
     private fun predictionSuggestionKey(prediction: String): String =

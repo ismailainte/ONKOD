@@ -134,6 +134,26 @@ object Layouts {
         ),
     )
 
+    val somaliAsherty: List<List<RowItem>> = listOf(
+        listOf(
+            key("a", "A"), digraph("sh", "SH", "Z"), key("e", "E"), key("r", "R"), key("t", "T"),
+            key("y", "Y"), key("u", "U"), key("i", "I"), key("o", "O"),
+            digraph("kh", "KH", "P"),
+        ),
+        listOf(
+            key("q", "Q"), key("s", "S"), key("d", "D"), key("f", "F"), key("g", "G"),
+            key("h", "H"), key("j", "J"), key("k", "K"), key("l", "L"), key("m", "M"),
+        ),
+        listOf(
+            RowItem.K(KeySpec("shift", "", weight = 1.5f, special = true)),
+            blank(0.5f),
+            key("w", "W"), key("x", "X"), key("c", "C"), digraph("dh", "DH", "V"),
+            key("b", "B"), key("n", "N"),
+            blank(0.5f),
+            RowItem.K(KeySpec("bs", "", weight = 1.5f, special = true)),
+        ),
+    )
+
     val btj: List<List<RowItem>> = listOf(
         listOf(
             key("b", "B"), key("t", "T"), key("j", "J"), key("x", "X"),
@@ -383,7 +403,10 @@ object Layouts {
                     KeyboardLayout.ABC -> latinAbc
                     else -> latinQwerty
                 }
-                else -> layoutRows(if (layout == KeyboardLayout.OSMANYA) KeyboardLayout.QWERTY else layout)
+                else -> when (layout) {
+                    KeyboardLayout.AZERTY -> somaliAsherty
+                    else -> layoutRows(if (layout == KeyboardLayout.OSMANYA) KeyboardLayout.QWERTY else layout)
+                }
             }
         }
 

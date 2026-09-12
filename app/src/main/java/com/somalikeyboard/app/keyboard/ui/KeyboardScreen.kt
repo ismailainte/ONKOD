@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,7 +60,7 @@ fun KeyboardScreen(
     val colors = keyboardColorsFor(state.resolvedTheme)
 
     Box(modifier = modifier.fillMaxWidth().background(colors.bg)) {
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
             if (state.page != Page.CLIP) {
                 if (state.translateOpen) {
                     TranslatePanel(state, colors, controller)
@@ -81,18 +82,6 @@ fun KeyboardScreen(
                 }
             }
 
-            Box(
-                modifier = Modifier.fillMaxWidth().height(14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier
-                        .width(108.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(colors.fg2.copy(alpha = 0.55f)),
-                )
-            }
         }
 
         Box(Modifier.align(Alignment.TopCenter).offset(y = (-44).dp)) {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,11 +58,24 @@ fun Toolbar(
     val predictionSuggestions = state.predictionSuggestions.takeIf {
         !state.translateOpen && textShortcut == null && it.isNotEmpty()
     }.orEmpty()
+    val nextWordSuggestions = state.nextWordPredictionSuggestions.takeIf {
+        !state.translateOpen && textShortcut == null && it.isNotEmpty()
+    }.orEmpty()
     val emojiSuggestions = state.emojiSuggestions.takeIf {
         !state.translateOpen && textShortcut == null && it.isNotEmpty()
     }.orEmpty()
+    val savePromptActive = state.predictionSavePrompt.isNotEmpty() && state.textShortcutToken.isNotEmpty()
+    val predictionItems = if (savePromptActive) {
+        listOf(
+            "prediction:${state.textShortcutToken}" to state.textShortcutToken,
+            "prediction:${state.textShortcutToken}" to state.predictionSavePrompt,
+        )
+    } else {
+        predictionSuggestions.map { "prediction:$it" to it }
+    }
     val combinedSuggestions = (emojiSuggestions.map { "emojiprediction:$it" to it } +
-        predictionSuggestions.map { "prediction:$it" to it }).take(12)
+        predictionItems +
+        nextWordSuggestions.map { "nextprediction:$it" to it }).take(12)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -76,13 +90,19 @@ fun Toolbar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = if (combinedSuggestions.size < 3) Arrangement.Center else Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     combinedSuggestions.forEach { (keyId, suggestion) ->
-                        Box(Modifier.width(suggestionWidth), contentAlignment = Alignment.Center) {
+                        val itemWidth = if (savePromptActive && suggestion == state.predictionSavePrompt) {
+                            suggestionWidth * 2
+                        } else {
+                            suggestionWidth
+                        }
+                        Box(Modifier.width(itemWidth), contentAlignment = Alignment.Center) {
                             Text(
                                 suggestion,
-                                color = colors.fg,
+                                color = if (savePromptActive && suggestion == state.predictionSavePrompt) colors.accent else colors.fg,
                                 fontSize = if (keyId.startsWith("emojiprediction:")) 22.sp else 18.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

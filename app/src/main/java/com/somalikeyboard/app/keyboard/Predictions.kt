@@ -99,6 +99,28 @@ fun typingHistorySuggestionsFor(
         .toList()
 }
 
+fun nextWordSuggestionsFor(
+    previousWord: String,
+    history: List<NextWordPredictionItem>,
+    lang: Lang,
+    selectedLanguages: List<Lang>,
+    multilingual: Boolean,
+    maxSuggestions: Int = 3,
+): List<String> {
+    val cleanPrevious = previousWord.trim().lowercase(Locale.ROOT)
+    if (cleanPrevious.length < 2) return emptyList()
+    val languages = if (multilingual) (listOf(lang) + selectedLanguages).distinct() else listOf(lang)
+    return history
+        .asSequence()
+        .filter { item -> item.lang in languages }
+        .filter { item -> item.previous.lowercase(Locale.ROOT) == cleanPrevious }
+        .sortedWith(compareByDescending<NextWordPredictionItem> { it.uses }.thenByDescending { it.lastUsedAt })
+        .map { item -> item.next }
+        .distinctBy { item -> item.lowercase(Locale.ROOT) }
+        .take(maxSuggestions)
+        .toList()
+}
+
 private val emojiKeywords: Map<String, List<String>> = mapOf(
     "happy" to listOf("😊", "😄"), "farax" to listOf("😊"), "farxad" to listOf("😊"), "smile" to listOf("😊"),
     "laugh" to listOf("😂", "🤣"), "haha" to listOf("😂"), "lol" to listOf("😂"), "qosol" to listOf("😂"),

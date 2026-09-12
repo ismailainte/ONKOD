@@ -90,6 +90,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             deletedClipSaver = settings::setDeletedClipKeys,
             textShortcutsSaver = settings::setTextShortcuts,
             typingHistorySaver = settings::setTypingHistory,
+            nextWordPredictionSaver = settings::setNextWordPredictions,
             usedPredictionSuggestionSaver = settings::setUsedPredictionSuggestions,
             languageSaver = { settings.language = it },
             selectedLanguagesSaver = settings::setSelectedLanguages,
@@ -122,9 +123,10 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.shift = ShiftState.NONE
         state.toast = ""
         state.defaultEnterMode = enterModeFor(info)
-        state.inputFieldKind = inputFieldKindFor(info)
-        state.webShortcutLabel = "www."
+        state.inputFieldKind = inputFieldKindFor(info, state.defaultEnterMode)
+        state.webShortcutLabel = if (state.defaultEnterMode == EnterMode.SEARCH) ".com" else "www."
         target.refreshCount()
+        controller.syncWebShortcutLabel()
         controller.syncAutoCapitaliseShift()
         importScreenshotsToClipboard()
         controller.syncSystemClipboard()
@@ -140,6 +142,7 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         target.refreshCount()
+        controller.syncWebShortcutLabel()
         controller.refreshTypingSuggestions()
         controller.syncAutoCapitaliseShift()
     }
@@ -199,6 +202,8 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.textShortcuts.addAll(settings.textShortcuts())
         state.typingHistory.clear()
         state.typingHistory.addAll(settings.typingHistory())
+        state.nextWordPredictions.clear()
+        state.nextWordPredictions.addAll(settings.nextWordPredictions())
         state.usedPredictionSuggestions.clear()
         state.usedPredictionSuggestions.addAll(settings.usedPredictionSuggestions())
         state.usedRecommendationClipIds.clear()
@@ -378,7 +383,8 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         return if (action == EditorInfo.IME_ACTION_SEARCH) EnterMode.SEARCH else EnterMode.ENTER
     }
 
-    private fun inputFieldKindFor(info: EditorInfo?): InputFieldKind {
+    private fun inputFieldKindFor(info: EditorInfo?, enterMode: EnterMode): InputFieldKind {
+        if (enterMode == EnterMode.SEARCH) return InputFieldKind.WEB
         val inputType = info?.inputType ?: return InputFieldKind.NORMAL
         val inputClass = inputType and InputType.TYPE_MASK_CLASS
         val variation = inputType and InputType.TYPE_MASK_VARIATION

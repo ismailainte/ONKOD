@@ -68,7 +68,13 @@ fun KeyContent(spec: KeySpec, state: KeyboardState, colors: KeyboardColors, appl
                 state.layout != KeyboardLayout.OSMANYA &&
                 state.lang !in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO, Lang.RU, Lang.UK)
             ) {
-                if (state.shift == ShiftState.NONE) base.lowercase() else base.uppercase()
+                if (state.shift == ShiftState.NONE) {
+                    base.lowercase()
+                } else if (state.lang == Lang.SO && spec.id in setOf("sh", "dh", "kh")) {
+                    base.lowercase().replaceFirstChar { it.uppercase() }
+                } else {
+                    base.uppercase()
+                }
             } else {
                 base
             }
