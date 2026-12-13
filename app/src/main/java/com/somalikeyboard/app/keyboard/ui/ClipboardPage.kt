@@ -1,6 +1,5 @@
 package com.somalikeyboard.app.keyboard.ui
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -419,7 +418,9 @@ private fun ClipCard(
             .padding(9.dp),
     ) {
         if (clip.imagePath != null) {
-            val bitmap = remember(clip.imagePath) { BitmapFactory.decodeFile(clip.imagePath) }
+            val bitmap = remember(clip.imagePath) {
+                decodeSampledBitmap(clip.imagePath, requiredWidth = 512, requiredHeight = 512)
+            }
             if (bitmap != null) {
                 Image(
                     bitmap = bitmap.asImageBitmap(),

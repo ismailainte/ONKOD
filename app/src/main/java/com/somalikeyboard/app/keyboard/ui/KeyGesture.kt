@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import com.somalikeyboard.app.keyboard.KeyboardController
+import kotlin.math.abs
 
 /**
  * Shared down/move/up gesture used by every pressable surface in the keyboard (letter keys,
@@ -51,5 +52,36 @@ fun Modifier.tapKeyGesture(
     detectTapGestures {
         controller.onKeyDown(id, 0f)
         controller.onKeyUp(id, 0f)
+    }
+}
+
+fun Modifier.tapOnlyKeyGesture(
+    id: String,
+    controller: KeyboardController,
+): Modifier = pointerInput(id) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val start = down.position
+        val touchSlop = viewConfiguration.touchSlop
+        var moved = false
+        var lost = false
+        var lastX = down.position.x
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull { it.id == down.id }
+            if (change == null) {
+                lost = true
+                break
+            }
+            lastX = change.position.x
+            if (abs(change.position.x - start.x) > touchSlop || abs(change.position.y - start.y) > touchSlop) {
+                moved = true
+            }
+            if (!change.pressed) break
+        }
+        if (!lost && !moved) {
+            controller.onKeyDown(id, lastX)
+            controller.onKeyUp(id, lastX)
+        }
     }
 }

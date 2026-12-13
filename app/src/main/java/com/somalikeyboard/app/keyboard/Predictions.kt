@@ -54,6 +54,204 @@ private val predictionsByLanguage: Map<Lang, List<String>> = mapOf(
     Lang.UK to listOf("привіт", "дякую", "так", "ні", "сьогодні", "завтра", "дім", "робота", "повідомлення", "надіслати"),
 )
 
+private val packagedSomaliWords = listOf(
+    "waxaan", "waxaad", "waxay", "waxaa", "rabaa", "rabtaa", "rabaan", "doonayaa", "doonaysaa",
+    "sameeyay", "sameynayaa", "sax", "saxay", "qor", "qoraal", "eray", "ereyada", "app",
+    "keyboard", "luqad", "soomaali", "somali", "mahadsanid", "fadlan", "haye", "haa", "maya",
+    "maanta", "berri", "shalay", "hadda", "marka", "haddii", "maxaa", "sidee", "halkee",
+    "goorma", "guri", "guriga", "shaqo", "shaqada", "sawir", "video", "link", "google",
+    "play", "store", "com", "ismailainte", "onkod",
+    "Lix kor", "Todob", "Dirir", "Gu'soore", "Samoolad", "Sadbuux", "Karan", "Diraacgood",
+    "Samalaho", "Sidataal", "Dambasame", "Baldaaq",
+)
+
+private val packagedSomaliNames = listOf(
+    "Abdi", "Cabdi", "Abdul", "Cabdul", "Abdalla", "Cabdalla", "Abdalle", "Cabdalle",
+    "Abdulkadir", "Cabdulkadir", "Abdulqaadir", "Cabdulqaadir", "Abdulkarim", "Cabdulkarim",
+    "Abdulwadoud", "Cabdulwadoud", "Abdulwaduud", "Cabdulwaduud", "Abdulwahid", "Cabdulwahid",
+    "Abdulmajid", "Cabdulmajid", "Abdulmalik", "Cabdulmalik", "Abdulaziz", "Cabdulaziz",
+    "Abdulahi", "Cabdulahi", "Abdullahi", "Cabdullaahi", "Abdulrahman", "Cabdulraxmaan",
+    "Abdiwahid", "Cabdiwaaxid", "Abdinajib", "Cabdinajiib", "Abdirahman", "Cabdiraxmaan",
+    "Abdirahim", "Cabdiraxiim", "Abdikadir", "Cabdiqaadir", "Abdiqadir", "Cabdiqadir",
+    "Abdikarim", "Cabdikariim", "Abdinasir", "Cabdinaasir", "Abdinur", "Cabdinuur",
+    "Abdirizak", "Cabdirisaaq", "Abdiasis", "Cabdicasiis", "Abdishakur", "Cabdishakuur",
+    "Abdisalam", "Cabdisalaan", "Abdifatah", "Cabdifataax", "Abdirashid", "Cabdirashiid",
+    "Abdiqadar", "Cabdiqadar", "Ashwaq", "Ashwaaq",
+    "Abdirisaq", "Cabdirisaaq", "Abdihakim", "Cabdixakiin", "Abdihamid", "Cabdixamiid",
+    "Abdihafid", "Cabdixaafid", "Abdiwali", "Cabdiwali", "Abdiweli", "Cabdiweli",
+    "Abdijabar", "Cabdijabaar", "Abdimajid", "Cabdimajiid", "Abdimalik", "Cabdimaalik",
+    "Ahmed", "Axmed", "Ayanle", "Cayaanle", "Ali", "Cali", "Omar", "Cumar", "Osman", "Cusmaan",
+    "Hassan", "Xasan", "Hussein", "Xuseen", "Mohamed", "Maxamed", "Muhammad", "Mahamed",
+    "Mahad", "Mahamud", "Maxamuud", "Mustafa", "Mustafe", "Yusuf", "Yuusuf", "Yasin", "Yaasiin",
+    "Ibrahim", "Ibraahim", "Iqra", "Iqro",  "Ismail", "Ismaaciil", "Isse", "Ciise", "Aden", "Aadan",
+    "Jama", "Jaamac", "Jamac", "Jamaal", "Raage", "Roble", "Rooble", "Geedi", "Faarax", "Farah",
+    "Warsame", "Warfaa", "Wacays", "Weheliye", "Samatar", "Shire", "Shiine",
+    "Guuleed", "Guleed", "Bile", "Biixi", "Barre", "Bare", "Cawaale", "Awale", "Aweis", "Caweys",
+    "Dahir", "Daahir", "Hirsi", "Xirsi", "Mire", "Miire", "Muse", "Muuse", "Nuur", "Nur",
+    "Iimaan", "Iman", "Idriis", "Idris", "Isxaaq", "Ishaq", "Irfaan", "Irfan", "Ifan", "Ifaan", "Idil",   "Ilyaas",
+    "Ilyas", "Ibraahin", "Ibraahim", "Iid", "Iidle", "Iimaanle", "Iimaanow", "Isaaq",
+    "Said", "Saciid", "Saacid", "Salaad", "Salad", "Sugulle", "Sugaal", "Tuur", "Tukaale",
+    "Qaasim", "Qasim", "Qorane", "Qalinle", "Qaybdiid", "Kayse", "Khadar", "Kheyre", "Khayre",
+    "Liban", "Liibaan", "Mataan", "Nageeye", "Odawaa", "Rashiid", "Rashid",
+    "Sahane", "Sahal", "Sharmaarke", "Sharmarke", "Suleiman", "Sulaymaan", "Siciid",
+    "Tahlil", "Taliye", "Ugaas", "Wali", "Weli", "Yare", "Zaki",
+    "Aamina", "Aminah", "Ayaan", "Ayan", "Asli", "Aslii", "Asha", "Caasha", "Aisha", "Caaisha",
+    "Amal", "Amran", "Camran", "Anab", "Canab", "Anisa", "Aniisa", "Ardo", "Ardaa",
+    "Barni", "Barwaaqo", "Bilan", "Bishaaro", "Bushra", "Busra", "Cawo", "Cibaado",
+    "Deeqa", "Deeqo", "Deka", "Fadumo", "Faadumo", "Fartuun", "Fartun", "Farxiya", "Farhiya",
+    "Fowsiya", "Fowsiyo", "Filsan", "Hibo", "Hodan", "Huda", "Ishwaq", "Ishwaaq", "Iimaan", "Iman", "Idriis",
+    "Idris", "Isxaaq", "Ishaq", "Irfaan", "Irfan", "Ismahaan", "Ismahan", "Ilwaad", "Ilwad",
+    "Ikhlaas", "Ikhlas", "Ifrah", "Ifraax", "Ikraan", "Ikram", "Ikran", "Ibtisam", "Ibtisaam",
+    "Ilhaan", "Ilhan", "Iftin", "Iglan", "Istahil", "Istaahil", "Ifka", "Ifra", "Ifrah", "Ifraax",
+    "Jamiila", "Jamila", "Juwaariya", "Khadra", "Khadija", "Khadiija",
+    "Kaltuun", "Kaltun", "Leyla", "Leila", "Ladan", "Luul", "Maryan", "Mariam", "Muna",
+    "Nadra", "Nadiifo", "Nafisa", "Nafiisa", "Nasteexo", "Nasteho", "Nimco",
+    "Raxma", "Rahma", "Roda", "Rooda", "Sahra", "Sahro", "Samiira", "Samira", "Shukri",
+    "Sucaad", "Suad", "Ubax", "Ubah", "Xaliimo", "Halima", "Xamdi", "Hamdi", "Xaawo", "Hawo",
+    "Yusra", "Zahra", "Zaynab", "Zeynab",
+)
+
+private val allahAttributeNameRoots = listOf(
+    "Rahman", "Raheem", "Malik", "Quddus", "Salam", "Mumin", "Muhaymin", "Aziz", "Jabbar",
+    "Mutakabbir", "Khaliq", "Baari", "Musawwir", "Ghaffar", "Qahhar", "Wahhab", "Razzaq",
+    "Fattah", "Alim", "Qabid", "Basit", "Khafid", "Rafi", "Muizz", "Mudhill", "Sami",
+    "Basir", "Hakam", "Adl", "Latif", "Khabir", "Halim", "Azim", "Ghafur", "Shakur",
+    "Ali", "Kabir", "Hafiz", "Muqit", "Hasib", "Jalil", "Karim", "Raqib", "Mujib",
+    "Wasi", "Hakim", "Wadud", "Majid", "Baith", "Shahid", "Haqq", "Wakil", "Qawiyy",
+    "Matin", "Wali", "Hamid", "Muhsi", "Mubdi", "Muid", "Muhyi", "Mumit", "Hayy",
+    "Qayyum", "Wajid", "Maajid", "Wahid", "Ahad", "Samad", "Qadir", "Muqtadir",
+    "Muqaddim", "Muakhkhir", "Awwal", "Akhir", "Zahir", "Batin", "Waali", "Mutaali",
+    "Barr", "Tawwab", "Muntaqim", "Afuww", "Rauf", "Malikulmulk", "Dhuljalaliwalikram",
+    "Muqsit", "Jaami", "Ghani", "Mughni", "Mani", "Darr", "Nafi", "Nur", "Hadi",
+    "Badi", "Baqi", "Warith", "Rashid", "Sabur",
+)
+
+private val packagedAllahAbdNames = allahAttributeNameRoots.flatMap { root ->
+    listOf("Abdul$root", "Cabdi$root")
+}
+
+private val packagedCountryNames: List<String> by lazy {
+    Locale.getISOCountries()
+        .map { code -> Locale("", code).getDisplayCountry(Locale.ENGLISH) }
+        .filter { it.isNotBlank() }
+        .distinct()
+}
+
+private val packagedSomaliPlaceNames = listOf(
+    "Soomaaliya", "Somalia", "Jabuuti", "Djibouti", "Itoobiya", "Ethiopia", "Ereteriya", "Eritrea",
+    "Kiiniya", "Kenya", "Uganda", "Tansaaniya", "Tanzania", "Suudaan", "Sudan", "Koonfur Suudaan",
+    "South Sudan", "Masar", "Egypt", "Liibiya", "Libya", "Tuunis", "Tunisia", "Aljeeriya", "Algeria",
+    "Marooko", "Morocco", "Muritaaniya", "Mauritania", "Nayjeeriya", "Nigeria", "Gaana", "Ghana",
+    "Koonfur Afrika", "South Africa", "Turkiga", "Turkey", "Faransiiska", "France", "Ingiriiska",
+    "United Kingdom", "Mareykanka", "United States", "Kanada", "Canada", "Shiinaha", "China", "Jabbaan",
+    "Japan", "Hindiya", "India", "Bakistaan", "Pakistan", "Sacuudiga", "Saudi Arabia", "Imaaraadka",
+    "United Arab Emirates", "Qadar", "Qatar", "Kuweyt", "Kuwait", "Baxrayn", "Bahrain", "Cumaan", "Oman",
+    "Yemen", "Suuriya", "Syria", "Lubnaan", "Lebanon", "Urdun", "Jordan", "Falastiin", "Palestine",
+    "Iiraan", "Iran", "Ciraaq", "Iraq", "Talyaaniga", "Italy", "Jarmalka", "Germany", "Isbayn", "Spain",
+    "Bortuqaal", "Portugal", "Nederlaan", "Netherlands", "Biljam", "Belgium", "Iswiidhan", "Sweden",
+    "Noorwey", "Norway", "Deenmark", "Denmark", "Finland", "Giriig", "Greece", "Ruushka", "Russia",
+    "Yukrayn", "Ukraine", "Ostareeliya", "Australia", "Barasiil", "Brazil",
+)
+
+private val packagedCapitalNames = listOf(
+    "Abu Dhabi", "Abuja", "Accra", "Addis Ababa", "Algiers", "Amman", "Amsterdam", "Andorra la Vella",
+    "Ankara", "Antananarivo", "Apia", "Ashgabat", "Asmara", "Astana", "Asuncion", "Athens", "Baghdad",
+    "Baku", "Bamako", "Bandar Seri Begawan", "Bangkok", "Bangui", "Banjul", "Basseterre", "Beijing",
+    "Beirut", "Belgrade", "Belmopan", "Berlin", "Bern", "Bishkek", "Bissau", "Bogota", "Brasilia",
+    "Bratislava", "Brazzaville", "Bridgetown", "Brussels", "Bucharest", "Budapest", "Buenos Aires",
+    "Bujumbura", "Cairo", "Canberra", "Caracas", "Castries", "Chisinau", "Colombo", "Conakry",
+    "Copenhagen", "Dakar", "Damascus", "Dhaka", "Dili", "Djibouti", "Dodoma", "Doha", "Dublin",
+    "Dushanbe", "Freetown", "Funafuti", "Gaborone", "Georgetown", "Gitega", "Guatemala City",
+    "Hanoi", "Harare", "Havana", "Helsinki", "Honiara", "Islamabad", "Jakarta", "Jerusalem", "Juba",
+    "Kabul", "Kampala", "Kathmandu", "Khartoum", "Kigali", "Kingston", "Kingstown", "Kinshasa",
+    "Kuala Lumpur", "Kuwait City", "Kyiv", "Libreville", "Lilongwe", "Lima", "Lisbon", "Ljubljana",
+    "Lome", "London", "Luanda", "Lusaka", "Luxembourg", "Madrid", "Majuro", "Malabo", "Male",
+    "Managua", "Manama", "Manila", "Maputo", "Maseru", "Mbabane", "Mexico City", "Minsk",
+    "Mogadishu", "Monaco", "Monrovia", "Montevideo", "Moroni", "Moscow", "Muscat", "Nairobi",
+    "Nassau", "Naypyidaw", "N'Djamena", "New Delhi", "Ngerulmud", "Niamey", "Nicosia", "Nouakchott",
+    "Nuku'alofa", "Oslo", "Ottawa", "Ouagadougou", "Palikir", "Panama City", "Paramaribo", "Paris",
+    "Phnom Penh", "Podgorica", "Port Louis", "Port Moresby", "Port of Spain", "Port Vila", "Port-au-Prince",
+    "Porto-Novo", "Prague", "Praia", "Pretoria", "Pyongyang", "Quito", "Rabat", "Reykjavik", "Riga",
+    "Riyadh", "Rome", "Roseau", "Saint George's", "Saint John's", "San Jose", "San Marino", "San Salvador",
+    "Sanaa", "Santiago", "Santo Domingo", "Sao Tome", "Sarajevo", "Seoul", "Singapore", "Skopje",
+    "Sofia", "South Tarawa", "Sri Jayawardenepura Kotte", "Stockholm", "Sucre", "Suva", "Tallinn",
+    "Tashkent", "Tbilisi", "Tegucigalpa", "Tehran", "Thimphu", "Tirana", "Tokyo", "Tripoli", "Tunis",
+    "Ulaanbaatar", "Vaduz", "Valletta", "Vatican City", "Victoria", "Vienna", "Vientiane", "Vilnius",
+    "Warsaw", "Washington", "Wellington", "Windhoek", "Yamoussoukro", "Yaounde", "Yaren", "Yerevan",
+    "Zagreb", "Mogadishu", "Muqdisho", "Hargeisa", "Garoowe", "Garowe",
+)
+
+private val permanentPlaceNames: List<String> by lazy {
+    (packagedCountryNames + packagedSomaliPlaceNames + packagedCapitalNames)
+        .distinctBy { it.lowercase(Locale.ROOT) }
+}
+
+private val permanentDictionaryByLanguage: Map<Lang, List<String>> by lazy {
+    Lang.entries.associateWith { lang ->
+        val words = when (lang) {
+            Lang.SO -> packagedSomaliWords + packagedSomaliNames + packagedAllahAbdNames + permanentPlaceNames
+            Lang.EN, Lang.EN_UK -> commonPredictions + permanentPlaceNames
+            else -> predictionsByLanguage[lang].orEmpty() + permanentPlaceNames
+        }
+        words.distinctBy { it.lowercase(Locale.ROOT) }
+    }
+}
+
+private fun permanentDictionaryWordsFor(lang: Lang): List<String> =
+    permanentDictionaryByLanguage[lang].orEmpty()
+
+fun permanentDictionarySuggestionsFor(
+    token: String,
+    lang: Lang,
+    additionalPlaces: List<String> = emptyList(),
+    maxSuggestions: Int = 30,
+): List<String> {
+    val cleanToken = token.trim()
+    if (cleanToken.length < 2) return emptyList()
+    return (permanentDictionaryWordsFor(lang).asSequence() + additionalPlaces.asSequence())
+        .asSequence()
+        .distinctBy { it.lowercase(Locale.ROOT) }
+        .filter { it.length > cleanToken.length && it.startsWith(cleanToken, ignoreCase = true) }
+        .map { it.matchNameCaseOf(cleanToken) }
+        .take(maxSuggestions)
+        .toList()
+}
+
+fun isPermanentDictionaryWord(
+    word: String,
+    lang: Lang,
+    additionalPlaces: List<String> = emptyList(),
+): Boolean {
+    val cleanWord = word.trim()
+    if (cleanWord.isEmpty()) return false
+    return permanentDictionaryWordsFor(lang).any { it.equals(cleanWord, ignoreCase = true) } ||
+        additionalPlaces.any { it.equals(cleanWord, ignoreCase = true) }
+}
+
+fun somaliNameSuggestionsFor(token: String, lang: Lang, maxSuggestions: Int = 12): List<String> {
+    if (lang != Lang.SO) return emptyList()
+    val cleanToken = token.trim()
+    if (cleanToken.isEmpty()) return emptyList()
+    return (packagedSomaliNames + packagedAllahAbdNames)
+        .asSequence()
+        .distinctBy { it.lowercase(Locale.ROOT) }
+        .filter { name -> name.startsWith(cleanToken, ignoreCase = true) }
+        .map { name -> name.matchNameCaseOf(cleanToken) }
+        .distinct()
+        .take(maxSuggestions)
+        .toList()
+}
+
+private fun String.matchNameCaseOf(token: String): String {
+    if (token.isNotEmpty() && token.all { !it.isLetter() || it.isUpperCase() }) {
+        return uppercase(Locale.ROOT)
+    }
+    if (token.firstOrNull()?.isUpperCase() == true) {
+        return replaceFirstChar { it.uppercase(Locale.ROOT) }
+    }
+    return lowercase(Locale.ROOT)
+}
+
 fun predictionSuggestionsFor(
     token: String,
     lang: Lang,
@@ -89,11 +287,13 @@ fun typingHistorySuggestionsFor(
     return history
         .asSequence()
         .filter { item -> item.lang in languages }
+        .filter { item ->
+            item.text.length > cleanToken.length &&
+                item.text.startsWith(cleanToken, ignoreCase = true)
+        }
         .sortedWith(compareByDescending<TypingHistoryItem> { it.lastUsedAt }.thenByDescending { it.uses })
         .map { item -> item.text }
         .distinctBy { item -> item.lowercase(Locale.ROOT) }
-        .filter { candidate -> candidate.length > cleanToken.length }
-        .filter { candidate -> candidate.startsWith(cleanToken, ignoreCase = true) }
         .map { candidate -> candidate.matchCaseOf(cleanToken) }
         .take(maxSuggestions)
         .toList()
@@ -124,6 +324,7 @@ fun nextWordSuggestionsFor(
 fun spellingCorrectionSuggestionsFor(
     token: String,
     history: List<TypingHistoryItem>,
+    additionalPlaces: List<String> = emptyList(),
     lang: Lang,
     selectedLanguages: List<Lang>,
     multilingual: Boolean,
@@ -133,27 +334,37 @@ fun spellingCorrectionSuggestionsFor(
     if (cleanToken.length < 3) return emptyList()
     val cleanKey = cleanToken.normalizedPredictionKey()
     val languages = if (multilingual) (listOf(lang) + selectedLanguages).distinct() else listOf(lang)
-    val dictionaryCandidates = languages.flatMap { predictionsByLanguage[it].orEmpty() }
-    val learnedCandidates = history
-        .asSequence()
+    val maxDistance = if (cleanKey.length <= 5) 1 else 2
+    val usageByWord = buildMap {
+        history.asSequence()
+            .filter { it.lang in languages }
+            .forEach { item ->
+                val key = item.text.normalizedPredictionKey()
+                put(key, maxOf(get(key) ?: 0, item.uses))
+            }
+    }
+    val learnedCandidates = history.asSequence()
         .filter { item -> item.lang in languages }
         .map { it.text }
-        .toList()
+    val dictionaryCandidates = languages.asSequence()
+        .flatMap { permanentDictionaryWordsFor(it).asSequence() } + additionalPlaces.asSequence()
     return (learnedCandidates + dictionaryCandidates)
         .asSequence()
         .filter { candidate -> candidate.length >= 3 }
         .filterNot { candidate -> candidate.equals(cleanToken, ignoreCase = true) }
         .distinctBy { candidate -> candidate.normalizedPredictionKey() }
+        .filter { candidate ->
+            kotlin.math.abs(candidate.normalizedPredictionKey().length - cleanKey.length) <= maxDistance
+        }
         .mapNotNull { candidate ->
             val candidateKey = candidate.normalizedPredictionKey()
-            val maxDistance = if (cleanKey.length <= 5) 1 else 2
             val distance = levenshteinDistance(cleanKey, candidateKey, maxDistance)
             if (distance <= maxDistance) candidate to distance else null
         }
         .sortedWith(
             compareBy<Pair<String, Int>> { it.second }
                 .thenByDescending { pair ->
-                    history.firstOrNull { item -> item.text.equals(pair.first, ignoreCase = true) }?.uses ?: 0
+                    usageByWord[pair.first.normalizedPredictionKey()] ?: 0
                 }
                 .thenBy { it.first.length },
         )
@@ -200,6 +411,10 @@ private val countryFlagsByName: Map<String, String> by lazy {
         "uganda" to "UG", "ugandha" to "UG",
         "tansaaniya" to "TZ", "tanzania" to "TZ",
         "suudaan" to "SD", "sudan" to "SD",
+        "soomaaliya" to "SO", "somalia" to "SO", "somaliland" to "SO",
+        "jabuuti" to "DJ", "jabuti" to "DJ", "djibouti" to "DJ",
+        "itoobiya" to "ET", "ethiopia" to "ET", "xabashi" to "ET",
+        "ereteriya" to "ER", "eritrea" to "ER",
         "koonfursuudaan" to "SS", "southsudan" to "SS",
         "masar" to "EG", "egypt" to "EG",
         "liibiya" to "LY", "libya" to "LY",
@@ -256,6 +471,26 @@ private val countryFlagsByName: Map<String, String> by lazy {
         "korea" to "KR", "koonfurkorea" to "KR", "waqooyikorea" to "KP",
         "thailand" to "TH", "tayland" to "TH",
         "vietnam" to "VN", "fitnaam" to "VN",
+        "singapore" to "SG", "singabuur" to "SG",
+        "philippines" to "PH", "filibiin" to "PH",
+        "rwanda" to "RW", "ruwanda" to "RW",
+        "burundi" to "BI", "burundi" to "BI",
+        "senegal" to "SN", "sinigaal" to "SN",
+        "mali" to "ML", "maali" to "ML",
+        "niger" to "NE", "nayjar" to "NE",
+        "chad" to "TD", "jaad" to "TD",
+        "cameroon" to "CM", "kameroon" to "CM",
+        "angola" to "AO", "angoole" to "AO",
+        "mozambique" to "MZ", "musaambiik" to "MZ",
+        "madagascar" to "MG", "madagaskar" to "MG",
+        "switzerland" to "CH", "iswisarland" to "CH",
+        "austria" to "AT", "ostariya" to "AT",
+        "ireland" to "IE", "ayrland" to "IE",
+        "poland" to "PL", "booland" to "PL",
+        "romania" to "RO", "roomaaniya" to "RO",
+        "bulgaria" to "BG", "bulgaariya" to "BG",
+        "albania" to "AL", "albaaniya" to "AL",
+        "serbia" to "RS", "seeriya" to "RS",
     )
     val generated = Locale.getISOCountries().flatMap { code ->
         val locale = Locale("", code)
@@ -273,23 +508,46 @@ fun emojiSuggestionsFor(token: String, maxSuggestions: Int = 3): List<String> {
         emojiKeywords[cleanToken]?.let { addAll(it) }
         countryFlagsByName[cleanToken]?.let { add(it) }
     }
+    val countryTypoMatches = countryFlagTypoSuggestions(cleanToken)
     val prefixMatches = buildList {
         emojiKeywords.entries
+            .filterNot { (_, emojis) -> emojis.all { it.isCountryFlagEmoji() } }
             .filter { (keyword, _) -> keyword.startsWith(cleanToken) }
             .forEach { (_, emojis) -> addAll(emojis) }
-        countryFlagsByName.entries
-            .filter { (country, _) -> country.startsWith(cleanToken) }
-            .forEach { (_, flag) -> add(flag) }
     }
-    return (exactMatches + prefixMatches)
+    return (exactMatches + countryTypoMatches + prefixMatches)
         .distinct()
         .take(maxSuggestions)
+}
+
+private fun countryFlagTypoSuggestions(cleanToken: String): List<String> {
+    if (cleanToken.length < 4) return emptyList()
+    val maxDistance = if (cleanToken.length <= 6) 1 else 2
+    return countryFlagsByName.entries
+        .asSequence()
+        .filter { (country, _) -> kotlin.math.abs(country.length - cleanToken.length) <= maxDistance }
+        .mapNotNull { (country, flag) ->
+            val distance = levenshteinDistance(cleanToken, country, maxDistance)
+            if (distance in 1..maxDistance) flag to distance else null
+        }
+        .sortedBy { it.second }
+        .map { it.first }
+        .distinct()
+        .take(2)
+        .toList()
 }
 
 private fun String.normalizedEmojiKey(): String =
     Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFD)
         .replace("\\p{Mn}+".toRegex(), "")
         .filter { it.isLetterOrDigit() }
+
+private fun String.isCountryFlagEmoji(): Boolean {
+    if (codePointCount(0, length) != 2) return false
+    val first = codePointAt(0)
+    val second = codePointAt(Character.charCount(first))
+    return first in 0x1F1E6..0x1F1FF && second in 0x1F1E6..0x1F1FF
+}
 
 private fun String.normalizedPredictionKey(): String =
     Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFD)

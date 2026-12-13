@@ -5,6 +5,9 @@ import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -89,6 +93,9 @@ import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
 import com.somalikeyboard.app.keyboard.defaultLayoutForLanguage
 import com.somalikeyboard.app.keyboard.keyboardColorsFor
 import com.somalikeyboard.app.keyboard.layoutCycleForLanguage
+import com.somalikeyboard.app.keyboard.cachePickedImageClip
+import com.somalikeyboard.app.keyboard.isPermanentDictionaryWord
+import com.somalikeyboard.app.keyboard.loadBuiltInPlaceNames
 import com.somalikeyboard.app.keyboard.layoutDisplayName
 import com.somalikeyboard.app.keyboard.ui.KeyboardScreen
 import com.somalikeyboard.app.settings.SettingsStore
@@ -133,6 +140,24 @@ fun PreviewScreen() {
             settingsOpener = {},
         )
     }
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val imageClip = cachePickedImageClip(context, uri)
+        val saved = imageClip?.let {
+            controller.saveExternalClip(
+                clip = it,
+                recommendForSuggestion = true,
+                updateExistingTimestamp = true,
+            )
+        } == true
+        Toast.makeText(
+            context,
+            if (saved) "Image added to clipboard" else "Unable to add image",
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
 
     DisposableEffect(Unit) { onDispose { feedback.release() } }
 
@@ -149,7 +174,6 @@ fun PreviewScreen() {
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
-        state.saveScreenshotsToClipboard = settings.saveScreenshotsToClipboard
         state.keyFontScale = settings.keyFontScale
         state.themeOverride = settings.themeOverride
         state.lang = settings.language
@@ -174,8 +198,13 @@ fun PreviewScreen() {
         state.recentEmojis.addAll(settings.recentEmojis())
         state.textShortcuts.clear()
         state.textShortcuts.addAll(settings.textShortcuts())
+        state.builtInPlaceNames = loadBuiltInPlaceNames(context)
         state.typingHistory.clear()
-        state.typingHistory.addAll(settings.typingHistory())
+        state.typingHistory.addAll(
+            settings.typingHistory().filterNot {
+                isPermanentDictionaryWord(it.text, it.lang, state.builtInPlaceNames)
+            },
+        )
         state.nextWordPredictions.clear()
         state.nextWordPredictions.addAll(settings.nextWordPredictions())
         state.usedPredictionSuggestions.clear()
@@ -198,7 +227,6 @@ fun PreviewScreen() {
     LaunchedEffect(state.doubleTapPeriod) { settings.doubleTapPeriod = state.doubleTapPeriod }
     LaunchedEffect(state.multilanguagePrediction) { settings.multilanguagePrediction = state.multilanguagePrediction }
     LaunchedEffect(state.suggestEmojis) { settings.suggestEmojis = state.suggestEmojis }
-    LaunchedEffect(state.saveScreenshotsToClipboard) { settings.saveScreenshotsToClipboard = state.saveScreenshotsToClipboard }
     LaunchedEffect(state.keyFontScale) { settings.keyFontScale = state.keyFontScale }
     LaunchedEffect(state.themeOverride) { settings.themeOverride = state.themeOverride }
     LaunchedEffect(state.numberSymbolLayout) { settings.numberSymbolLayout = state.numberSymbolLayout }
@@ -208,6 +236,7 @@ fun PreviewScreen() {
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF111111))
+            .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(vertical = 24.dp),
@@ -216,6 +245,11 @@ fun PreviewScreen() {
         LanguageSettings(
             state = state,
             controller = controller,
+            onPickImage = {
+                imagePicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }
@@ -225,6 +259,7 @@ fun PreviewScreen() {
 private fun LanguageSettings(
     state: KeyboardState,
     controller: KeyboardController,
+    onPickImage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -405,10 +440,10 @@ private fun LanguageSettings(
                 },
             )
             SettingsDivider()
-            SwitchSettingsRow(
-                title = "Save screenshots to clipboard",
-                checked = state.saveScreenshotsToClipboard,
-                onCheckedChange = { state.saveScreenshotsToClipboard = it },
+            SettingsRow(
+                title = "Add image to clipboard",
+                subtitle = "Choose one image with the system photo picker",
+                onClick = onPickImage,
             )
             SettingsDivider()
             SettingsRow(
@@ -558,7 +593,6 @@ private fun LanguageSettings(
                     state.autoCapitalise = true
                     state.autoSpacing = true
                     state.autoReplaceLanguages.clear()
-                    state.autoReplaceLanguages.addAll(state.selectedLanguages)
                     state.autoSpellCheckLanguages.clear()
                     state.autoSpellCheckLanguages.addAll(state.selectedLanguages)
                     settings.setAutoReplaceLanguages(state.autoReplaceLanguages)
@@ -568,7 +602,6 @@ private fun LanguageSettings(
                     state.doubleTapPeriod = true
                     state.multilanguagePrediction = true
                     state.suggestEmojis = true
-                    state.saveScreenshotsToClipboard = true
                     state.keyFontScale = 1f
                     state.enterModeOverride = null
                     state.languageSwitchMethod = LanguageSwitchMethod.LANGUAGE_KEY_AND_SPACE_BAR_SWIPE
@@ -857,12 +890,6 @@ private fun AboutOnkodPage(
         }.getOrNull()
     }
     val versionName = packageInfo?.versionName ?: "1.0"
-    val versionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-        packageInfo?.longVersionCode?.toString()
-    } else {
-        @Suppress("DEPRECATION")
-        packageInfo?.versionCode?.toString()
-    }.orEmpty()
 
     if (showPrivacyPolicy) {
         BackHandler { showPrivacyPolicy = false }
@@ -879,7 +906,7 @@ private fun AboutOnkodPage(
         SettingsDivider()
         SettingsRow(
             title = "Version",
-            subtitle = if (versionCode.isBlank()) versionName else "$versionName ($versionCode)",
+            subtitle = versionName,
         )
         SettingsDivider()
         SettingsRow(
@@ -1033,7 +1060,7 @@ Onkod includes clipboard functionality that may allow you to:
 • Reuse clipboard items
 • Pin clipboard items
 • Delete clipboard items
-• Store screenshots in the clipboard when that feature is enabled
+• Add an image you explicitly choose with Android's system photo picker
 
 Clipboard content is handled locally on your device.
 
@@ -1043,15 +1070,15 @@ You can delete clipboard items or clear clipboard history through the keyboard i
 
 Pinned clipboard items may remain stored locally until you manually remove them.
 
-6. Screenshots Saved to Clipboard
+6. Images Added to Clipboard
 
-If you enable the “Save screenshots to clipboard” feature, screenshots may appear in Onkod's local clipboard history.
+When you choose “Add image to clipboard”, Android's system photo picker lets you select one image without giving Onkod access to your photo library.
 
-These screenshots remain on your device.
+The selected image is copied into Onkod's local clipboard storage on your device.
 
-Onkod does not upload, transmit, analyze remotely, or store those screenshots on an Onkod server.
+Onkod does not upload, transmit, analyze remotely, or store the selected image on an Onkod server.
 
-You can disable this feature at any time.
+You can delete the selected image from Onkod's clipboard at any time.
 
 7. Sensitive Information
 
@@ -1305,7 +1332,7 @@ Onkod wuxuu leeyahay clipboard kuu oggolaan kara inaad:
 • Dib u isticmaasho qoraal la copy-gareeyey
 • Pin-gareyso clipboard items
 • Tirtirto clipboard items
-• Ku kaydiso screenshots clipboard-ka haddii feature-kaas la shido
+• Ku darto sawir aad si cad uga dooratay Android system photo picker-ka
 
 Xogta clipboard-ka waxaa lagu farsameeyaa oo lagu kaydiyaa qalabkaaga gudihiisa.
 
@@ -1315,11 +1342,11 @@ Waxaad tirtiri kartaa clipboard items-ka ama clipboard history-ga wakhti kasta.
 
 Waxyaabaha aad pin-gareyso waxay qalabka ku sii jiri karaan ilaa aad adigu ka tirtirto.
 
-6. Screenshots-ka lagu kaydiyo Clipboard-ka
+6. Sawirrada lagu daro Clipboard-ka
 
-Haddii aad shiddo “Save screenshots to clipboard”, screenshots-ka aad qaaddo waxay ka soo muuqan karaan clipboard history-ga Onkod.
+Markaad doorato “Add image to clipboard”, Android system photo picker-ka ayaa kuu oggolaanaya inaad hal sawir doorato adigoon Onkod siin gelitaanka dhammaan sawirradaada.
 
-Screenshots-kaas:
+Sawirka aad dooratay:
 
 • Waxay ku sii jiraan qalabkaaga
 • Looma diro Onkod
@@ -1327,7 +1354,7 @@ Screenshots-kaas:
 • Meel fog lagama falanqeeyo
 • Cid kale lama wadaago
 
-Waxaad feature-kan ka damin kartaa Settings-ka wakhti kasta.
+Waxaad sawirkaas ka tirtiri kartaa clipboard-ka Onkod wakhti kasta.
 
 7. Xogta xasaasiga ah
 

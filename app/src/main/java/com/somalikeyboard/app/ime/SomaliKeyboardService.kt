@@ -1,21 +1,14 @@
 package com.somalikeyboard.app.ime
 
-import android.Manifest
-import android.content.ContentUris
 import android.content.ClipboardManager
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.SharedPreferences
 import android.content.res.Configuration
-import android.database.ContentObserver
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.net.Uri
-import android.provider.MediaStore
 import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -32,6 +25,8 @@ import com.somalikeyboard.app.keyboard.ShiftState
 import com.somalikeyboard.app.keyboard.audio.FeedbackPlayer
 import com.somalikeyboard.app.keyboard.defaultLayoutForLanguage
 import com.somalikeyboard.app.keyboard.layoutCycleForLanguage
+import com.somalikeyboard.app.keyboard.isPermanentDictionaryWord
+import com.somalikeyboard.app.keyboard.loadBuiltInPlaceNames
 import com.somalikeyboard.app.keyboard.ui.KeyboardScreen
 import com.somalikeyboard.app.settings.SettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -58,12 +53,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
 
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
         controller.syncSystemClipboard(recommendForSuggestion = true)
-    }
-
-    private val screenshotObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) {
-            importScreenshotsToClipboard()
-        }
     }
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
@@ -101,12 +90,10 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
             settingsOpener = ::openSettingsApp,
         )
         syncSettings()
-        importScreenshotsToClipboard()
         controller.syncSystemClipboard()
         controller.normalizeAndSaveClips()
         settings.registerListener(prefsListener)
         clipboardManager.addPrimaryClipChangedListener(clipboardListener)
-        contentResolver.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, screenshotObserver)
         applySystemDarkMode(resources.configuration)
     }
 
@@ -130,7 +117,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         target.refreshCount()
         controller.syncWebShortcutLabel()
         controller.syncAutoCapitaliseShift()
-        importScreenshotsToClipboard()
         controller.syncSystemClipboard()
     }
 
@@ -143,7 +129,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         candidatesEnd: Int,
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        target.refreshCount()
         controller.syncWebShortcutLabel()
         controller.refreshTypingSuggestions()
         controller.syncAutoCapitaliseShift()
@@ -157,7 +142,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
     override fun onDestroy() {
         settings.unregisterListener(prefsListener)
         clipboardManager.removePrimaryClipChangedListener(clipboardListener)
-        contentResolver.unregisterContentObserver(screenshotObserver)
         feedback.release()
         serviceScope.cancel()
         super.onDestroy()
@@ -181,7 +165,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.doubleTapPeriod = settings.doubleTapPeriod
         state.multilanguagePrediction = settings.multilanguagePrediction
         state.suggestEmojis = settings.suggestEmojis
-        state.saveScreenshotsToClipboard = settings.saveScreenshotsToClipboard
         state.keyFontScale = settings.keyFontScale
         state.themeOverride = settings.themeOverride
         state.lang = settings.language
@@ -206,8 +189,14 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
         state.recentEmojis.addAll(settings.recentEmojis())
         state.textShortcuts.clear()
         state.textShortcuts.addAll(settings.textShortcuts())
+        if (state.builtInPlaceNames.isEmpty()) {
+            state.builtInPlaceNames = loadBuiltInPlaceNames(this)
+        }
+        val userTypingHistory = settings.typingHistory().filterNot {
+            isPermanentDictionaryWord(it.text, it.lang, state.builtInPlaceNames)
+        }
         state.typingHistory.clear()
-        state.typingHistory.addAll(settings.typingHistory())
+        state.typingHistory.addAll(userTypingHistory)
         state.nextWordPredictions.clear()
         state.nextWordPredictions.addAll(settings.nextWordPredictions())
         state.usedPredictionSuggestions.clear()
@@ -253,83 +242,6 @@ class SomaliKeyboardService : LifecycleInputMethodService() {
                         mimeType = mimeType,
                     )
             }
-    }
-
-    private fun importScreenshotsToClipboard() {
-        if (!settings.saveScreenshotsToClipboard) return
-        readLatestScreenshotImage()?.let { clip ->
-            controller.saveExternalClip(
-                clip = clip,
-                recommendForSuggestion = true,
-                updateExistingTimestamp = false,
-            )
-        }
-    }
-
-    private fun readLatestScreenshotImage(): ClipItem? {
-        if (!hasImageReadPermission()) return null
-        val projection = mutableListOf(
-            MediaStore.Images.Media._ID,
-            MediaStore.Images.Media.DATE_ADDED,
-            MediaStore.Images.Media.DATE_TAKEN,
-            MediaStore.Images.Media.DISPLAY_NAME,
-            MediaStore.Images.Media.MIME_TYPE,
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            projection.add(MediaStore.Images.Media.RELATIVE_PATH)
-        }
-        val uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
-
-        return runCatching {
-            contentResolver.query(uri, projection.toTypedArray(), null, null, sortOrder)?.use { cursor ->
-                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-                val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
-                val dateTakenColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_TAKEN)
-                val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
-                val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
-                val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    cursor.getColumnIndexOrThrow(MediaStore.Images.Media.RELATIVE_PATH)
-                } else {
-                    -1
-                }
-                while (cursor.moveToNext()) {
-                    val displayName = cursor.getString(nameColumn).orEmpty()
-                    val relativePath = if (pathColumn >= 0) cursor.getString(pathColumn).orEmpty() else ""
-                    if (!isScreenshotImage(displayName, relativePath)) continue
-                    val dateAddedMs = (cursor.getLong(dateColumn) * 1000).coerceAtLeast(1L)
-                    val dateTakenMs = cursor.getLong(dateTakenColumn).coerceAtLeast(0L)
-                    val screenshotTimestamp = maxOf(dateAddedMs, dateTakenMs).coerceAtLeast(1L)
-                    if (screenshotTimestamp <= settings.clipboardResetAt) return@use null
-                    val importedAt = maxOf(screenshotTimestamp, System.currentTimeMillis())
-                    val mimeType = cursor.getString(mimeColumn)?.takeIf { it.startsWith("image/") } ?: "image/png"
-                    val imageUri = ContentUris.withAppendedId(uri, cursor.getLong(idColumn))
-                    val imageFile = cacheClipboardImage(imageUri, mimeType) ?: return@use null
-                    return@use ClipItem(
-                        id = "img_${imageFile.nameWithoutExtension}",
-                        text = "Image",
-                        createdAt = importedAt,
-                        imagePath = imageFile.absolutePath,
-                        mimeType = mimeType,
-                    )
-                }
-                null
-            }
-        }.getOrNull()
-    }
-
-    private fun hasImageReadPermission(): Boolean {
-        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Manifest.permission.READ_MEDIA_IMAGES
-        } else {
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        }
-        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun isScreenshotImage(displayName: String, relativePath: String): Boolean {
-        val haystack = "$relativePath/$displayName".lowercase()
-        return haystack.contains("screenshot") || haystack.contains("screenshots")
     }
 
     private fun imageUrisFrom(clip: ClipData): Sequence<Uri> = sequence {

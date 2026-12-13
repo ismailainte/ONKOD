@@ -51,15 +51,15 @@ Predictive text may analyze the words being typed locally to provide relevant su
 
 ## 5. Clipboard
 
-Onkod includes clipboard functionality that may allow you to view recently copied content, reuse clipboard items, pin clipboard items, delete clipboard items, and store screenshots in the clipboard when that feature is enabled.
+Onkod includes clipboard functionality that may allow you to view recently copied content, reuse clipboard items, pin clipboard items, delete clipboard items, and add an image you explicitly choose with Android's system photo picker.
 
 Clipboard content is handled locally on your device. Onkod does not upload clipboard contents to a server and does not share clipboard contents with third parties.
 
 You can delete clipboard items or clear clipboard history through the keyboard interface or settings. Pinned clipboard items may remain stored locally until you manually remove them.
 
-## 6. Screenshots Saved to Clipboard
+## 6. Images Added to Clipboard
 
-If you enable “Save screenshots to clipboard,” screenshots may appear in Onkod's local clipboard history. These screenshots remain on your device. Onkod does not upload, transmit, analyze remotely, or store those screenshots on an Onkod server. You can disable this feature at any time.
+When you choose “Add image to clipboard,” Android's system photo picker lets you select one image without giving Onkod access to your photo library. The selected image is copied into Onkod's local clipboard storage on your device. Onkod does not upload, transmit, analyze remotely, or store the selected image on an Onkod server. You can delete it from Onkod's clipboard at any time.
 
 ## 7. Sensitive Information
 

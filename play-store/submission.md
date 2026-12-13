@@ -98,10 +98,10 @@ Use the content rating questionnaire for a utility/tools keyboard:
 
 ## Release Notes
 
-Onkod Keyboard v1.0.0 — First public release.
+Onkod Keyboard v1.0.2 — Release optimization and photo picker policy update.
 
 - Somali, English, and French keyboard support
 - Smart typing and prediction features
 - Text shortcuts and emoji suggestions
-- Clipboard and screenshot-to-clipboard options
+- Clipboard and system photo picker support
 - Custom layout, theme, font size, sound, and vibration settings

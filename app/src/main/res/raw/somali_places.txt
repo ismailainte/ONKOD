@@ -1,0 +1,5565 @@
+# Built-in Somali geography dictionary
+# Source: GeoNames country extracts (CC BY 4.0), https://www.geonames.org/
+# Coverage: Dhulka Soomaalida — Soomaaliya, Soomaali Galbeed, NFD, iyo Jabuuti.
+# Feature classes: administrative divisions (A) and populated places (P).
+'Ali 'Adde
+‘Ali ‘Addé
+'As 'Ela
+‘As ‘Êla
+Aabaan Weyn
+Aabaan Yare
+Aabarak
+Aabow
+Aadan Harmey
+Aadan Nuur
+Aadan Waraabow
+Aadan Yabaal
+Aaminaay
+Aantaara
+Aawla
+Aayolay
+Aba Yonis
+Āba Yonīs
+Abaaji
+Abaar Yoma
+Abaarey
+Abaarso
+Abaati
+Abaayle
+Abaayow
+Ababscia
+Abac Gurei
+Abag Dheere
+Abakor Cadaawe
+Abal
+Abaq Dheere
+Abaq Mudule
+Abaqsaarre
+Abawle
+Abbaayow
+Abbannaale
+Abdi Arbo
+Abdi Dhore
+Abdi Uurane
+Abdul Chadar
+Abdul'-Gadir
+Abdul’-Gadir
+Abdurug
+Abees Eemid
+Abeesaale
+Abeesgarwaal
+Abeselli
+Abikarow
+Abliko
+Aboow Cali
+Aborey
+Aborko
+Aboro
+Aboskul
+Āboskul
+Abou
+Abrarow
+Abrone
+Abu Gala
+Aburriin
+Abuu Sheegow
+Abuukar Xaaji Figow
+Ada
+Adable-Ouunre
+Adad
+Adad Dader
+Adadale
+Adadere
+Adadle
+Adado
+Adahio
+Adailou
+Adale
+Adale Afweyno
+Adale Ibrahim
+Adaliyow
+Adalou
+Adan Yabaal
+Adat
+Addama
+Addao
+Addon
+Addow
+Adega Mobilen
+Adego
+Adegow
+Adeile
+Adelta
+Adem Yonis
+Ādem Yonīs
+Aden Libah
+Adeyo
+Adhicadeeye
+Adigala
+Ādīgala
+Adinsoone
+Ado
+Ādo
+Adodle
+Adot
+Adoyla
+Adur
+Aerolaf
+Aesow
+Af Barwaaqo
+Af Cad
+Af Ed
+Af Gudud
+Af Gudut
+Af Karin
+Af Ruugleey
+Af Uen
+Af Yar
+Afaafo
+Afaisi
+Afar Daar
+Afar Iato
+Afaryag
+Afcadare
+Afdega
+Afdem
+Āfdem
+Afder
+Afder Zone
+Afdub
+Afgooy
+Afgooye
+Afgooye Cadde
+Afgooye Yare
+Afguduudle
+Afhuug
+Afier Addo
+Afieraddo
+Afiere
+Afjiinow
+Afkala Haya
+Afkehasle
+Afmadow
+Afweyn
+Ag Giogsi
+Agabar
+Agagin
+Āgagīn
+Agaha Calaiu
+Agamsaha
+Agar Gul
+Agar Uen
+Agarada
+Agarboale
+Agarrei
+Aggare
+Agghini
+Agille
+Agin
+Ago Merodeh
+Agodi
+Ahable
+Ahamali
+Ahmed
+Āhmed
+Aia Bentih
+Aiesloho
+Aifelle
+Aifodo
+Aikijedi
+Ailesho
+Airebehje
+Airolaf
+Ajaaw
+Ajao
+Ajeleri
+Akachio Location
+Akamso
+Akirangondu Sub-Location
+Akiria Ngondu Sub-Location
+Akoya
+Ākoya
+Aktimu
+Āktimu
+Al Marodle
+Al Medou
+Alaalacadka
+Aladhajo
+Alafuutow
+Alaïli Ḏaḏḏa‘
+Alaili Dadda`
+Alambuur
+Alanshile
+Albasa
+Aleelaale
+Ali Assan
+Ali Gala
+Ali Gedi
+Ālī Gedī
+Ali Isa
+Ali Oune
+Ali Sabieh Region
+Ali Sabih
+Alifow
+Alinjur
+Alio Eddao
+Alla Gabe
+Allanga Gurrow
+Allarto
+Allenta
+Alley Badey
+Alol Lamma Gad
+Alundi
+Amaro
+Āmaro
+Ambabbo
+Ambago
+Ambalio
+Ambouli
+Ambul
+Amen
+Āmen
+Amiiney
+Amino
+Aminow
+Amoissa
+Amora
+Āmora
+Amuathi 1 Sub-Location
+Amuathi 2 Sub-Location
+Amudleh
+Amungenti Sub-Location
+Amwaathi Sub-Location
+Amwathi Sub-Location
+Anaba
+Anagoys
+Analli
+Anamaleh
+Ancherrou
+Andali
+Ando Bait
+Ando Beyd
+Āndo Bēyd
+Anduuma
+Anghor
+Anghor Daban
+Angolle Uein
+Angorti Dalmadot
+Anio
+Aniuma
+Ankele
+Annaculu
+Anole
+Anoune
+Antuamburi Sub-Location
+Antubetwe Kiongo Sub-Location
+Antubetwe Njoone Sub-Location
+Antubuchio Sub-Location
+Anzubisto
+Aqab Doco
+Aqal Saar
+Ar Gummo
+Ar Shevel
+Ār Shēvēl
+Ara Arba
+Āra Ārba
+Ara Bacalle
+Ara Bonel
+Ara Gabana
+Ara Goro
+Ara Lughei
+Ara Mumed
+Ara Samanter
+Ara Unne
+Araara
+Arabdura
+Arabi
+Ārabī
+Arabia
+Arabsiyo
+Arale
+Aran Areh
+Aran Arrei
+Araqolab
+Arar Gubetti
+Arar Yarey
+Ararchi Eggi
+Araroba
+Ararro
+Arbadinle
+Arbe'in
+Ārbe’īn
+Arbey Cabdi
+Arbi
+Arbo Abdi
+Arbohiray
+Arbow
+Arbowoheerow
+Arda Dadaja
+Ardalenga
+Areeg
+Arefen
+Ārefen
+Arenaga
+Areri Lalamod
+Argedeb
+Argeeg
+Argegle
+Arghes
+Ari Adeso
+Arieegle
+Arilay
+Arin Ragazz
+Arinder
+Ariradle
+Arisimo
+Arka Adon
+Ārka Ādon
+Armo
+Arnut
+Aroos Beenaat
+Aroos Eber
+Aroos Ibir
+Aroos Xaawa
+Aroreise
+Arosurre
+Aroueina
+Arrho
+Arrinmoog
+Arroberar
+Arta
+Arta Region
+Aruliti
+Arundoole
+Arunle
+Arunlei
+As Eyla
+Asbuli
+Āsbulī
+Ascira
+Asha Fartow
+Asha Gab
+Ashagow
+Assa Hougoud
+Assaley
+Assan Daule
+Astur
+Atheru Ruujine Sub-Location
+Ato
+Au Barre
+Au Bube
+Au-Serrou
+Aual Alas
+Aual Nagot
+Aual Selo
+Aual Tirre
+Aualgube Hai
+Audelle Ier
+Audelle Uen
+Auki Sub-Location
+Avarboda
+Avarfaro
+Aveno
+Aw Aadan Fayi
+Aw Aamow Rooble
+Aw Axmad
+Aw Baasow
+Aw Biti
+Aw Bitte
+Aw Cariif
+Aw Cusmaan
+Aw Daarow
+Aw Dheegle
+Aw Dhuroow
+Aw Dhuubow
+Aw Gooye
+Aw Guurow
+Aw Humoow
+Aw Jiloole
+Aw Kuulamuudey
+Aw Kuulaw
+Aw Liibaan
+Aw Mayow
+Aw Misigey
+Aw Mordi
+Aw Nagay
+Aw Raansow
+Aw Reenow
+Aw Riinow
+Aw Sacad Aawow
+Aw Sagaare
+Aw Shabeel Isaaq
+Aw Shini
+Aw Xajow
+Aw Yaale
+Aw Yaay
+Aw Yarow
+Aw Yarow Maroodiyoow
+Awal Buley
+Aware
+Āwarē
+Awben
+Āwben
+Awdey
+Awdheere
+Awdiinle
+Aweey
+Awgoosh
+Awkelef
+Awla Sidi
+Awlo
+Awu Bere
+Āwu Berē
+Awubere
+Āwuberē
+Axmed Cigoow
+Axmed Gaas
+Axmed Guure
+Axmed Kamatiirey
+Axmed Maxamed Cali
+Ay Buulleey
+Ay Buuraaley
+Ay Dooya
+Ay Guud Wiin
+Ayaroy
+Aydora
+Āydora
+Ayesha
+Ayroobley
+Aysha
+Aysuure
+Ba Aror
+Baabash
+Baabo
+Baacyar
+Baad Faadan
+Baad Fadumo
+Baadino Fittoriyo
+Baadlei
+Baaduin
+Baahan
+Baalcad
+Baale
+Baalgudde
+Baalley
+Baanyaale
+Baanyale Banka
+Baanyale Goof Galoole
+Baanyale Mubaarak
+Baar
+Baar Gacallawe
+Baarbadan
+Baardheere
+Baarey
+Baarow
+Baarrow Weyne
+Baarta Faanye
+Baas Ma Leh
+Baasaay
+Baasani
+Baasani Anjalo
+Baasani Oreste
+Baasi
+Baasl
+Babaay
+Babelow
+Bacaad
+Bacaadley
+Bacaadlow
+Bacaadweyn
+Bacado
+Bacadweyne
+Bacassar
+Bacaw
+Baceyga
+Bacugia
+Bad-Bad
+Badanbadu
+Badhaadhe
+Badhan
+Badhan District
+Badle
+Baduein
+Badweyn
+Baemada
+Bafley
+Bagaadey
+Bagahar
+Bagiagiar
+Bahad
+Baidoa
+Bair Said
+Bajeela
+Bajiino Jannaay
+Bakaar Yar
+Bakal
+Bakar Weyn
+Bakaro
+Bakdaad
+Bakhtiti
+Baki
+Bakooro
+Balaaw
+Balac
+Balad
+Balad Al Amiin
+Balad Raxma
+Balad Raxman
+Baladu Raxma
+Baladul Kariim
+Balaghel
+Balamballe
+Balanbaal
+Balanbal
+Balanbale
+Balanballe
+Balbala
+Balbalad
+Balbalaiar
+Balbale
+Balcad
+Bale Kifle Hager
+Balē Kifle Hāger
+Baleh Dandan
+Balemballeh
+Balesa Bor
+Balguri
+Balho
+Bali Abdi Ali
+Bali Ad
+Baligubadle
+Ballanbaal
+Ballay Hiile
+Balleey
+Balleh Abane
+Balleh Ahmed
+Balleh Dobo Haya
+Balley
+Balleysle
+Balli Adde
+Balli Ahur Barre
+Balli Angie Berdo
+Balli Ano
+Balli Bulhan
+Balli Busle
+Balli Cad
+Balli Calanle
+Balli Damer
+Balli Dhiddin
+Balli Doogle
+Balli Galad
+Balli Godob Diran
+Balli Hagagare
+Balli Hat
+Balli Kaliil
+Balli Lama Adi
+Balli Scillin
+Balliabees
+Ballicalanle
+Ballo
+Ballow
+Baloole
+Balow
+Balumbal
+Bambaaso Kulub
+Bambaaso Mahdi
+Bambila
+Bamburaale
+Ban Dhuub
+Ban Reer
+Ban-chi Surta
+Ban-Yaro
+Banaada
+Banaadir
+Banaanag
+Banaaney
+Banadir
+Banane
+Banbusul
+Bandar
+Bandar Jadiid
+Bandar Jedid
+Bandar Jidiid
+Bandar Murcaayo
+Bandar Salaam
+Bandar Wanaag
+Bandarbeyla
+Bandege
+Bander
+Bandiiradley
+Bangeelle
+Bangeeni
+Banissa
+Bankouale
+Bankoualé
+Banlileheli
+Bannaan
+Bannaaney
+Bansoole
+Banta
+Banyaal
+Banyaale
+Baqalleey
+Baqalley
+Baqdaad
+Baqtile
+Bar Ballei
+Bar Dukkul
+Bar Edeg
+Bar Ganni
+Bar Hugn
+Bar Iere
+Bar Madeghe
+Bar Madobeh
+Bar Muumin Dhoorow
+Bar Shevel
+Bar Shēvēl
+Bar Ujeed
+Baraaktaqol
+Baraale
+Baraawe
+Barabuule
+Baraka
+Baraki
+Barako
+Barcad
+Barchuma Guda
+Bardaale
+Barde Saalax
+Bardera
+Bardiid
+Bare
+Barē
+Barey
+Barēy
+Bargaal
+Bargaan
+Bargheile
+Bargir
+Bari
+Bariir
+Bariira
+Bariirre
+Bariis
+Barkaan Caliyow
+Barkadle
+Barkale
+Barkhadlow
+Barmadauem
+Barow
+Barow Diinle
+Barquuqe
+Barra Goodir
+Barre Cali Xasan
+Barrey
+Barri
+Barri-Fintir
+Barriye
+Barrow
+Barsame
+Barta Faniyo
+Barurudda
+Barwaaqo
+Barwaaqo Weyn
+Baryaalo
+Basaqley
+Bashiir
+Bashiir Malaambow
+Bashir Beere
+Bashmaale
+Basra
+Bata
+Batalaale
+Batuulo
+Bauet
+Baxarka
+Baxdo
+Bayaxaaw
+Baydhaba
+Baygar
+Baysaare
+Bedanbedey
+Beedle
+Beeli-Wacatay
+Beer
+Beer Axmadow
+Beer Bari
+Beer Shabeel
+Beer Xaano
+Beerato
+Beernaasi
+Beerta Afaraad
+Beerta Bisikrini
+Beerta Lixaad
+Beerta Shanaad
+Beerta Siyago
+Beerta Xasan Qaaid
+Beey
+Beeyo Doofar
+Beg Berde
+Beg Berdē
+Behelidle
+Beit Ali
+Bekenisa
+Bekenīsa
+Bel-Ad
+Bela Hare
+Bela Harē
+Belan
+Belcane
+Belecta
+Beled Aamin
+Beled Amiin
+Beled Amin
+Beled Hawo
+Beled Muddey
+Beledweyne
+Belet Amin
+Belet Mseres
+Belet Weyne
+Belet Xaawo
+Belewule
+Belewulē
+Beley
+Belēy
+Belhan Humei
+Beli Adaax
+Ben Gado
+Ben-Darte
+Benbahodi
+Benbesle
+Bendar Cadde
+Bender
+Bender Aman
+Benka
+Ber As
+Ber Au Duben
+Ber-i Cobogori
+Berak
+Berbera
+Bercadle
+Berda Uen
+Berdaale
+Berdale
+Berde
+Berdile
+Beredale
+Bereeda
+Beret
+Beri Siade
+Beridaleh
+Bermagog
+Beynax Barre
+Beyra
+Beytalkariim
+Bi Bidhooy
+Biad
+Biadera
+Biahemedu
+Bibi
+Biciidley
+Bidi
+Biiehau
+Biiji
+Biixiyo
+Bijoliino
+Bike
+Bīkē
+Bil Cilley
+Bila
+Bilciljabe
+Bilcilwayso
+Bilcisha
+Bilel Tobaneh
+Bilhelli
+Biliil
+Bililscia
+Biliq Diinle
+Biliq Maro
+Biliq Roboow
+Biliq Tale
+Bilis Qooqaani
+Bilis Yare
+Bilisa
+Bill Cile
+Billada
+Billaq
+Billeyl
+Billi Weyn
+Biloi
+Biloo
+Bimal
+Bio Addo
+Bio Ado
+Bio Gudud
+Bio Gudut
+Bio Mado
+Bioma
+Birbiris
+Bircot
+Bircul
+Bisiqa
+Bisiqley
+Bissidiro
+Bissîdiro
+Bissig Gundere
+Bixinduule
+Biyadhanane
+Biyafoge
+Biyamadoow
+Biyamathow
+Biye Anod
+Bīye Ānod
+Biye Bahi
+Bīye Bahī
+Biye-Gurgur
+Biyo
+Bīyo
+Biyo Anod
+Biyo As
+Biyo Cadde
+Biyo Kululo
+Biyo Yare
+Biyoley
+Biyooley
+Biyosuur
+Biyoweyne
+Blowka
+Boame
+Bochaier
+Bocole
+Bodboode
+Boddi Cadde
+Bodel Dere
+Bodeleh
+Bodhley
+Bodle
+Bog Daadi
+Bogol Manyo
+Bogolmai
+Bogon Gad
+Boh
+Bohagno
+Bohd Bar
+Boho
+Bohol
+Boia
+Boji
+Bok
+Bola Cohuan
+Bolcot
+Bondara
+Boocane
+Boocda Kabaab
+Booda
+Boodaale
+Boodhka
+Boodhlay
+Boodhley
+Booka
+Booli Diido
+Boolmadu
+Boonka
+Boonkay
+Booraan
+Booriini
+Boorka
+Booshol
+Boox
+Boqo
+Boqol Jire
+Boqor
+Bora
+Borama
+Borama District
+Borame
+Borgianil
+Borgof
+Borle-ier
+Borosole
+Borow
+Borroon
+Bosaso
+Boska Gulane
+Bossaso
+Botin-Liba
+Bottis
+Boul'aos
+Boûl’aos
+Bouyya
+Bown
+Boxo
+Brawa Yare
+Bu Buule
+Bu'aale
+Bu’aale
+Bubayio
+Bubi
+Bubisa
+Bucal Erigo
+Buccurale
+Bud Bud
+Budbud
+Buddi
+Budunbuto
+Bug Mairot
+Bug Tugo
+Bugeey
+Buhodle
+Buileesh
+Bukh
+Bukkurale
+Buklaabow
+Bukuraale
+Bul Aas
+Bul Doho
+Bulacle
+Bulaleh
+Bulbollod
+Bulesa
+Bulla Pesa
+Bullaleh
+Bulo
+Bulo Abdille
+Bulo Alio
+Bulo Ambasse
+Bulo Auculom
+Bulo Avor
+Bulo Balamal
+Bulo Banoi
+Bulo Bilal
+Bulo Biliscai
+Bulo Burto
+Bulo Caitet
+Bulo Caro
+Bulo Cugno
+Bulo Derou
+Bulo El Aile
+Bulo Fara
+Bulo Fert Dole
+Bulo Fiada
+Bulo Galole
+Bulo Garangaro
+Bulo Gasei
+Bulo Ghedudo
+Bulo Gheremei
+Bulo Gian
+Bulo Godut
+Bulo Gof Adde
+Bulo Haldid
+Bulo Harran
+Bulo Hirso
+Bulo Iach
+Bulo Iach Dolet
+Bulo Marer
+Bulo Messer
+Bulo Muniassa
+Bulo Naharo
+Bulo Nefle
+Bulo Nur
+Bulo Nurbadi
+Bulo Olo
+Bulo Saile
+Bulo Samaniar
+Bulo Scecal
+Bulo Scevelo
+Bulo Sehia
+Bulo Sellei
+Bulo Sigalei
+Bulo Tugar
+Bulo Tumas
+Bulo Uaiama
+Bulo Uar Uen
+Buloboda
+Bulu Nuru
+Bulukey
+Buna
+Bunkay
+Buno
+Buq
+Buq Atoti
+Buqda Caqable
+Buqkoosaar
+Bur Ali Fachei
+Bur Calane
+Bur Carrowlay
+Bur Cheir
+Bur Geldel
+Bur Hoos
+Bur Mahago
+Bur Mayo
+Bur Meirale
+Bur Salah
+Bura
+Buraale
+Buraan
+Burader
+Buramo Boorama
+Burao
+Burcai
+Burcosera
+Burdhubo
+Burdodi
+Burey Mannas
+Burfuul
+Burfuule
+Burgaan
+Burgesole
+Burgod
+Burje
+Burji
+Burk'a
+Burk’a
+Burkale
+Buro
+Buro Dughei
+Bursagi-Mallayle
+Burta En
+Burta-En
+Burtinle
+Buruc
+Buruuji
+Bus
+Busa
+Busaar
+Buscbusc
+Buski
+Busle
+Buslē
+Busleey
+Buslei
+Busley
+Buslow
+Bustoole
+Bute
+Bute Helu
+Butiyaalo
+Buubis
+Buuffow Cusbooley
+Buufo Danada
+Buufow
+Buuhoodle
+Buukoh
+Buul Galoole
+Buulaal
+Buulallow
+Buulcaas
+Buulle
+Buullow
+Buulo
+Buulo Aas
+Buulo Afrax
+Buulo Amiin
+Buulo Bacaad
+Buulo Balley
+Buulo Bilaan
+Buulo Bullow
+Buulo Cabdi
+Buulo Cigalle
+Buulo Daaraf
+Buulo Dhaaya
+Buulo Dheer
+Buulo Dhenforur
+Buulo Dooday
+Buulo Duff
+Buulo Edeega
+Buulo Eelay
+Buulo Fajir
+Buulo Feermo
+Buulo Fulaay
+Buulo Ganaay
+Buulo Garas
+Buulo Guduud
+Buulo Gurundhow
+Buulo Hanyow
+Buulo Kuraari
+Buulo Macalim
+Buulo Macallim
+Buulo Madina
+Buulo Makiino
+Buulo Marer
+Buulo Maxamuud Aadan
+Buulo Mintaan
+Buulo Moobleen
+Buulo Nasiib
+Buulo Noofe
+Buulo Obliko
+Buulo Oon Jirre
+Buulo Qalaf
+Buulo Risqi
+Buulo Sabar
+Buulo Shanta
+Buulo Shiikh
+Buulo Subto
+Buulo Togoro
+Buulo Uusla
+Buulo Warabe
+Buulo Warbe
+Buulo Warriiray
+Buulo Xaaji
+Buulo Xaawiyow
+Buulo Xasanow
+Buulo Yuusuf
+Buulo-Guluf
+Buulo-Jannaay
+Buulobarde
+Buulohilowle
+Buur Baan
+Buur Basle
+Buur Cadde
+Buur Caddey
+Buur Dhajis
+Buur Dheere
+Buur Dhijis
+Buur Dhuxunle
+Buur Fuul
+Buur Fuule
+Buur Gaaban
+Buur Gaabo
+Buur Gaduud
+Buur Hakaba
+Buur Halab
+Buur Heybo
+Buur Koy
+Buur Kuulow
+Buur Samarole
+Buur Weyn
+Buur Xaano
+Buur Xaraw
+Buurane
+Buuray Shunle
+Buurbishaaro
+Buurdheer
+Buurfule
+Buurfuule
+Buurhakaba
+Buurka
+Buuro Bahale
+Buuryaqab
+Buusleey
+Buuxow
+Caadey
+Caadle Dhalin
+Caadley
+Caag Bashiir
+Caag Garaar
+Caag Lebile
+Caamir Gacandheer
+Caano
+Caanoole
+Caanooley "A"
+Caanooley ”A”
+Caanooley "B"
+Caanooley ”B”
+Caaqaboy
+Caashe
+Caba
+Cabaasa
+Cabahot
+Cabaydh
+Cabbaas
+Cabdalle
+Cabdalle Kakane
+Cabdalle Shacbaan
+Cabdi Abuukar
+Cabdi Cali
+Cabdi Daahir
+Cabdi Dheere
+Cabdi Faarah
+Cabdi Garuun
+Cabdi Gurey
+Cabdi Kariim
+Cabdi Uqaabi
+Cabdi Xasan
+Cabdillahi Caddow
+Cabdillahi Mudey
+Cabdille
+Cabdille Buur Fuule
+Cabdiyow Geedow
+Cabdulle Kudaad
+Cabdulle Xabad
+Cabedleh
+Cabenaua
+Cabriau Calaleh
+Cabrin
+Cabudwaaq
+Cad Caddey
+Cadaad
+Cadaad Geri
+Cadaadley
+Cadaado
+Cadaadoo
+Cadale
+Cadaley
+Caday Kud
+Cadaydheere
+Cadayley
+Cadayo
+Caddaan Camey
+Caddayle
+Caddey
+Caddey Barre
+Caddi Qoqonay
+Caddiimoole
+Caddow Uul
+Cadduudo
+Cadei Barrey
+Cadey
+Cadey Bare
+Cadey Barwaaqo
+Cadey Qaboobe
+Cadow Jurara
+Cag
+Cagaaran
+Cagacade
+Cagioue
+Cago
+Caiodo
+Caisene
+Caje
+Cajin
+Cajuusa
+Cal
+Cal Marthat
+Cala
+Calaacule
+Calaamo
+Calan Dabe
+Calasow
+Calasow Aadan
+Calega
+Caleyow Kerrow
+Cali Aadan
+Cali Alwaan
+Cali Axmed
+Cali Cayda
+Cali Daahir
+Cali Goble
+Cali Saahid
+Cali Xaaji
+Cali Xaydh
+Cali Xirsi
+Calidheer
+Caligi
+Calihaarrey
+Caliweyd
+Caliyaalo
+Caliyo Erbow
+Caliyo Marayle
+Caliyow Cusmaan
+Caliyow Dooyo
+Caliyow Eene
+Caliyow Muumin
+Callyabaal
+Caloolacad
+Caluula
+Calzane
+Camadheere
+Camalka
+Cambaar
+Cambanaani
+Cambarey
+Cambarow
+Cambuul Lebi
+Cambuul Madhabey
+Cambuul Weyne
+Cambuul Xaraar
+Camor Gila
+Camora Bali
+Canalow
+Cananoola
+Canbar
+Cangiara
+Canjeel
+Cankhor
+Cantor
+Capotinac
+Caqaqable
+Car Weeyn
+Caraay
+Caracase
+Carah Guduud
+Caras Duleele
+Carbis
+Carfeelle
+Carfuuda
+Cariiley
+Carinta Chenleh
+Carmaale
+Carmoole
+Carmooy
+Caro
+Caroweyn
+Carro Muse Case
+Carrooley
+Cascia Debin
+Casciddo
+Casha Gaabo Hubeyrad
+Cashaaro
+Cashow
+Cashow Berkaan
+Cashur
+Casirmaal
+Cauitti
+Caw
+Cawaalegubtey
+Cawjab
+Cawle
+Cawsguduud
+Caynabo
+Cayngala
+Caynle
+Ceeg Bilcille
+Ceek
+Ceel Ableey
+Ceel Afweyn
+Ceel Andalle
+Ceel Baari
+Ceel Baashaalay
+Ceel Bacduur
+Ceel Bakoole
+Ceel Baraf
+Ceel Barde
+Ceel Baxay
+Ceel Bay
+Ceel Berde
+Ceel Bisiq Cadde
+Ceel Buh
+Ceel Burro
+Ceel Buur
+Ceel Cabdi
+Ceel Cabdow
+Ceel Cad
+Ceel Cali
+Ceel Carab
+Ceel Carraale
+Ceel Dameer
+Ceel Dhaareed
+Ceel Dhanaane
+Ceel Dhanyaweyne
+Ceel Dheem
+Ceel Dheer
+Ceel Dheere
+Ceel Dhogonle
+Ceel Dhooble
+Ceel Doofaar
+Ceel Doon
+Ceel Engir
+Ceel Gaal
+Ceel Gaan
+Ceel Galdeys
+Ceel Garab Jeelow
+Ceel Garas
+Ceel God
+Ceel Goof
+Ceel Gool
+Ceel Gudo
+Ceel Guduud
+Ceel Guuloo
+Ceel Heji
+Ceel Hool
+Ceel Huur
+Ceel Jaalle
+Ceel Jilib
+Ceel Lafoole
+Ceel Lahelay
+Ceel Laheley
+Ceel Laqoday
+Ceel Mageed
+Ceel Masaarre
+Ceel Muudaan
+Ceel Qaraare
+Ceel Qorof
+Ceel Qoxle
+Ceel Qurqura
+Ceel Same
+Ceel Shaama
+Ceel Shiikh
+Ceel Waran
+Ceel Wareegow
+Ceel Warre
+Ceel Xaali
+Ceel Xarar
+Ceel Xindhahaane
+Ceel Ya
+Ceel-Adde
+Ceel-Garas
+Ceelal
+Ceelasha Biyaha
+Ceelay
+Ceelayo
+Ceelbuh
+Ceelbuur
+Ceeldheer
+Ceeldheer Cammaara
+Ceelgaalaad
+Ceelka Maxamud Xamud
+Ceellow
+Ceelshiikh
+Ceerigaabo
+Ceeshoy
+Ceganloo
+Cehan
+Celaya
+Celbashaqley
+Ceymog
+Ceynte
+Ch'ek
+Ch’ek
+Chabelley
+Chair Debin
+Cheli Gu
+Chenaf
+Chercher and Adal and Gara Guracha
+Cherim Thileh
+Chinahsen
+Chirchirri
+Chivasciapisci
+Choba
+Ciabis Dol
+Ciddei Jebis
+Cigala Hooleey
+Cigalle Hooley
+Ciiradhame
+Ciisaay
+Cilaan
+Cilmi
+Cilmi Nuux
+Cilmi Shiixaale
+Cirai Cheli Dere
+Cismaan Yarow
+Cocaio
+Cogarti
+Colcol
+Colguula
+Colomat
+Corair
+Coralehe
+Coralle
+Corbes
+Corble
+Corfon
+Coriamu
+Corieli
+Corio
+Cormale
+Corogo
+Coron
+Cororo
+Corou Barrei
+Corridra
+Corsindere
+Corucdoro
+Crocodile Jaws
+Cuban
+Cubocso
+Cuca
+Cuchettu
+Cudanlay
+Cugni Fara
+Cuis Dera
+Culume Allango
+Culume Dagaga
+Cumar Aadan
+Cumar Abooke
+Cumar Beerre
+Cumar Bulle
+Cumar Cusmaan
+Cumar Maxamoud
+Cumaroow Ibrahim
+Cumarow Maddow
+Cuno Qabad
+Cura Baad
+Curale
+Curallei
+Curao
+Curcurta
+Curro
+Cursi
+Cursole
+Curtumo
+Cusbooley
+Cusmaan Khamisow
+Cusmaan Mooto
+Cusmaan Moto
+Cusmaan Quule
+Cusmaan Xasan
+Cusman Jeelle
+Daad Jerow
+Daaddaale
+Daafet
+Daamo
+Daanti
+Daanyeere
+Daarasalaam
+Daarimo
+Daaro
+Daarsi
+Daauudow
+Dab Naar
+Dab Xarar
+Daba
+Daba Galay
+Daba Garo
+Daba Gorayale
+Daba Qabad
+Dabaan
+Dabab
+Dabacaddo
+Dabacore
+Dabadey
+Dabadur
+Dabagale
+Dabagalo
+Daballac
+Dabanac
+Dabandoob
+Dabannac
+Dabarueine
+Dabataag
+Dabayoodle
+Dabder
+Dabdheera
+Dabel
+Dabeoynroor
+Dabey Weyna
+Dabēy Wēyna
+Dabeylley
+Dabeylow
+Dabiil
+Dabo Dheer
+Dabodheere
+Daboli
+Dabool Yarey
+Dabooye
+Daborow
+Dacaar
+Dacar
+Dacarbudhug
+Dacarre
+Dacarre Yarey
+Dacawalay
+Dacub
+Dad Dogh
+Dad Gumbi
+Dadaab
+Dadabalo
+Dadabli
+Dadaj-Bula
+Dadar
+Dadda'to
+Dadda’to
+Dadi
+Dadī
+Dadian
+Dadjenai
+Dadle
+Daduma Addi
+Dafoye
+Dag Lahaa
+Dag Mareer
+Dag Qoono
+Daga Xaab
+Dagaal Yahan
+Dagaane
+Dagaari
+Dagaduud
+Dagago
+Dagah Gudud
+Dagah Waraba
+Dagakhmadabi
+Dagal
+Dagas
+Dagay Beerre
+Daggaras
+Dagguirou
+Dagnerrei
+Daharro
+Dai Saffi
+Daieno
+Dakhanyado
+Dal Dal
+Dalaama
+Dalaash
+Dalaroobare
+Dalbiyaango
+Dall
+Dalladu
+Dallei Malle
+Daloh
+Dalooldho
+Daloolyo
+Dalot
+Dalweyn
+Dalxiiska
+Damaley
+Damalle
+Damanle
+Damasa
+Dambale
+Dambaley
+Dambarre
+Dambasuerer
+Dameer
+Dameerale
+Damerabob
+Damerdjog
+Damêrdjôg
+Damettei
+Damo
+Dan Gorayo
+Dan Wadaag
+Danaaley
+Danab Qoy
+Danaiou
+Danakuus
+Danan
+Ḏânan
+Danane
+Danane Dere
+Danbale
+Danbar
+Dancug
+Dandamale
+Dandan
+Dande
+Dandu
+Dangnerrei
+Dani
+Danis Sipi
+Danle Elei
+Danot
+Danyar
+Daoierri
+Daoudaouga
+Dar es Salaam
+Dara Woha
+Darabqooy
+Daradawanle
+Daradhur
+Daragodle
+Darale
+Daran Taleh
+Dararweyne
+Daratole
+Daraweyne
+Darburruk
+Darderio
+Darfacle
+Dari Sal Weyn
+Dariigada Aw Shiikh Maxamed Rooble
+Darimoh
+Darin Tog
+Darinne
+Daris
+Darka
+Darkenley
+Daroda
+Darrasasse
+Darre
+Darrei Donta
+Darrin Garsit
+Darrow
+Daryaleh
+Dasbiyo
+Daua Aleh
+Daua Ali
+Dauadid
+Dauali
+Dauli
+Davegoriale
+Dawanle
+Dawla
+Dayax
+Dayaxa
+Daydoog
+Dayer Gal
+Daylaale
+Dayma Shiikh
+Daymasame
+Daynuunay
+Deb Arar
+Deb Boni
+Deb Gorum
+Deb Scinnele
+Debatscile
+Debel Weyne
+Debel Weynē
+Deberiag
+Debne
+Debweyn
+Deche
+Deebley
+Deega
+Deegaan
+Deegaanta
+Deeleb
+Deg Biti
+Deg Gonay
+Deg Hiray
+Deg Jannaay
+Deg-ti Alima
+Dega Jebs
+Dega Yiley
+Dega Yilēy
+Degagou
+Degah Medo
+DegaJebs
+Degal
+Degdaa
+Degeelow
+Degeh Bur
+Degehabur Zone
+DegehBur
+Degh Godut
+Degmada Badhaadhe
+Degmada Dayniile
+Degmuduush
+Degsisinta
+Degta Reidab
+Degti Gedi
+Degwariirow
+Deh-Cabo
+Dehi
+Dejah Uar
+Delahalleh
+Dema
+Demerei
+Demergog
+Demuga
+Denan
+Dengego
+Derbiga El Agemsa
+Derbīga Ēl Āgemsa
+Derbile
+Derbīlē
+Dereboshile
+Derela
+Dereo
+Derey
+Deriye
+Dermangit
+Dermatile
+Dermo
+Dermodo
+Deror
+Derri
+Deruksi
+Derwernache
+Dērwērnachē
+Dewele
+Dewelē
+Deylo
+Dha Dhacle
+Dhaankadus
+Dhaay Garas
+Dhaayow
+Dhabad
+Dhabaq Lebi
+Dhaboolaq
+Dhafaad Fuurka
+Dhagardheere
+Dhagaxow
+Dhahar
+Dhahiro
+Dhajalokh
+Dhajimaale
+Dhalanya Dhuux
+Dhallaamocune
+Dhallmaanyoley
+Dhalwo
+Dhamaji
+Dhamas
+Dhamme Yaasiin
+Dhanaan Qawlood
+Dhanaane
+Dhanaano
+Dhanabo
+Dhanful
+Dharaamey
+Dharabo
+Dhariigada
+Dharkaynley
+Dharkaynta
+Dharkeenley
+Dharkeymo
+Dharkeyn Kuus
+Dharooy
+Dharuurada
+Dhas
+Dhawey
+Dhaweynta
+Dhaxanley
+Dhaxtal
+Dhayo
+Dhaysiyo
+Dhedhey
+Dheenka
+Dheenle
+Dheenlo
+Dheere
+Dheg Cabdulle
+Dheg Cadey
+Dhegari
+Dhejiile-Masbadane
+Dhejis
+Dhema
+Dhex-Yaal
+Dhextaal
+Dhey Tubaako
+Dheydhey
+Dhigleey
+Dhiigtaar
+Dhiiktaare
+Dhiingaras
+Dhiiqooley
+Dhilaalo
+Dhimbil
+Dhinawda Dhigdhigley
+Dhinbi Riyaale
+Dhira Doba
+Dhisheek
+Dhisma
+Dhismaale
+Dhobley
+Dhokaal
+Dhokay
+Dhoobleey
+Dhooblow
+Dhoobo
+Dhoqor
+Dhorzi
+Dhubbato
+Dhuboi
+Dhuboy
+Dhukheere
+Dhukoy
+Dhulbaanta
+Dhumay Uusle
+Dhumayle
+Dhumey
+Dhummay
+Dhun Dhufaay
+Dhunfa
+Dhungaal
+Dhungoye
+Dhuqay
+Dhur
+Dhur Cilaan
+Dhurbo
+Dhuroow
+Dhursheen
+Dhurwayle
+Dhusundhus
+Dhuudo
+Dhuumey
+Dhuumow
+Dhuur Belle
+Dhuuroolo
+Dhuusamarreeb
+Dib Dabiib
+Dib Ul Chena
+Diba
+Dība
+Dibber Uin
+Dibi
+Dibile
+Dībīlē
+Diblaay
+Dibo
+Dibrio Meleh
+Dibugur
+Dībugur
+Dicu
+Did Anan
+Didibele
+Didinchi
+Didir Lafcad
+Dif
+Dig
+Diga
+Diga gaw
+Digbiti
+Digbooday
+Dighelli
+Digibu
+Digih Habar Es
+Digira
+Digiran-God
+Diglige
+Diglu
+Digri
+Ḏigri
+Digto
+Dihun
+Diidow
+Diiga
+Diila District
+Diini Goobaale
+Diinle Maxaad
+Diinsoor
+Diiqow
+Dikhil
+Dila
+Dilduch
+Dildug
+Dilla
+Dilmanyaley
+Dimti
+Dīmtī
+Dimtu
+Dīmtu
+Dinlaabe
+Dirdir Muso
+Diriye
+Ditta Sara
+Djibouti
+Djibouti Region
+Doale
+Doba
+Dobo Kabud
+Docol
+Docoley
+Dodole
+Doffe
+Doganheieh
+Doghei
+Dohar
+Dohodi Sen
+Dohollei
+Dol
+Dol Ierei
+Dola Yaabeen
+Dollo
+Dolo Bay
+Dolo Odo
+Domo
+Don Merer
+Donca
+Dondere
+Donfar
+Dongab
+Doobis
+Dood
+Dooday
+Doofaaro Qod
+Doog Yarey
+Doola
+Doolaawe
+Doolo Qoyan
+Doolow
+Doomaar
+Doomcadale
+Doon
+Doon Aw Suurre
+Doon Bilow
+Doon Buraale
+Doon Dheere
+Doon Dheero
+Doon Idow
+Doon Shuule
+Doon Soomaali
+Doon Weyne
+Doon Yare
+Dooncadayga
+Doondheere
+Doongaab
+Doonka
+Doonka Daafeedow
+Doonwaafle
+Doora Weere
+Dooy Gadabay
+Dooy Ruq
+Dooye Shiidle
+Dooyo Cadde
+Dorra
+Doudoub Bolole
+Dovalle
+Doygaab
+Doygab
+Doylale
+Drersin
+Duaeichel
+Dubar
+Dube Dile
+Dube Dīlē
+Dubri
+Dubur
+Duburaha
+Duc
+Ducan Udda
+Dudamori
+Duddum Har
+Duddun Dheer
+Dudduumo
+Dudgubleh
+Dudub
+Dudub Asa
+Duduble
+Dudufodlei
+Dudumaay
+Dudumiya
+Dudun Gallo
+Dudun Guduud
+Dudunle
+Dudweyne
+Dueadera
+Duei Tama
+Dugacio
+Dugsamey
+Dugsiilow
+Dugsiro
+Dugu
+Dugub
+Duguia Iantar
+Dugulle
+Duhuleley
+Duhulelēy
+Duhur Boob
+Duhurboode
+Dujuuma
+Dukaanka
+Dukana
+Dula Carcaraaf
+Duleti
+Duletī
+Dulla Gal
+Duluunka
+Dumaaye
+Dumodleh
+Dunaati
+Dunnan
+Duqiyo Ereey
+Duqiyo Kuusow
+Duqiyo Madow
+Duqiyo Weyn
+Durarey
+Durdere
+Durdērē
+Durdofan
+Durdur
+Durdur Melo
+Durduri
+Dure Emed
+Durgaay
+Durhi
+Duri
+Durre
+Durrei
+Durruqsi
+Durua
+Durualeh
+Duruksi
+Durwale
+Durwalē
+Duscia Milmil
+Dusiilow
+Dusta
+Duuban
+Duubugaas
+Duud Hooyo
+Duudweeyn
+Duur-Cad
+Duura
+Duuray
+Duurey
+Duurgale
+Duurgoys
+Duyer Ali
+Eddi Gellei
+Eeden Dheere
+Eedin Gaal Benle
+Eela Rog
+Eeloole
+Eenow Mideey
+Eeriile
+Ees
+Eeygadhalay
+Egahlou
+Egha Roba
+Eibecher
+Eidarr Dabobe
+Eil Ad
+Eil Garas
+Einleh
+Eiroli
+Eji
+El Abdalla
+El Abgal
+El Abosa
+El Ad
+El Adde
+El Af Gumasorrei
+El Af-ca Uarallai
+El Agable
+El Ahg
+El Alul
+El Aragghelo
+El Arare
+El Ararei
+El Atful
+El Au Uegher
+El Avor
+El Awen
+El Bacari
+El Baccai
+El Bah
+El Bahai
+El Bahal
+El Bahay
+El Bahi
+El Bahid
+El Bai
+El Ballei
+El Bangol
+El Bar
+Ēl Bar
+El Barchile
+El Behid
+El Ben
+El Beru Hagia
+El Bhai
+El Bi'oba
+Ēl Bī’oba
+El Bio Addo
+El Bogofier
+El Boldo
+El Borduel
+El Bururi
+El Cabog
+El Caboi
+El Calidat
+El Candar
+El Cardale
+El Chebed
+El Daddavo
+El Dafarur
+El Dao
+El Davole
+El Dego Gos
+El Deladoi
+El Deluglu
+El Der
+El Dera
+El Dere
+El Dhurre
+El Dibir
+El Donfar
+El Dontole
+El Dubat
+El Dudu
+El Duhunle
+El Dur
+El Edat
+El Fardig
+El Fira
+El Fud
+El Furdan
+El Gabaro
+El Gaimeddo
+El Gandar
+El Gandor
+El Garap
+El Gargaro
+El Garmet
+El Garrora
+El Gavoiad
+El Gharum
+El Ghelda
+El Goddumei
+El Gode
+El Godgod
+El Gof
+El Gomo Uen
+El Gomor
+El Gorei
+El Gosc
+El Gunier
+El Habla
+El Haghen
+El Harre
+El Hore
+El Hume
+El Ille
+El Jigle
+El K'oran
+Ēl K’oran
+El Kawo
+Ēl Kawo
+El Kere
+Ēl Kerē
+El Kere Awraja
+Ēl Kerē Āwraja
+El Kodan
+El Kure
+El Laghodeh
+El Lansciunle
+El Las Derder
+El Lehele
+El Lehele Digodia
+El Lehelei
+El Liheli
+El Madoba
+El Mah
+El Medei
+El Medo
+El Meghet
+El Melhale
+El Merer
+El Mergis
+El Migir
+El Mogor
+El Mugne
+El Nah
+El Raghebis
+El Roba
+El Roka
+El Sai
+El Sceled
+El Taulei
+El Tegavei
+El Turulloro
+El Uaesed
+El Uak
+El Uared
+El Uaro
+El Uarot
+El Ueguet
+El Uerega
+El Uneut
+El Wak
+El Wak District
+El' Levile
+El'-Duri
+El’-Duri
+Ela Hamar
+Ēla Hamar
+Ela Mahallim
+Elaa
+Elabella
+Eladi Mir Mau
+Elafweyn
+Elahano
+Elahmar
+Ēlahmar
+Elai
+Elakal'
+Elakal’
+Elalan
+Elan
+Elanle
+Elbeyih
+Ēlbeyih
+Eldas
+Eldima
+Elejela
+Ēlejela
+Ellan
+Elmolo Village
+Ena Baianle
+Endichi
+Endo Iero
+Er Mescid
+Erasen
+Ērasen
+Erbare
+Erer
+Ērer
+Ergimo
+Eribley
+Erigo
+Erilay
+Erir
+Erjeegle
+Erjegle
+Escudolei
+Etiyal
+Etkiyal
+Eyl
+Eyna Sheladi
+Ēyna Sheladī
+Eynabadow
+Faafxadhuun
+Faajir
+Faaracood
+Faarax
+Faarax Gololey
+Faarax Jiijiile
+Faari Baasi
+Faarjarley Wiila
+Faddhi Tehele
+Fadhigaradle
+Fadhixum
+Faf
+Faf Raxmo
+Fafan
+Fafem
+Fafsula
+Fagal
+Fagan
+Fagay
+Fahday
+Fakey Moxamed
+Fakiya
+Fangarar
+Fanoole
+Fanoole No. 1
+Fanoole No. 2
+Fantafido
+Fantaweina
+Faqayow
+Far Aqable
+Far Ftma
+Far Hid
+Far Janno
+Far Waamo
+Far Weeyn Dur
+Far Xaano
+Farahgeri
+Faranga Mashiim
+Farange Luunge
+Fararali
+Farare
+Faraweine
+Faraweyne
+Farbaraki
+Farbiito
+Farchodey
+Farchodēy
+Fardax
+Fardera
+Fardhiddin
+Farfanqoron
+Farisa
+Fariso
+Farkeerow
+Farkiyeerow
+Farmalagial
+Farsooley
+Farta
+Farxaan
+Faureina
+Faylogooye
+Fed Guduud
+Fede'at
+Fēde’āt
+Federova
+Feillo
+Ferate
+Ferda
+Ferdi Gab
+Ferfer
+Ferlibah
+Fernard
+Fialu
+Fidadedih
+Fidegan
+Fideli
+Fidlabey
+Fido
+Fiila
+Fiilley
+Fiinka
+Fiinka Weera
+Fiinka Weere
+Fiirfiirisa
+Fik
+Fikiro
+Filtu
+Finic
+Finno
+Fiqi Ayuub
+Fiqi Fuliye
+Fiqishinni
+Fitci
+Fodel
+Foka
+Follai
+Fooda
+Foorsa
+Foosi
+Fulaaley
+Fulaayka
+Fulaydheer
+Fulayley
+Fulla
+Fullaay
+Fungamuunyo
+Funyan Dera
+Funyan Dēra
+Furuqleey
+Furuqley
+Futuug
+Fuud Dooro
+Fuud Saqaar
+Fuule
+Fuuma
+Fuur
+Gaabaha
+Gaabaney
+Gaafaay
+Gaaguura
+Gaaguure
+Gaal
+Gaal Dheere
+Gaal Goble
+Gaal Guuris
+Gaal Looge
+Gaal Madoobe
+Gaal Somaal
+Gaalacoodday
+Gaalgube
+Gaalkacyo
+Gaaloolow
+Gaalsomale
+Gaan
+Gaarisa
+Gaashaanle
+Gaatir Oodan
+Gaay Dhiigaale
+Gaaywarrow
+Gaba
+Gaba Gabo
+Gaba Gurali
+Gabaal
+Gabaane
+Gabaanis
+Gabaariyole
+Gabadilli
+Gabagaba
+Gaban Hurudo
+Gabba Galleccia
+Gabiebie
+Gabiley
+Gabiushaale
+Gabolla
+Gaboobe
+Gabrehor
+Gabri Ali
+Gabri Nono
+Gabri Sero Ali
+Gabro
+Gabxanlow
+Gacan
+Gácan
+Gacan Maroodi
+Gad
+Gadhka Carmada
+Gadhyogol
+Gadiisaay
+Gadiisey
+Gadoon
+Gaduud
+Gaduudey
+Gafarsa
+Gafer
+Gafida
+Gafīda
+Gagab
+Gagari
+Gagsoy
+Gaherre
+Gaherré
+Gahood Weeyn
+Gaider Ai Boran
+Gajawa
+Gal Adole
+Gal Cad
+Gal Gaafow
+Gal Gal Onlay
+Gal Goof
+Gal Gorum
+Gal Gub
+Gal Hareeri
+Gal Laageed
+Gal Madoobe
+Gal Madowle
+Gal Shiikh
+Galaame
+Galaangale
+Galabuala
+Galad Ley
+Galadi
+Galafi
+Gâlâfi
+Galamo
+Galangulle
+Galbooy
+Galbow
+Galboy
+Galcad
+Galda
+Galdhabo
+Galdogob
+Gale Bussi
+Galgalo
+Galgalow
+Galhareeri
+Galiyo Guubow
+Galjaw
+Gallool
+Gallow
+Galmeygag
+Galol
+Galolca
+Galool
+Galool Dheer
+Galool Dheere
+Galool Guushan
+Galool Oomane
+Galool Tuure
+Galool Yar
+Galoolay
+Galoole
+Galoole Xasanaw Danyeer
+Galooleey
+Galooley
+Galoolkaa
+Galoolley
+Galoollo
+Galoolo Heer Huun
+Galoolow
+Galoshe
+Galro
+Galweel
+Galxagar
+Galxagarre
+Galxodayo
+Gamaanya
+Gamarey
+Gamber
+Gambisi
+Gambolayo
+Gamboole
+Gammedin
+Gana Weyne
+Ganbar
+Ganber
+Gandaabey
+Gandaba
+Gandarshe
+Gannana
+Gansagur
+Ganta
+Gantamaa
+Ganug
+Gara Hadem
+Garab Cadde
+Garab Ciise
+Garabcad
+Garabis
+Garable
+Garabxagato
+Garacad
+Garadag
+Garahule
+Garal-Duure
+Garan Koof
+Garangarow
+Garap Den
+Garas
+Garas Afra Iere
+Garas Bandiiro
+Garas Barqo
+Garas Bintow
+Garas Buule
+Garas Buulle
+Garas Dhaay
+Garas Guudle
+Garas Herei
+Garas Jeereed
+Garas Mankey
+Garas Moqorrey
+Garas Qalooc
+Garas Shaare
+Garas Weyne
+Garas-ca Damo
+Garascad
+Garasdeele
+Garaska Aw Jeelle
+Garaska Shabada
+Garasle
+Garasleh
+Garasley
+Garasraadi
+Garasuuley
+Garasweynow
+Garavadde
+Garba
+Garba Dheer
+Garba Tula
+Garbagududu
+Garbahaarey
+Garbahaarrey
+Garbodadar
+Garbódadar
+Garbooley
+Garesiyaani
+Garfaale Weyne
+Garfaale Yarey
+Gargaar
+Gargaara
+Gariiley
+Gariire
+Gariirow
+Gariirra Caddey
+Garimu
+Garīmu
+Gariro
+Garissa
+Garmagal
+Garmuda
+Garo
+Garodeh
+Garooreey
+Garoowe
+Garowle
+Garrasleey
+Garriida
+Garsa
+Garsaale
+Garsaale Gaab
+Garsaalley
+Garsala Avascia
+Garsaley
+Garsay Kuusa
+Garsegaba
+Garshiin
+Garso
+Garsoow
+Garweyn
+Garyaale
+Gas
+Gasarta
+Gaashaamo Hawd
+Gasiile
+Gatab
+Gawaan
+Gawaanis
+Gawaanka
+Gaxabdho
+Geba Geba
+Geba Gebah
+Gebas
+Gebia
+Gebiley
+Geblilu
+Ged Deeble
+Gedeb
+Gedeys
+Gedlegube
+Gedlegubē
+Gedobeh
+Geed Abeerah
+Geed Buureed
+Geed Diqsi
+Geed Ful
+Geedaley
+Geedey
+Geedfaqay
+Geedgoy
+Geedlarifay
+Geedo Berkaan
+Geedweyne
+Geele
+Geelle
+Geeri
+Gèeri
+Gees
+Geesaley
+Gefayi
+Geida Debabo
+Gela
+Geladi
+Geladī
+Gelbob
+Gēlbob
+Geldegob
+Gelewi
+Gelewī
+Gelgaris
+Gelhalali
+Geli
+Geli-Darxumo
+Gellinsoor
+Genyu Ado
+Gerad
+Gerar
+Gērar
+Gerarey
+Gerba Abdi
+Gerbe Hale
+Gerbe Halē
+Geriley
+Gerisa
+Germam
+Gerrei
+Gesareeb
+Getiitaley
+Geydho
+Gharreg
+Ghebigaboda
+Ghed Raran
+Ghedgoi
+Ghedid Cali
+Gheider Moro Mererti
+Gheido Aieiu
+Ghel Adei
+Ghel Magal
+Ghel Medoi
+Ghelai
+Gheldabbal
+Gheldezza
+Gheldidis
+Gheledi
+Ghellade
+Ghelocar
+Gheraro Ier
+Gherber Offer
+Gheriale
+Gherigoan
+Gherir Aman
+Gherou
+Gherrogh
+Ghersei
+Ghescud
+Ghesso
+Ghet Barsce
+Ghiligio
+Giadabele
+Giadunlei
+Giaffaie
+Giah
+Giallo
+Gian Der
+Giapto
+Giara Abarou
+Giara El
+Gibil-ku-Dirir
+Gidhees
+Gieleh
+Giir Weyne
+Gillab Rugis
+Gilo
+Giogi
+Gire
+Giri K'och'er
+Gīrī K’och’er
+Giriftu
+Girma
+Girta Garbahaol
+Girta Gulet Scini
+Giu
+Giuarei
+Giufa Abbasa
+Giumea Giliole
+Giumea Sce Maio
+Glamagaran
+Go' Yar
+Go’ Yar
+Go'oo
+Go’oo
+Goaleh
+Gob Barro
+Goba
+Gobanimo
+Gobato
+Gobdheere
+Goberreh
+Gobiyere
+Gobīyerē
+Goble Hodan
+Gobley
+Gobo Gobo
+Gobo Kibir
+Gobobley
+Goboblēy
+Gobolka Awdal
+Gobolka Bakool
+Gobolka Banaadir
+Gobolka Bari
+Gobolka Bay
+Gobolka Galguduud
+Gobolka Gedo
+Gobolka Hiiraan
+Gobolka Jubbada Dhexe
+Gobolka Jubbada Hoose
+Gobolka Mudug
+Gobolka Nugaal
+Gobolka Sanaag
+Gobolka Shabeellaha Dhexe
+Gobolka Shabeellaha Hoose
+Gobolka Sool
+Gobolka Soomaalida
+Gobolka Togdheer
+Gobolka Woqooyi Galbeed
+Gobrou
+Gobto
+Gobweyne
+God Ad
+God Adde
+God Cabobe
+God Cad
+God Lagodei
+Godaalo
+Godama Dera
+Gode
+Gode Awraja
+Godē Āwraja
+Gode Zone
+Godeia
+Godeli
+Godene
+Godenē
+Godere
+Godey
+Godgal
+Godinlabe
+Godir Aleh
+Godire
+Godīrē
+Godka
+Godob Addon
+Godob Jiraan
+Godobay
+Godobey
+Godoboy
+Godod
+Godomei
+Godova Govede
+Godudo
+Goduen
+Gof
+Gof Caddey
+Gof Gorioueine
+Gofei
+Gofka
+Gogaysa
+Gogaysi
+Gogeyti
+Gogēytī
+Gogol Wanaak
+Gogolis
+Gogoru
+Gogti
+Gohad
+Gohule
+Goiale
+Gol
+Gol Ladda
+Gola
+Gola Fardod
+Gola-Akro
+Golaai
+Golay
+Golder
+Goldhow
+Goldogob
+Golei Uaga
+Golelcha
+Golgol
+Golgolsceval
+Golja
+Goljano
+Goljini
+Goljīnī
+Gollay
+Golmallab
+Golo Giacaro
+Goloda
+Golol
+Golol Dheere
+Gololey
+Gololka
+Gololley Jawhar
+Golongol
+Goloole Bar
+Golooley
+Goloonle
+Golorot
+Golosawe
+Golosawē
+Golwayn
+Golweyn
+Golwiin
+Gombor
+Gombor Tuleh
+Gombor Uadel
+Gomeeni
+Gomei
+Gommarey
+Gomor
+Gon Weyne
+Gonaaf
+Gonda Libah
+Gondere
+Gondoli
+Gongo
+Gonownog
+Gonreh
+Goobweyn
+Goodallow
+Goodey
+Goodi
+Goof
+Goof Abaaley
+Goof Ganaan
+Goof Guduud
+Goof-Maaday
+Goofado
+Gool Weeyne
+Goomare
+Goombir
+Goomuur
+Goonlagonle
+Goonle
+Goorka
+Goormay
+Gopsor
+Gorabous
+Goragiahor
+Gorayacowl
+Gorayaood
+Gorayeryaal
+Gorayo Humeh
+Gorbalmi
+Gordan
+Gorei
+Gorer Weyn
+Gorera
+Gorey
+Gorgaal
+Gorghis
+Gorgor
+Gori Rit
+Goriai
+Gorisane
+Gorite
+Goro Jacawe
+Gorou
+Gorra
+Gorrog
+Goryaale
+Goryo
+Gos
+Gosol
+Gota
+Goua
+Goubeto
+Goubéto
+Goubetto
+Goubétto
+Gowlallo
+Gowsaweyne
+Goxoo
+Goyta
+Grangrasle
+Griftu
+Grunlow
+Guasasali
+Guba Arar
+Guba Geeriya
+Guba Madaro
+Guba Sala
+Gubad Lafole
+Gubadi
+Guban
+Gubane
+Gubataxil
+Gubato
+Gubbet Uasasa
+Gubedley
+Gubei
+Gubet Fara
+Gubetgun
+Gubi Coude
+Guburka'as
+Guburka’ās
+Gud Ado
+Guda Caddo
+Gudale
+Gudaueina
+Guddama
+Guddo
+Gudero
+Gudgawobeh
+Gudmo Afaf
+Gudmo Biyo Cas
+Gudolaab
+Gudoqor
+Guduud
+Guduudo
+Guduudo Dhunte
+Guelile
+Gufo Xundubey
+Gugumaale
+Gugux
+Guirrari
+Guisti
+Gul Anod
+Gul Cali
+Gulaanle
+Guldima
+Gulfa
+Gumar
+Gumar Gaalo
+Gumarrey
+Gumarta
+Gumbah
+Gumban
+Gumbi
+Gumbur Ottum
+Gumbura
+Gumburka Hare
+Gumburka Harē
+Gumburlaawe
+Gumburlibaax
+Gumerhe
+Gumerhē
+Gumerrei
+Gumur
+Gumur Ad
+Gumuurta
+Gunbur Skiikhdoon
+Gunu Gadu
+Gura Arba
+Gurabow
+Guraladig
+Guraleh
+Gurara
+Gurase
+Gurayar
+Gurbo
+Gurbub
+Gurdaan
+Gureholad
+Gures
+Gurēs
+Guri Addo
+Guriasamo
+Guriel
+Gurinlow
+Gurmeyso
+Guronlow Haarbargalad
+Gursum
+Gurtimaley
+Gurubay
+Gurur
+Guubatii
+Guubey
+Guud Caanood
+Guud Cad
+Guudaanto
+Guudka
+Guulma Waydo
+Guumarey
+Guumays
+Guumba
+Guumeysle
+Guumisole
+Guumisow
+Guunyo Rooble
+Guuraay
+Guwela
+Haabsooy
+Haadweyn
+Haaf
+Haaji Maxaad
+Haan Gale
+Haarbar Galad
+Haarow
+Haatko
+Haaway
+Habaabshe
+Habaasweyne
+Habab Git
+Habad
+Habala Tomaloh
+Habare
+Habareh
+Habariheshay
+Habas Weyn
+Habaswein
+Habay Gare
+Hablela
+Hāblela
+Habo Culo
+Habul
+Hacaca
+Hachech
+Hadaaftimo
+Hadd
+Hadew
+Hadeytacawl
+Hadeytaweyne
+Hadhwanaag
+Hadili
+Hadle
+Hadoje
+Haduuman
+Haf
+Haf Gudud Mahan
+Hagadera
+Hagal
+Hagarrow
+Haggari
+Hagia El
+Hagu
+Hahi
+Hais
+Haji
+Hājī
+Halaua
+Halcho
+Halgen
+Halisa
+Hallaye
+Halle
+Halloua
+Halluuq
+Halule
+Haluod
+Haluul
+Hama
+Hamanle
+Hamas
+Hammero
+Hammet
+Hamude
+Hamudē
+Hamug
+Hamunle
+Han Daraaf
+Hanan
+Hancochib
+Hando Dirshe
+Hando Dīrshē
+Hanghei
+Hangoodle
+Hangut
+Hanoole
+Hantiwadaag
+Hantiwadaaq
+Hanzerah
+Haqayo Malaasle
+Har
+Har Cadaad
+Hara
+Hara Buti
+Hara Cadera
+Hara Fara
+Hara Hurile
+Hara Madheera
+Harag Jiid
+Harardaret Deta
+Harardighet
+Hararec
+Harawa
+Harbaweyn
+Hare
+Hare Gudi
+Hare Gudī
+Hareeri
+Hareeri Caadle
+Hareeri Kalle
+Hareeri Maalinwarfaa
+Haren
+Harerge Kifle Hager
+Hārergē Kifle Hāger
+Hareri Falaq
+Harewe
+Harewē
+Harganta Enow
+Hargele
+Hargeysa
+Hargheile
+Hargo
+Hargoleh
+Haridfi
+Hariyo
+Hark'ebobe
+Hark’ebobē
+Haro
+Haro Ararsa
+Haro Bele
+Haro Buyo
+Haro Illibir
+Haro Munna
+Haro-Lugoole
+Haro-Shiikh
+Haroresa
+Hārorēsa
+Haroreys
+Harorēys
+Haroris
+Harraa
+Harrow
+Harshin
+Hartiqanle
+Hartishek
+Hartīshēk
+Harunta Kelial
+Haruru
+Haruuqooy
+Hase'ade
+Hase’ādē
+Hasi
+Hāsī
+Hassandera Kebir
+Hassem Gadoche
+Hawa Oonlow
+Hawanley
+Haydabale
+Hebadow
+Hebateh
+Heded
+Hedi
+Hedidale
+Heebooy
+Heer Aw Ciise
+Heer Aw Eeden
+Heer Aw Madow
+Heer Aw Shlikh Abikar
+Heer Caliyow Mamow
+Heer Faqi
+Heer Isaaq
+Heer Macalim
+Heer Mataan
+Heero
+Heigali
+Heilacabo
+Helashiid
+Helem Bahaila
+Helenadur
+Hell-Shild 2
+Hem Auare
+Hemal
+Hemanle
+Hemin Gurei
+Hen
+Hen Daier
+Hendheysa
+Heno
+Her Ay Casha
+Hera Mata Gooy
+Heragal
+Herajeeran
+Here
+Hereerra Jiifa
+Heregel
+Hērēgēl
+Hero Caralei
+Hesin
+Heudooliyow
+Heydabta
+Hida Haro Mare
+Hididelli
+Hidweyne
+Higleh Gorder
+Higler
+Higlet
+Higlofilgin
+Hiil Buraan
+Hiinfaal
+Hiiraan
+Hilakalio
+Hilala
+Hilashiid
+Hilfato
+Hilla Bacaad
+Hillo Aw Mahad
+Hilo Ari
+Hilo Axmadey
+Hilo Shiid
+Hilobannaah
+Hilow Gurbaanle
+Hiltu
+Hin
+Hobinshe
+Hobishole
+Hoble
+Hobyo
+Hodaiu Uen
+Hodan
+Hodlei
+Hodol Dabab
+Hodooy
+Hoga
+Hogat
+Hogganka Mashruuca
+Hoja Wajeer
+Holhol
+Hollis
+Holoqtiirag
+Homboy
+Homisso
+Hooday
+Hoogey
+Hoohoble
+Hoosingo
+Hoosow
+Hora Califo
+Horahaadley
+Horefedi
+Horefedī
+Horeley
+Horelēy
+Horgooy
+Horma
+Horma Liibaan
+Horoflillo
+Horseed
+Horufadhi
+Hosale
+Hosalē
+Howlwadaag
+Hubaar
+Hubsaay
+Huddis
+Huddisa
+Hudi
+Hudur
+Hufay
+Hul Cugir
+Huladolu
+Huley
+Hulluuq
+Huluul
+Humbawe
+Humbow
+Hundegal
+Hundulli
+Hungai
+Hurdiyo
+Hurdur
+Hureen
+Hurso
+Hurway
+Iabel Bon
+Iach Amado
+Iach Ari
+Iach Bulle
+Iacle
+Iasup
+Ibdow
+Ibooto
+Ibrahim Cali Meyrre
+Ibrahim Gurban
+Ibrahim Haafo
+Ibrahim Mursal
+Idaada
+Idaadlow Mataakooy
+Idaaloow
+Idaaw Madow
+Idad Geeri
+Idada
+Idadlow
+Idannug
+Iddeed Wanle
+Ideedley
+Idenki
+Īdenkī
+Idhan
+Ididole
+Idinta
+Idoole
+Idow Guudow
+Iedo
+Ifante
+Igeysi
+Iglale
+Iglole
+Iidow
+Iidow Liibaan
+Iidow Qudoow
+Iimaan
+Ijaara
+Ijara
+Ijara District
+Ikirray
+Il Marodi
+Ilad
+Ilalo
+Ilbir
+Ilduc Uein
+Iled Godir
+Ileret
+Ilik Madoobe
+Ilka Weyne
+Ilkabere
+Illay
+Illig
+Illigh
+Illinta Bacaado
+Illinta Dhexe
+Illinta Qoryaale
+Illow Antow
+Ilma Shiikh
+Ilmadade
+Ilo Addo
+Ilo Un
+Īlo Un
+Ilooyi
+Imaud
+Imi
+Īmī
+Ina Irman Ad
+Inaafmadow
+Inadadan
+Inasoogsatu
+Ineguha
+Injineeri
+Inkaar
+Intee Ka Kadiidaa
+Iongali
+Ionnis
+Irrwar
+Irwarka
+Isaaq
+Isbiil
+Isbilla
+Iscora
+Isgaad
+Isgagoonaweyn
+Isgeed
+Isghibil
+Isgow
+Isgoy
+Isguuled
+Isha
+Isha Gugban
+Ishiolo
+Isiolo
+Iska-Reh
+Iskudar
+Iskudhoon
+Iskushub
+Iskushuban
+Islaaw
+Islan Wiyn
+Islan Yaray
+Islo Abdi
+Islow Geedi
+Ismaaciil
+Isomareey
+Istaduuto
+Istanbuul
+Ithima Location
+Iub
+Iug Hun
+Iumbis Garre
+Iya Hareda Ali Beyle
+Īya Hareda Ālī Bēylē
+Iyeleh
+Jaag Ura
+Jaakumow
+Jaamac Liibaan
+Jaanjow
+Jaaraahorato
+Jaba Dimtu
+Jabdhurwaa
+Jabi
+Jable
+Jabuuti
+Jacar
+Jadan
+Jadiid
+Jafoole
+Jaglaleh
+Jalalaqsi
+Jaleelo
+Jalifanle
+Jallam
+Jamaame
+Jamame
+Jambaluul
+Jambarow
+Jameeca
+Jameecada Aabow
+Jameecada Aw Shiikh Cumorow
+Jameecada Dooxa
+Jameecadi Habardooy
+Jameeco
+Jameeco Aaminey
+Jameeco Misra
+Jameeco Mubaarak
+Jameeco Mukhtaar
+Jameycada
+Jami Gaban
+Jan
+Jana Cabdalle
+Janaale
+Janiino
+Jannaale
+Jannaay
+Jannai
+Jarad
+Jarar
+Jare
+Jarē
+Jariiban
+Jasiira
+Jawhar
+Jebel
+Jebsa
+Jeda
+Jeer Baasoole
+Jeeran
+Jeerrow
+Jelhalali
+Jemeecada
+Jemeecada Kerrow Deqa
+Jerer
+Jibagalle
+Jibalei
+Jibiley
+Jicibow
+Jidali
+Jidbaale
+Jiddo
+Jidhi
+Jidoow
+Jidow
+Jif
+Jiibey
+Jiif Yarey
+Jiiga
+Jiilaale
+Jiima
+Jiingadda
+Jiinis
+Jiiq
+Jiiqley
+Jiirada Buur Kuulow
+Jiirfa
+Jijiga
+Jilaalow
+Jilib
+Jilibey
+Jillalliimo
+Jilole
+Jilyaale
+Jimaboota
+Jimcaale Eenow
+Jimcada Dheen
+Jimcadi Dhilmanyole
+Jimeesi
+Jinni
+Jirhul
+Jirit
+Jiriyele
+Jīrīyelē
+Jirkaah
+Jirma
+Jiroole
+Jirriiban
+Jiumcaale
+Jofay
+Joofley
+Jorje
+Josle
+Joslē
+Jowhar
+Jowlo
+Jubba
+Jumba
+Juula
+Juura
+Juurile
+Juwaaley
+Juwaarey
+K'aha
+K’aha
+K'ahi
+K’ahī
+K'awdera
+K’awdēra
+K'ebri
+K’ebrī
+K'ebri Beyah
+K’ebrī Beyah
+K'ebri Dehar Awraja
+K’ebrī Dehar Āwraja
+K'elafo
+K’elafo
+K'elafo Awraja
+K’elafo Āwraja
+K'emarmere
+K’emarmerē
+K'ensekeror
+K’ensekeror
+K'ere'anz
+K’ere’ānz
+K'och'ara
+K’och’ara
+K'orahe
+K’orahē
+K'uran
+K’uran
+Kaabsiini
+Kaadheerey
+Kaambooni
+Kaathene
+Kaay Sanay
+Kaaysiney
+Kaban Jife
+Kaban Weyn
+Kabauarr
+Kabaxweyn
+Kablaandi
+Kabo-Kutab
+Kabxanley
+Kabxanlow
+Kadaarow
+Kadiga Dhanaan
+Kadyow
+Kafiinge
+Kahandhale
+Kaiin
+Kain Galoleh
+Kal Qaliifo
+Kala Hargo
+Kala Weyne
+Kalabaydh
+Kalacha
+Kalaguur
+Kalarog
+Kalawle
+Kalbarre
+Kaldaray
+Kalgaraf
+Kali Dheenle
+Kalikooka
+Kalis
+Kalmasso
+Kaluundi
+Kalyaxeed
+Kamad
+Kamatanyi
+Kamiiro
+Kampi Ya Juu
+Kampi Ya Sheikh Omar
+Kampsayt
+Kamsuuma
+Kangeta Sub-Location
+Kansane
+Karama Sub-Location
+Kargi
+Karin
+Karin Dabayl Weyn
+Karin Tuurwa
+Karingorfood
+Karinkarin
+Karmale
+Karre
+Karrow
+Karuure
+Kashid
+Kashida
+Kaskaare
+Kaskey
+Kawaaloow
+Kaxarey
+Kaxarow
+Kaxarrow
+Kaxyalo
+Kaynaan
+Kaysaney
+Kaysannay
+Kaytooy
+Kaytoy
+Kebri Beyah
+Kebri Dahar
+Kedera-Ade
+Keeroy
+Kelafo
+Khaboko
+Khadzhi-Bare
+Khajafey
+Khaliif
+Khamiisey
+Khor Angar
+Khôr Angar
+Khorof Harar
+Kibiile
+Kidi Faani
+Kiegoi Sub-Location
+Kiguchwa Sub-Location
+Kiisuro
+Kilindini Sub-Location
+Killelu
+Kilomitirka Lixdanaad
+Kinna
+Kiridh
+Kismaayo
+Kismayo
+Kiyaan
+Kiyaanno
+Kob Dhexaad
+Koban Kow Kow
+Kobon
+Kobonle
+Koboogobta
+Koday
+Kolbio
+Kolbiyow
+Kololo
+Kolonyaale
+Kombareere
+Kombeyo
+Konkorey
+Koofirey
+Koolo
+Koonya Gaduud
+Kooreeba
+Kootin
+Kor Cad
+Kor Kaamar
+Korago
+Korahe
+Koranbod
+Korandadda
+Korar
+Korbesa
+Koreey
+Korey
+Korfou
+Koridzhub
+Koriso
+Korisow
+Korji
+Korkaa Maray
+Korkaamaray
+Korkoor
+Korkor
+Kormarey
+Kormari
+Kormey
+Korooy
+Korow
+Korr
+Korrow Shidleey
+Korudheer
+Korunbod
+Kotile
+Kotulo
+Koussour Koussour
+Kouta Bouyya
+Koûta Boûyya
+Koyaama
+Krow
+Krow Ay Dhuubay
+Kubcadoy
+Kubi Turkana
+Kubo
+Kud
+Kuddo
+Kudkudaale
+Kukate
+Kukay
+Kul Aamiir
+Kulaameny
+Kulaas
+Kulamawe
+Kulan Xagay
+Kulanka Xaji Cabdi
+Kulanta Shancawo
+Kulmis
+Kulmisyerow
+Kumbareere
+Kumeyda
+Kumnamba
+Kundi
+Kundulah
+Kuniyo
+Kuniyo Warabe
+Kunyabuurow
+Kunyo
+Kunyoaw Guure
+Kunyogo
+Kura Der
+Kura Dere
+Kuraaw
+Kuraawo
+Kuralei
+Kurankuro
+Kuranuh
+Kurar
+Kuri-Bal'
+Kuri-Bal’
+Kurkurmeysa
+Kurmaan
+Kurman
+Kurmis
+Kurta
+Kurtunwaarey
+Kut Barrey
+Kut Kapan
+Kuudud
+Kuun Shabeelle
+Kuuniyo
+Kuunya
+Kuunya Dheetle
+Kuunyada Boodh
+Kuunyo
+Kuunyo Gaydhay
+Kuunyow Qorrow
+Kuus
+Kuusley
+Kuusow
+La Fole
+La Plaine
+La`assa
+Laab Kaban
+Laab Mardha
+Laabaas
+Laabey
+Laag
+Laagmaraa
+Laakta Daaso Casays
+Laaleys
+Laambuul
+Laan Garas
+Laandhi
+Laangalool
+Laanle
+Laantabuur
+Laas Buureed
+Laas Caanood
+Laas Dalabshaan
+Laas Dhuure
+Laas Doomaare
+Laas Magugle
+Laas Xuliya
+Laasa Carro
+Laasa Jaddad
+Laasadhaar
+Laascaanood
+Laaso Dawaco
+Laasqoray
+Laaw Nasarow
+Laazchi Rahaman
+Laba Cariish
+Laba Duley
+Laba Garas
+Labaajo
+Lababaar
+Lababulscio
+Labadaad
+Labagaras
+Labamudul
+Labatan Jirow
+Labawaab
+Labi Buul
+Labi Cade
+Labiguun
+Labiileey
+Lac Bissiglei
+Laf Maakada
+Lafa
+Lafa Gheri
+Lafaale
+Lafagaal
+Lafaleh
+Lafaruug
+Lafchei
+Lafey
+Lafoole
+Lafowacayis
+Lafta-Boqorka
+Lagahida
+Laheleey
+Laheley
+Laidi
+Laisamis
+Lalofto
+Lamalamaale
+Lambar Konton
+Lamma Dad
+Lanbulle
+Lanbuule
+Landair
+Lap Dere
+Laqaadi Waay
+Laqlaajis
+Las
+Las Anelot
+Las Bahai
+Las Chi Bohol
+Las Dauo
+Las Dolop
+Las Durkel
+Las Eldit
+Las Gal
+Las Galoleh
+Las Inedigh
+Las Khorey
+Las Mahan
+Las Mehien
+Las Suban
+Lasarat
+Lasarud
+Lasdeit
+Lasgoriga
+Lasoano
+Latu Botleh
+Lauraar
+Lava Rugodle
+Lawblanga
+Laweyti
+Lawiilay
+Lawiiley
+Lawyacado
+Laz Adale
+Laz Aer
+Laz Gal
+Laz Meleden
+Laz Ole Omone
+Laz-i-Naio
+Lebe Bos
+Lebe Rare
+Lebed
+Lebi
+Lebi Abogher
+Lebi Addi
+Lebi Duule
+Lebi Gambeh
+Lebiley
+Leebo Xeero
+Leebow
+Leego
+Leeska
+Lefe Isa
+Lefe Īsa
+Leflef
+Legah Gelal
+Legunle
+Leked
+Lekumai
+Lele Scido
+Lema Shilindi
+Lengima
+Leuhomene
+Levi Abdulla Weyn
+Levi Aliale
+Levi Fartag
+Levi Musse Adde
+Lewenaji
+Lewenajī
+Libaanga
+Libaaxle
+Libaaxley
+Liban Esa
+Libat
+Libayle
+Libeli Aval
+Liben
+Liben zone
+Libi Buul
+Libimaay
+Liboi
+Libow
+Licchitore
+Liimaale
+Limoole
+Lixmoore
+Lo Gaduud
+Lo'aneba
+Lo’aneba
+Lo'ka-Aroor
+Lo’ka-Aroor
+Loglogo
+Loiyangalani
+Lojir
+Lolisc‘e
+Lolisc`e
+Longopito
+Loowiloy
+Losle
+Loslē
+Low Buulo
+Lowa Isku Rogow
+Lowiga
+Loyada
+Loyengalani
+Lug Sangudle
+Luga Dheere
+Lugabaro
+Luggod
+Lughaya District
+Lughaye
+Lughena
+Luglaaw
+Lugnale
+Lugo
+Luguraagsey
+Luk Haiyah
+Lumi
+Lumich
+Lusoluso
+Luuq
+Luusi
+Ma'aero
+Ma’aero
+Maaga
+Maagey
+Maajiyow
+Maalin Nugur
+Maama
+Maama Sundha
+Maamboy
+Maamoow
+Maandheere
+Maanjoor
+Maanyagaabo
+Maanyomurug
+Maar
+Mabaarag
+Mabaax
+Mabuungo
+Macai
+Macalim Iman
+Macalim Midan
+Macalim Weyn
+Macalin Idle
+Macaqal
+Macaruufa
+Mach
+Macow Dhuldiid
+Mad Caraale
+Mada Addomat
+Mada Barodi
+Mada Uarsisa
+Madax Maroodi
+Madax Waraabe
+Maddiina
+Maddoile
+Madera Dubba
+Madero
+Madgoul
+Madhaamey
+Madhakaji
+Madhooka
+Madige Madishe
+Madiina
+Madiina Cad
+Madina
+Mado
+Mado Gashi
+Mado Yaka
+Madoda
+Madogali
+Madooda
+Madow
+Madow Burre
+Madulow
+Maduulow
+Mafardiini
+Mafoqi
+Maftan
+Magaalayar
+Magaalo
+Magaaloyar
+Magaaoole
+Magaay Muuse
+Magado
+Magalo Ier
+Magan Gifa
+Magar
+Magarauein
+Magdad
+Magla
+Maglal
+Magna Gab
+Magon
+Magorto
+Maguurto
+Maguurto Baalguri
+Mahad Caadow
+Mahaday
+Mahaddayweyne
+Mahadoy
+Mahamudo
+Maikona
+Majabto
+Majiir
+Majiyohan
+Maka Yarey
+Makaay Edde
+Makalaangow
+Makanyaaga
+Makaraan Muudey
+Makuboy
+Makungo
+Makuungo
+Makuuni
+Malaag
+Malaasle
+Malaayka
+Malable
+Malableey
+Malaho
+Malaico
+Malakaroor
+Malayle
+Malayleey
+Malca Dube
+Malca Ghersei
+Maleel
+Maleico
+Malenda
+Malenko
+Malka Galla
+Malkaaray
+Mallic
+Malluukta
+Malmal
+Malmalle
+Malowle
+Mana Moofi
+Manaane
+Manaaraani
+Manaas
+Manaur
+Mandera
+Mandera District
+Mandheera
+Mangab
+Mansuur
+Mansuura
+Mansuura Yar
+Manyiika
+Maqdas
+Maquudaale
+Mara Gubed
+Maraaga
+Maraaley
+Maragududo
+Marai Ascia Mussa
+Maraje
+Maramo
+Maranga
+Maranka
+Marasho
+Marayley
+Marcauene
+Mardha
+Mardhabaan
+Maredleh
+Mareer
+Mareer-Gur
+Mareere
+Mareerey
+Mareero
+Mareerre
+Mareerrey
+Mareerta
+Mareroo
+Marerrey
+Marian Guwaay
+Marile
+Marjaan
+Marka
+Marko
+Marmarkaa
+Marmaro
+Marmuus
+Maro Daltu
+Marobey
+Marodileh
+Maroodey
+Maroodile
+Maroodle
+Maroodmadi
+Marre
+Marreer Bugle
+Marsaan
+Marsabit
+Marti
+Maruf
+Masaagiro
+Masaajid Cali Guduud
+Masagaale
+Masagan
+Masagaweyn
+Masara
+Masela
+Maserka
+Mashaaga
+Mashalaay
+Mashane
+Mashemba
+Mashruuca Dibira Weyn
+Mashruuca Tog-Wajaale
+Masiireey
+Masuadde
+Masuusu
+Mataanyaha
+Matabaan
+Matirikow
+Matuuti
+Maua Location
+Mauro
+Mawgley
+Mawunde
+Maxaas
+Maxad
+Maxamed Axmed
+Maxamed Buurfuule
+Maxamed Saciid
+Maxamed Xasan
+Maxamuudow
+Maxatiifow
+Mayafulka
+Maydh
+Mayenda
+Mayfuurre
+Maykoo Guuraaw
+Mayoongaale
+Mcheruale
+Meama
+Med Cerba
+Medale
+Medeho
+Médého
+Medigan
+Medīgan
+Mediina
+Medlehe
+Meeladeen
+Meene Karron
+Meesa
+Meeyd
+Megag Wein
+Megagle
+Megala-Ad
+Megala-Adi
+Megedley
+Megwin
+Megwīn
+Mehajob
+Mehey
+Meida
+Meigach Mada
+Melasni
+Melha
+Melka Bafeta
+Melka Chireti
+Melka Suftu
+Melka Teka
+Melled
+Menatolli
+Merar
+Mereeg
+Merefle Gumerr
+Mererale
+Meri
+Meridleh
+Merole
+Mersin Galgalo
+Merti
+Meru
+Meru North District
+Mesaar
+Messagit Mohamed Omar
+Messer
+Meykoofuurey
+Meytah
+Meyu
+Midey
+Midhisho
+Midighera
+Miidaay
+Miido
+Miigwa
+Miir Toqwo
+Miire
+Miirkhaliifo
+Miisra
+Mijacaseeye
+Mile
+Miliqo
+Milo
+Mīlo
+Miniasa
+Minshaan
+Mintaal Amiin
+Mintaan
+Mintalamiin
+Mirafadle
+Mirefaratag
+Mirgududu
+Mirimiri
+Miriqlay
+Miro
+Mirriq
+Mirroon
+Mirta Cali Axmed
+Mishaani
+Miski Roon
+Misnaqate
+Misra
+Mitaaniya
+Miudila Slida
+Mobileyn
+Moccoidumis
+Moccoscidedei
+Modoh
+Mogaambo
+Mogadishu
+Mogora
+Moibalo Cor At
+Mokoyjaalle
+Mola Borale
+Mola Gersey
+Molmad Weyne
+Moloolow
+Moluco
+Mombaasa
+Momingot
+Mood Mooda
+Moofa
+Moorajiiddo
+Moordiinle
+Moorogarable
+Moorqoloole
+Mooshe
+Mooyo
+Moq Dor
+Morala
+Morbus
+Mordale
+Moremereer
+Morgawaan
+Morli
+Moro Arif
+Moro Bullei
+Moro Buri
+Moro Goloole
+Moro Idda
+Moro Uaniale
+Morodi Ado
+Morodī Ādo
+Morogavi
+Moroligoy
+Moudo
+Moulhoule
+Moulhoulé
+Mouloud
+Mowkubow
+Moxamed Cumar
+Moxamed Macalim
+Moxamed Nurow
+Moyale
+Moyale District
+Moyka
+Moyle
+Mubaarak
+Mubarak
+Mudawa
+Muddule
+Mudul
+Mudun
+Mugdile
+Mugtaar
+Mugwen
+Mugwēn
+Mukayle
+Mukey Gaamila
+Mukiyo
+Mukiyoow
+Mukiyow
+Mukubo
+Mukudheere
+Mukuley
+Mukumaani
+Mula'ale
+Mula’ālē
+Mulaax Beyle
+Muldata
+Mule'ale
+Mule’ālē
+Mulu
+Muluqey
+Mundila Bayi
+Mundul
+Munfuudhi
+Munggiya
+Mungheio
+Munghia
+Munyow
+Muqakoori
+Muqla Axmed
+Muqtaar
+Murjaan
+Mursal
+Murugeey
+Muruqow
+Muryaale
+Muryoole
+Mus Der
+Mustahil
+Mustahīl
+Muthara Location
+Mutuati Location
+Muudey
+Muudey Qalaf
+Muuna
+Muuno
+Muunya
+Muusa Makuba
+Muusa Xaaji
+Muuse
+Muuse Moxamed Raage
+Muuto
+Naanini
+Naar
+Naathu Sub-Location
+Nadariis
+Naftaa Quur
+Naftaquur
+Nagaadweyne
+Nagacumi
+Nakhchivan
+Namarei
+Naqdhabijo
+Nasib
+Nasiib
+Nasiib Buundo
+Nasiib Dheer
+Nasiye
+Nasiyeh Kado
+Nasseeye
+Nassib Mohallim
+Nassiga
+Navava
+Naweytu
+Nawir
+Nebso
+Nebsooy
+Neefkuceliye
+New El Molo Camp
+NFD
+Ngutuk-E-Ngiron
+Ngweta
+Niirey
+Nimcan
+Nimoow
+Njia Chia Mwenda Sub-Location
+Njia Location
+Nogob
+Noi
+Nooleeye
+Noriya
+North Horr
+Nun Garre
+Nunei
+Nuran
+Nuri
+Nuria
+Nus Duniya
+Nuukay
+Nuunnaay
+Nuur Fanax
+Obbe
+Obdamer
+Obdamēr
+Obele
+Obelleh
+Obock
+Obol
+Ocfale
+Odajo
+Oddur Uein
+Odomow
+Ofidow
+Ogaadeen
+Ogaden
+Ogamogo
+Ohale
+Oisame
+Oktoobar Afgooye
+Okueleh
+Ol Doinyo Ng‘iro
+Ol Doinyo Ng`iro
+Olog
+Oloitokitok District
+Olomal
+Olondow
+Omain
+Onaybo
+Oobale
+Oodadheere
+Oodan
+Ooddan
+Ooddo
+Oodlay
+Oodweyne
+Oog
+Oohaale
+Oomboole
+Oondheere
+Oonley
+Ooro
+Oorof
+Or Ghielleis
+Oraxley
+Orda
+Ordere
+Orderē
+Orgaafan
+Oriale
+Oromo
+Orostolo
+Orow
+Orraxley
+Ortalis
+Orugley
+Osbaleh
+Osboda
+Osboola
+Ou Jesow
+Oue'a
+Ouê‘a
+Oue`a
+Oued Ouea
+Owdweyne
+Owrboogeys
+Pietro Verri
+Qaan Dhoole
+Qaaramey
+Qabadka
+Qaboobe
+Qabri Baxar
+Qabri Dhaweyd
+Qabura
+Qacdo
+Qadiidle
+Qadiidle Xarey
+Qaidarre
+Qajawlaha
+Qalaaliyow
+Qalaangalley
+Qalaanqale
+Qalanja
+Qalaqol
+Qalawiley
+Qalemoow
+Qalimow
+Qallad
+Qalley
+Qallocato
+Qalloocan
+Qalmoow
+Qaloocan
+Qalooliyow
+Qandal
+Qandala
+Qansax Dheere
+Qansax Sheb
+Qansaxdheere
+Qansaxley
+Qaradhi
+Qaranka
+Qarankaa
+Qarar Soor
+Qarareey
+Qararro
+Qardhaale
+Qardhaalo
+Qardho
+Qarxis
+Qasaaleey
+Qasallow
+Qasalow
+Qataa Qori
+Qayaadsame
+Qaydarrey
+Qayder Fallay
+Qayjawa
+Qayla Dheere
+Qeed Cajuuso
+Qeedi Haan
+Qeycad
+Qeyoloweyne
+Qod-Qod
+Qol
+Qolqol ka Madoobe
+Qonle
+Qool Cadday
+Qoolka
+Qooney
+Qoori
+Qoorlugud
+Qoort
+Qoow
+Qori
+Qori Jabley
+Qoridheere
+Qoriley
+Qormari
+Qormo Buur Cad
+Qorof
+Qorontoola
+Qorowle
+Qorriile
+Qoryale
+Qoryole
+Qoryooley
+Qotiileey
+Qotiiley
+Qoton-Dabo
+Qotonweyn
+Qoyaan
+Quartier 7
+Qudhacley
+Qudhacsafar
+Qulcaaley
+Qumbe
+Qummayo
+Qumtiirrey
+Qundalle
+Qunjaale
+Qunyo Barrow
+Qurac Jafle
+Qurac Kudle
+Qurac Madoobe
+Qurac Odiwaa
+Quracdheer
+Quracii Tallal
+Quracley
+Qural
+Qurdhuuba
+Qurunlow
+Quuley
+Quunya Harraagow
+Raama Boorto
+Raama Shariif
+Raarka
+Raas Wed
+Raaudoole
+Raaxole
+Raaxoole
+Raaydaboo
+Rab Dhuure
+Rabaable
+Rabanaggi
+Rad
+Radiile
+Raga Ceel
+Ragazz
+Raguuda
+Rahele
+Raimog
+Rakafiida
+Rako Raaxo
+Rama
+Rama Caddey
+Ramate
+Ramo Derti
+Ramo Dheer
+Ramu
+Ramudle
+Randa
+Rapsu
+Raqayle
+Raqaylow Buurdheere
+Raqo
+Ras Caddey
+Rassini
+Raxmo
+Raxoole
+Rayaare
+Raydabaal Caliyow Muumin
+Raydabow
+Rebay
+Reebaay
+Reebbay
+Reeboy
+Reehalas
+Reid Abdair
+Reid Ugaz
+Reidab Dere
+Reidab Khatumo
+Reidaba
+Reidabal
+Renda
+Rendo
+Republic of Djibouti
+Rer Kabilli
+Reydab
+Reydaba
+Reydabale
+Reydabley
+Rhamu Dimtu
+Ribadleh
+Ribta
+Ridale
+Rigmio
+Rii Xaanle
+Riinow
+Riiqata
+Ringhi
+Rio Culul
+Ris
+Robay Guduud
+Roblei
+Robodi
+Rognog
+Roka
+Rooble
+Rooble Shiikh
+Rorchi
+Roro
+Rubei
+Rugay
+Rugrug
+Ruke
+Rukē
+Runhio
+Runungod
+Ruqi
+Ruqiya
+Ruqruqa
+Ruruch
+Ruudah
+Saabid
+Saacow
+Saakow
+Saalixiya
+Saamogia
+Saamooley
+Saangadaale
+Saarey
+Saarsaaray
+Saato
+Saaxaguduud
+Saaxo
+Sabacad
+Sabarei
+Sabatuuni
+Sabawanaag
+Sabbiyo
+Sabbuun
+Sabdoow
+Sabid
+Sabiyo
+Sablaale
+Sabule
+Sabuun
+Sada Kabad
+Saddex Higle
+Sadiiq
+Saforrei
+Safsaaf
+Sagaar Oole
+Sagaaroole
+Sagaarow
+Sagaguedane
+Sagalad
+Sagarey
+Saha Uen
+Sahader
+Sakhiiro
+Sal Misge
+Sala
+Sala Gon
+Saladegh
+Salagle
+Salahly
+Salam Maroodi
+Salax Darandoole
+Salaxdhadhaab
+Salaxin
+Salbuko
+Salcudoble
+Saley
+Salieno
+Salley
+Samafara
+Samakaya
+Samaua
+Samaysa Dheer
+Samriyo
+San Dere
+Sanaag
+Sangoleaku
+Sankal
+Sankor
+Sanlaawaha
+Santaila
+Sanyare
+Saoow
+Sara
+Saraar Goobo
+Sarcade
+Sardho
+Sareyaha
+Sarif
+Sariirle
+Sariirrow
+Sarim
+Sarinleey
+Sarmaan-Dheer
+Sarmaanley
+Sarmaantuqo
+Sarmaanyo
+Sarman
+Sarman Didinte
+Sasabeneh
+Sattaua
+Sattawa
+Savaro
+Saydey
+Saydheelow
+Saylac
+Scebeli
+Scec Avicher
+Scec Hosc
+Scech Assan
+Scef Garas
+Scek Momen
+Scemiz
+Scerfole
+Schealutah
+Sciam Cu
+Sciander
+Scianlei
+Sciarer
+Sciaule
+Sciaule Ali Mai
+Scidle
+Scidle Bari
+Scidlei
+Sciech Camis
+Scillale Bio Madda
+Scillale Hodmane
+Scima
+Scimber Belei
+Scimberrei
+Scinnile
+Sculi
+Sde
+Sdē
+Sebel
+Sedorre
+Sêdorre
+Seel Buraale
+Seemade
+Seen Weyn
+Seen Yar
+Segeg
+Sehadiley
+Sehādiley
+Seia
+Seiemmogh
+Seiera
+Semlei
+Semudde
+Sencar Aveggio
+Sencor Gherbic
+Sencor Melbe
+Senilow
+Serer Wein
+Sericho
+Serir Gerad
+Serīr Gerad
+Serkema
+Sermanle
+Seventh District
+Sewuyile
+Sewuyilē
+Seylac
+Sgoi
+Shaamburow
+Shaan
+Shaangaani
+Shaatilow
+Shabeelle
+Shabeelley
+Shabelle
+Shadiiley
+Shagow
+Shahda
+Shakab
+Shaki
+Shalaamboot
+Shalleeday
+Shaman
+Shambacayno
+Shameento
+Shamento
+Shan Hagar
+Shangaani
+Shangal Duniya
+Shanle Cisse
+Shanlow
+Shanshacade
+Shantakulan
+Sharaaw
+Shariif
+Shariif Jeeylaani
+Shariifa
+Sharijisaaq
+Sharmaarke
+Shaw
+Shaway
+Shawgah
+Shebele
+Shebēlē
+Shēbēlē
+Sheder
+Sheebaab
+Sheeble
+Sheek Xuseen
+Sheeka Lasaay
+Sheekh Cabdi Muudey
+Sheekh Subeer Awal
+Sheikh
+Sheikh Ali Idris
+Sheikh bin Dam
+Shekosh
+Shelombot
+Sheybow
+Shidaad
+Shiidaalow
+Shiidlay
+Shiidlow
+Shiidole
+Shiikh
+Shiikh Aba Yoonis
+Shiikh Abdaal
+Shiikh Adan
+Shiikh Awaare
+Shiikh Cabdi
+Shiikh Maldha
+Shiikh Ooyaaye
+Shiikh Siidow
+Shiikhxintir
+Shiima
+Shiin
+Shilabo
+Shillow
+Shilmaale
+Shimbiraale
+Shimbiro
+Shimbirole
+Shimbiroole
+Shinbir
+Shiniile
+Shinile
+Shinile Zone
+Shipford
+Shirfoole
+Shongolou
+Shongool Shawawila
+Shoongole
+Showle
+Shuffeeri
+Shungul Mafuula
+Shuun Qaayle
+Sibsibali
+Sigaalow
+Siiba
+Siiboy
+Siicow
+Siidimo
+Siidow
+Siidow Cumar
+Siidow Suleeymaan
+Siigolay
+Siimow
+Siinaay
+Siiqaale
+Siisab
+Silaata
+Silmow
+Sin Qorraxeed
+Sina Dhaqa
+Sindassi
+Singibaar
+Singo
+Sinnar
+Sinujiif
+Siqaale
+Sirba
+Sirba Plain
+SirbaPlain
+Sireis
+Sirrei
+Sirro
+Sitey
+Siti
+Siwand
+Siyaara
+Siyada
+Skowrae
+Sneeb
+Sobaad
+Soblaale
+Sodoan
+Sodori
+Sojiido
+Sojilow
+Solsol
+Somadu
+Somali Galbeed
+Somali Region
+Somali Village
+Somalia
+Songa
+Soohane
+Soohinreeb
+Soojiida
+Sool
+Sool Midgaan
+Soomaali Galbeed
+Soomaaliya
+Soomba
+Soomow
+Sooni
+Soorogley
+Steefal
+Subai
+Subbay
+Subul Berol
+Sudh
+Suge Weyne
+Suge Yarre
+Sugow
+Sugsade
+Sugure
+Sukeyla
+Suldub
+Suleymaan
+Sulsul
+Sultelli
+Sumat
+Sunguuni
+Suntay
+Suradle
+Surat
+Sure
+Surio
+Surkun
+Surma Daaraye
+Surmi
+Surriyo
+Suruqle
+Surweyn
+Suryo
+Suryo Qansax
+Sut
+Tabaraqle
+Tabataa
+Tacfile
+Tadjoura
+Tadjourah
+Tafanyo
+Tagaal
+Tagabain
+Tagaveio
+Taia
+Tajego
+Takaba
+Takow
+Talade
+Talcalcal
+Talcex
+Taleex
+Taleh District
+Taliissa
+Talla
+Tamangale
+Tambo
+Tansaani
+Tara Cassoh
+Tarba
+Tarbaj
+Tarmoghe
+Tassin
+Tateey
+Tawakal
+Taxa Wuungu
+Taxliil
+Tayeeglow
+Ted Ceidaar Dabole
+Teesiyow
+Teferi Ber
+Teferī Ber
+Teiega
+Temsa
+Terka Reba
+Tew'o
+Tew‘o
+Teyen
+Teysa
+Thaichu Sub-Location
+Tifow
+Tiin
+Tiiroow
+Tile
+Timirre
+Tinguduud
+Tinjiroow
+Tirrka
+Tirroon
+Tisinaar
+Tita
+Tiyeegle
+Tobanka Buundo
+Toboc
+Tog Wajaale
+Tokhoshi
+Tokocho
+Tolmo
+Tomsa
+Toon
+Toorey
+Toosweyne
+Tooxin
+Torbi
+Tore
+Torē
+Toro
+Tortoroow
+Tosiley
+Totiyas
+Totoorow
+Towfiiq
+Tubaako
+Tubai
+Tubooy
+Tugaarrey
+Tugeer
+Tugeeral
+Tugeere
+Tukeli
+Tukub
+Tulbiy
+Tulbīy
+Tulic Naghessariga
+Tulicagaagto
+Tulida
+Tulli
+Tulo Dibijo
+Tulu Guled
+Tulu Gulēd
+Tur Demerrei
+Tur‘ubdeysī
+Tur`ubdeysi
+Turdho
+Turgan
+Turgodut
+Turk'eylo
+Turk’eylo
+Turkarey
+Turr
+Turtur
+Tuugar
+Tuunni Toorre
+Tuur Qaylo
+Tuursubag
+Tuuwaarey
+Tuweer Dama
+Uab Arorih
+Uacavo Bilal
+Uada Laieh
+Uadel
+Uadeleb
+Uadessa
+Uafdug
+Uaha Ier
+Uangheolle
+Uar Bunle
+Uar Dalado
+Uar Dicse
+Uar Esgudud
+Uar Galangal
+Uar Girgirin
+Uar Golol Au Ahmad
+Uar Lebi God
+Uar Lechin
+Uar Libah Lou
+Uar Matano
+Uaraao
+Uarah
+Uaramelli
+Uarandab
+Uarandi
+Uaresa
+Uashen
+Ubaare
+Ubatate
+Ubatatē
+Ubbuli
+Ubor Uuma
+Ubudi
+Ubulr
+Udaan
+Udgashan
+Ueit Cal
+Uel Cobon
+Uel Doden
+Uel Merer
+Uel Mur
+Uema
+Uenti Digo
+Uergarti
+Uetca
+Ufeyn
+Ufurow
+Ugaadhyahay
+Ugaari
+Ugaarow
+Ugunji
+Uiliiqata
+Ukure
+Ulaaul
+Ulassan
+Ulla San
+Uluulli
+Unca
+Unramade
+Unsi Guddo
+Unsili
+Ununley
+Unuun
+Unzi Digo
+Unzi Guddo
+Uocobar
+Uoladdaia
+Uoruoro
+Uqoonta
+Urabileh
+Ureenow
+Urkut
+Uro Urow
+Uruai
+Urufle
+Urughei
+Urujis
+Urujīs
+Urungo
+Urungu
+Urvein
+Usbelli
+Uscudon
+Uskure
+Usul
+Uullad
+Uusla
+Vasama
+Waab Arye
+Waaba
+Waabo
+Waaboole
+Waaciye
+Waado
+Waagle
+Waajid
+Waal
+Waama
+Waambato
+Waamo
+Waamo Yarey
+Waandhay
+Waayeel Diinle
+Wab
+Wab Dooro
+Wabioh
+Wabiyow
+Wabo
+Wabxo
+Wacays Oodane
+Wada Beris
+Wadaba
+Wadabariis
+Wadajir
+Wadamago
+Waday Roma
+Waddi
+Wadh
+Wadhan
+Wafdhey Weyn
+Wagaaday
+Wagadey
+Wagadoy
+Wagalow
+Wagar
+Wailo
+Wajeer
+Waji
+Wajī
+Wajir
+Wakaala Weyn
+Walaalgo
+Walamooy
+Walburre
+Walwalle
+Wanamog
+Wanay
+Waney
+Wanla Weyn
+Wanlaweyn
+Waqooyi Bari
+War Aaw Kheero
+War Caanno
+War Caasha
+War Calanle
+War Cimraan
+War Cumar
+War Dhagax
+War Dirsame
+War Dugsi
+War Gaab
+War Gaduud
+War Galoh
+War Garasle
+War Gubey
+War Hawen
+War Hinlei
+War Idaad
+War Isho
+War Maxan
+War Mursal
+War Muusow
+War Shariif
+War Umurrow
+War Weyn
+War Weytan
+Waraabaley
+Waraabalow
+Waraabo
+Waraabo Dodow
+Waraaboole
+Waraabow
+Waraaley
+Warabale
+Warabale Weyn
+Warabale Yar
+Warabeye
+Warabo Jiif
+Warabood
+Waraf
+Waragalla
+Waraji
+Waran Weis
+Waranle
+Waraqadhigta
+Waraxley
+Warder
+Wareegsimo
+Wareegto
+Warermaleh
+Warfaa
+Wargaadhi
+Wargarasle
+Wariin
+Wariir
+Warirei
+Wariyala
+Warmadoow
+Waroos Maal
+Warqaday
+Warrey
+Warshiikh
+Warshubo
+Waryaryoyi
+Washaan
+Washaaq
+Washaaqle
+Washaaqo
+Washiir
+Watariiriya
+Waxaralis
+Webi Nuurow
+Weedhirr
+Weel Dink
+Weel Harere
+Weel Mereed
+Weel Shimbir
+Weel Tugar
+Weelbisigle
+Weeltuwecr
+Weeraar
+Weeyl Daage
+Weheloow
+Wehelow
+Welabo
+Welaluit Dardesa
+Weldeya
+Welgo
+Welwel
+Wera Bejiro
+Werabeley
+Werder Awraja
+Werdēr Āwraja
+Werdi
+Werdī
+Wereg
+Weriri
+Widhwidh
+Wisil
+Xaabley
+Xaafuun
+Xaaji Abuukar
+Xaaji Cali
+Xaaji Faarax
+Xaaji Mad
+Xaaji Rooble
+Xaaji Tumaal
+Xaaji Xasan
+Xaanooley
+Xaar
+Xaar-Xaar
+Xaarbiyow
+Xaarxaar
+Xaaxi
+Xabaal Reer
+Xabaal Suran
+Xabaalo Barbar
+Xabaalo Camare
+Xabaalo Fiile
+Xabibayal
+Xabo
+Xabsac
+Xadhig Xadhig
+Xafata
+Xagaay Deg
+Xagai
+Xagal
+Xagar
+Xagar Geel
+Xagarka
+Xagarow
+Xagarrey
+Xako
+Xalag
+Xaliima Caddey
+Xaliimay
+Xalimeey
+Xalimolibaax
+Xalin
+Xamaal
+Xamaali
+Xamaas
+Xamiir Gaabo
+Xanlaay
+Xansuuqa
+Xanyaaleey
+Xanyayi
+Xaraaw
+Xaraf
+Xarago
+Xaramka
+Xarardheere
+Xarbiga
+Xareed
+Xarerte
+Xarfo District
+Xarianta
+Xas Bahale
+Xasan Daa'uud
+Xasan Daa’uud
+Xaskulle
+Xasno-Yusuf
+Xasow
+Xatal Baraka
+Xawaadley
+Xawaal Arundi
+Xawaal Barrey
+Xawaal Gedow
+Xawaal Jawhar
+Xawaal Shaawacle
+Xaydhducaale
+Xayo
+Xeego
+Xerada Dhalinta Kacaanka
+Xerada Karaashka
+Xero-Koowaad
+Xeyd Diiriye
+Xidda
+Xidhinta
+Xidhxidh
+Xidid
+Xididaale
+Xiinweyni
+Xiis
+Xijijle
+Ximan
+Ximigaablow
+Xin Dhanaane
+Xingalool
+Xingod
+Xingomod
+Xinka Oommane
+Xiriiro
+Xirsi
+Xirsi Jiciir
+Xiyaad Yerey
+Xologof
+Xonqorre
+Xoofow
+Xoorey
+Xoorwadde
+Xuddur
+Xudow
+Xudun
+Xudun District
+Xudur
+Xumaan Diid
+Xumey-Samey
+Xun Turrey
+Xunbaweyne
+Xuseen
+Xuseen Xamar
+Xuseyn Cawaale
+Xuunshaley
+Yaag Jile
+Yaaheel
+Yaaq
+Yaaq Bari Weyne
+Yaaq Braawe
+Yaaq Buulle
+Yaaq Dhoob
+Yaaq Kunto
+Yaaq Shiniile
+Yaaq Tiiri
+Yaaqle
+Yaaqtoole
+Yafeyi
+Yageg
+Yagoomas
+Yagoori
+Yaka
+Yalaho
+Yaldo
+Yaman
+Yamarugley
+Yaqle
+Yarey
+Yasoomman
+Yataan
+Yedi
+Yeed
+Yene-Rik
+Yerei
+Yerer
+Yerer Sata
+Yet
+Yeyle
+Yobdo
+Yoboki
+Yoma Balaaw
+Yoniis
+Yoontoy
+Yoontoy Yarey
+Yos
+Yube
+Yufle
+Yuubka
+Zauel
+Zeco
+Zeila District
+Zgarrou

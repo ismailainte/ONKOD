@@ -43,7 +43,6 @@ private const val KEY_TYPING_HISTORY_ENABLED = "typing_history_enabled"
 private const val KEY_DOUBLE_TAP_PERIOD = "double_tap_period"
 private const val KEY_MULTILANGUAGE_PREDICTION = "multilanguage_prediction"
 private const val KEY_SUGGEST_EMOJIS = "suggest_emojis"
-private const val KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD = "save_screenshots_to_clipboard"
 private const val KEY_KEY_FONT_SCALE = "key_font_scale"
 private const val KEY_THEME_OVERRIDE = "theme_override"
 
@@ -129,7 +128,7 @@ class SettingsStore(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_AUTO_SPACING, value).apply()
 
     fun autoReplaceLanguages(): List<Lang> =
-        languageListPreference(KEY_AUTO_REPLACE_LANGUAGES)
+        languageListPreference(KEY_AUTO_REPLACE_LANGUAGES, defaultLanguages = emptyList())
 
     fun setAutoReplaceLanguages(languages: List<Lang>) {
         setLanguageListPreference(KEY_AUTO_REPLACE_LANGUAGES, languages)
@@ -161,10 +160,6 @@ class SettingsStore(context: Context) {
     var suggestEmojis: Boolean
         get() = prefs.getBoolean(KEY_SUGGEST_EMOJIS, true)
         set(value) = prefs.edit().putBoolean(KEY_SUGGEST_EMOJIS, value).apply()
-
-    var saveScreenshotsToClipboard: Boolean
-        get() = prefs.getBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, true)
-        set(value) = prefs.edit().putBoolean(KEY_SAVE_SCREENSHOTS_TO_CLIPBOARD, value).apply()
 
     var keyFontScale: Float
         get() = prefs.getFloat(KEY_KEY_FONT_SCALE, 1f).coerceIn(0.82f, 1.22f)
@@ -273,7 +268,7 @@ class SettingsStore(context: Context) {
     fun setTypingHistory(history: List<TypingHistoryItem>) {
         val encoded = history
             .filter { it.text.isNotBlank() }
-            .take(240)
+            .take(10_000)
             .joinToString("\n") { item ->
                 "${encode(item.text)}\t${item.lang.name}\t${item.lastUsedAt}\t${item.uses.coerceAtLeast(1)}"
             }
@@ -302,7 +297,7 @@ class SettingsStore(context: Context) {
     fun setNextWordPredictions(history: List<NextWordPredictionItem>) {
         val encoded = history
             .filter { it.previous.isNotBlank() && it.next.isNotBlank() }
-            .take(600)
+            .take(5_000)
             .joinToString("\n") { item ->
                 "${encode(item.previous)}\t${encode(item.next)}\t${item.lang.name}\t${item.lastUsedAt}\t${item.uses.coerceAtLeast(1)}"
             }
@@ -421,13 +416,13 @@ class SettingsStore(context: Context) {
 
     private fun clipContentKey(clip: ClipItem): String = clip.imagePath ?: clip.text
 
-    private fun languageListPreference(key: String): List<Lang> =
+    private fun languageListPreference(key: String, defaultLanguages: List<Lang> = selectedLanguages()): List<Lang> =
         prefs.getString(key, null)
             ?.lineSequence()
             ?.map { Lang.fromName(it) }
             ?.distinct()
             ?.toList()
-            ?: selectedLanguages()
+            ?: defaultLanguages
 
     private fun setLanguageListPreference(key: String, languages: List<Lang>) {
         prefs.edit()

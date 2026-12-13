@@ -1,0 +1,193 @@
+# Magacyada uu user-ku xaqiijiyay ee ka maqnaa dataset-ka built-in-ka.
+# Hal magac ku qor sadar kasta; magacyada hore ugu jira somali_places.txt halkan laguma celiyo.
+Abaaqarow
+Abdiaziz
+Abuqees
+Af Dheer
+Araarso
+Awaare
+Awbare
+Awdal
+Ayshaca
+Baay
+Babili
+Bakool
+Baladweyne
+Bardhere
+Baydhabo
+Beer Caano
+Beeyicade
+Biki
+Bilcil Buur
+Birqod
+Bondere
+Booco
+Boodaley
+Bookh
+Boon
+Boorama
+Boosaaso
+Boqol Maayo
+Buq Aqable
+Burco
+Buulaxaaji
+Buuloburde
+Buurdhuubo
+Buurdhuuxunle
+Buurdhuxunle
+Caabudwaaq
+Cadaadle
+Cali Cade
+Cali Sabiix
+Caynaba
+Cayuun
+Ceel Afwayn
+Ceel-cali
+Ceel-ogaden
+Ceelbarde
+Ceelkari
+Ceelwayne
+Ceelweyne
+Dambal
+Dangorayo
+Danood
+Daraatole
+Daroor
+Darusalam
+Dawa
+Daymeed
+Daynile
+Dekasuftu
+Dhagax-buur
+Dhagax-madow
+Dhagaxbuur
+Dhanan
+Dharkenley
+Dhobaweyn
+Dhusamareb
+Dhuunyar
+Dhuusamareeb
+Dhuxun
+Dollo Adow
+Dollow Bay
+Elele
+Erar
+Faafan
+Feerfer
+Fiiq
+Galaadi
+Galguduud
+Galxumur
+Garbahaarreey
+Garbo
+Garboraaxo
+Gashamo
+Gebilay
+Geblalu
+Gedo
+Geesguud
+Godgod
+Goglo
+Goglo/Kudunbuur
+Goobweeyn
+Goora-Baqaqsa
+Goroyo Cawl
+Gunagado
+Gura-dhamoole
+H/Jajab
+H/Wadaag
+H/Weyne
+Hadhaghaala
+Halgan
+Hamar Jajab
+Hamar Wadaag
+Hamar Weyne
+Harawo
+Hargeela
+Hargelle
+Harooreys
+Haroshagax
+Higlooley
+Hudet
+Huriwaa
+Jalaqsi
+Jarati
+Jasiiradaha Bajuni
+Jigjiga
+Jiliyaale
+Jirjir
+Jubbada Dhexe
+Jubbada Hoose
+Kahda
+Kalabayadh
+Karaan
+Kudunbuur
+Kunturwaareey
+Las Qoray
+Las-dharkeynle
+Lehel-yucub
+Liibaan
+Limey Bari
+Limey Galbeed
+Lughaya
+Mahadaay Weyn
+Maraya
+Marsin
+Mayu-Muuqdheer
+Mieso
+Mooyale
+Mudug
+Mula
+Muqdisho
+Mustaxiil
+Nugaal
+Owdweyn
+Qabribayax
+Qabridahar
+Qadhadhumo
+Qalafe
+Qarsadula
+Qooxle
+Qoraxey
+Qubi
+Quljeed
+Raage Ceele
+Raas Kaambooni
+Raaso
+Rabdhuure
+Ruun Nirgood
+Salaxaad
+Shabeelada Hoose
+Shabeelaha Dhexe
+Shabeele
+Shabeleey
+Shangani
+Shaygoosh
+Shibis
+Shilaabo
+Siimodi
+Suqadra
+Tiyeegloow
+Togdheer
+Tuliguuled
+Ubuq
+Uuskure
+Waangay
+Waberi
+Wajaale
+Wanlawayn
+Waqooyi Galbeed
+Waqoyi Galbed
+Wardheer
+Wardigley
+Xam-xamaa
+Xamaro
+Xaraarey
+Xaradheere
+Xarfo
+Xariirad
+Xarshin
+Yaqshid
+Yoocaale
+Yowkooyow
+Yoxob

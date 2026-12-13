@@ -14,11 +14,12 @@ private const val TOAST_DURATION_MS = 1400L
 private const val SPACE_LONG_PRESS_MS = 500L
 private const val SYMBOL_LONG_PRESS_MS = 420L
 private const val SPACE_SWIPE_THRESHOLD_PX = 26f
-private const val BACKSPACE_REPEAT_DELAY_MS = 220L
-private const val BACKSPACE_REPEAT_INTERVAL_MS = 24L
+private const val BACKSPACE_REPEAT_DELAY_MS = 170L
+private const val BACKSPACE_REPEAT_INTERVAL_MS = 16L
+private const val SUGGESTION_REFRESH_DELAY_MS = 32L
 private const val MAX_RECENT_EMOJIS = 48
-private const val MAX_TYPING_HISTORY = 240
-private const val MAX_NEXT_WORD_PREDICTIONS = 600
+private const val MAX_TYPING_HISTORY = 10_000
+private const val MAX_NEXT_WORD_PREDICTIONS = 5_000
 private val SYMBOL_VARIANTS = mapOf(
     "$" to listOf("$", "€", "£", "¥", "₩", "₺", "₽", "₹", "₦", "₱", "₫", "฿", "₴", "₪", "₡", "₲", "₵", "₸", "¤"),
     "%" to listOf("%", "‰", "‱"),
@@ -208,6 +209,7 @@ class KeyboardController(
     private var toastJob: Job? = null
     private var holdJob: Job? = null
     private var repeatJob: Job? = null
+    private var suggestionRefreshJob: Job? = null
 
     private var spaceDownX: Float? = null
     private var spaceLongPressed = false
@@ -262,11 +264,11 @@ class KeyboardController(
                 delay(BACKSPACE_REPEAT_DELAY_MS)
                 while (isActive) {
                     val deleteCount = when {
-                        backspaceRepeatCount >= 24 -> 4
-                        backspaceRepeatCount >= 10 -> 2
+                        backspaceRepeatCount >= 45 -> 4
+                        backspaceRepeatCount >= 18 -> 2
                         else -> 1
                     }
-                    backspace(deleteCount)
+                    backspace(deleteCount, refreshContext = false)
                     backspaceRepeatCount++
                     delay(BACKSPACE_REPEAT_INTERVAL_MS)
                 }
@@ -276,6 +278,10 @@ class KeyboardController(
 
     fun onKeyUp(id: String, x: Float) {
         stopRepeat()
+        if (id == "bs") {
+            refreshTypingSuggestions()
+            syncAutoCapitaliseShift()
+        }
         if (pendingLongPressKey == id) {
             pendingLongPressKey = null
             if (symbolPopupShownForKey == id) {
@@ -362,6 +368,10 @@ class KeyboardController(
             }
             k.startsWith("emojiprediction:") -> {
                 acceptEmojiSuggestion(k.removePrefix("emojiprediction:"))
+                return
+            }
+            k == "dismisssuggestions" -> {
+                dismissSuggestions()
                 return
             }
             k == "cliplatest" -> {
@@ -454,6 +464,7 @@ class KeyboardController(
                 return
             }
             k == "shift" -> {
+                if (cycleCurrentTokenCase()) return
                 state.shift = when (state.shift) {
                     ShiftState.NONE -> ShiftState.SINGLE
                     ShiftState.SINGLE -> ShiftState.CAPS
@@ -583,7 +594,7 @@ class KeyboardController(
         }
         val tokenBeforeBoundary = currentTextShortcutToken()
         val expandedShortcut = expandTextShortcut()
-        val completedToken = if (expandedShortcut) "" else autoReplaceToken(tokenBeforeBoundary)
+        val completedToken = if (expandedShortcut) "" else tokenBeforeBoundary
         if (!expandedShortcut) rememberCompletedWord(completedToken, id)
         if (id == "enter") {
             lastCompletedEmojiToken = ""
@@ -666,7 +677,7 @@ class KeyboardController(
         val cleanPrediction = prediction.trim()
         if (cleanPrediction.equals(token, ignoreCase = true)) {
             val saveKey = predictionSuggestionKey(token)
-            if (isTypingHistoryWord(token)) {
+            if (isTypingHistoryWord(token) || isPermanentDictionaryWord(token, state.lang, state.builtInPlaceNames)) {
                 pendingSavePredictionKey = ""
                 state.predictionSavePrompt = ""
                 insertBoundary("space")
@@ -687,10 +698,11 @@ class KeyboardController(
         }
         pendingSavePredictionKey = ""
         state.predictionSavePrompt = ""
-        target.replaceBeforeCursor(token.length, cleanPrediction)
+        target.replaceBeforeCursor(token.length, "$cleanPrediction ")
         state.charCount = target.length
         state.clipboardSuggestionSuppressed = true
         rememberUsedPredictionSuggestion(cleanPrediction)
+        rememberCompletedWord(cleanPrediction, "space")
         refreshTypingSuggestions()
         syncAutoCapitaliseShift()
     }
@@ -744,6 +756,7 @@ class KeyboardController(
         if (word.length < 2) return
         if (!word.any { it.isLetter() }) return
         if (word.any { it.isDigit() }) return
+        if (isPermanentDictionaryWord(word, state.lang, state.builtInPlaceNames)) return
         val normalized = word.lowercase(Locale.ROOT)
         val existing = state.typingHistory.firstOrNull {
             it.lang == state.lang && it.text.lowercase(Locale.ROOT) == normalized
@@ -999,7 +1012,7 @@ class KeyboardController(
         recentEmojiSaver?.invoke(state.recentEmojis.toList())
     }
 
-    private fun backspace(count: Int = 1) {
+    private fun backspace(count: Int = 1, refreshContext: Boolean = true) {
         if (state.translateOpen) {
             if (state.translateDraft.isNotEmpty()) {
                 state.translateDraft = state.translateDraft.dropLast(count.coerceAtLeast(1))
@@ -1008,8 +1021,10 @@ class KeyboardController(
         }
         target.backspace(count.coerceAtLeast(1))
         state.charCount = target.length
-        refreshTypingSuggestions()
-        syncAutoCapitaliseShift()
+        if (refreshContext) {
+            refreshTypingSuggestions()
+            syncAutoCapitaliseShift()
+        }
     }
 
     private fun cycleTranslateTargetLanguage() {
@@ -1019,9 +1034,23 @@ class KeyboardController(
     }
 
     fun refreshTypingSuggestions() {
+        suggestionRefreshJob?.cancel()
+        suggestionRefreshJob = scope.launch {
+            delay(SUGGESTION_REFRESH_DELAY_MS)
+            refreshTypingSuggestionsNow()
+        }
+    }
+
+    private fun refreshTypingSuggestionsNow() {
         suppressInsertedClipSuggestions()
         val token = currentTextShortcutToken()
         val emojiToken = if (token.isNotEmpty()) token else completedEmojiTokenBeforeCursor()
+        val previousWordBeforeCursor = previousCompletedWordBeforeCursor()
+        val suggestionsKey = if (token.isNotEmpty()) {
+            "token:${predictionSuggestionKey(token)}"
+        } else {
+            previousWordBeforeCursor?.let { "next:${predictionSuggestionKey(it)}" } ?: ""
+        }
         if (token.isEmpty() || pendingSavePredictionKey != predictionSuggestionKey(token)) {
             pendingSavePredictionKey = ""
             state.predictionSavePrompt = ""
@@ -1030,21 +1059,12 @@ class KeyboardController(
         state.predictionSuggestions.clear()
         state.nextWordPredictionSuggestions.clear()
         state.emojiSuggestions.clear()
+        if (suggestionsKey.isNotEmpty() && state.dismissedSuggestionsKey == suggestionsKey) {
+            return
+        }
         if (state.predictiveText) {
             if (token.isNotEmpty()) {
                 val currentTokenSuggestion = token.takeIf { shouldSuggestTypedToken(it) }
-                val correctionSuggestions = if (isAutoSpellCheckEnabledFor(state.lang)) {
-                    spellingCorrectionSuggestionsFor(
-                        token = token,
-                        history = state.typingHistory,
-                        lang = state.lang,
-                        selectedLanguages = state.selectedLanguages.filter { it in state.autoSpellCheckLanguages },
-                        multilingual = state.multilanguagePrediction,
-                        maxSuggestions = 3,
-                    )
-                } else {
-                    emptyList()
-                }
                 val historySuggestions = if (state.typingHistoryEnabled) {
                     typingHistorySuggestionsFor(
                         token = token,
@@ -1064,20 +1084,45 @@ class KeyboardController(
                     multilingual = state.multilanguagePrediction,
                     maxSuggestions = 12,
                 )
+                val permanentSuggestions = permanentDictionarySuggestionsFor(
+                    token = token,
+                    lang = state.lang,
+                    additionalPlaces = state.builtInPlaceNames,
+                    maxSuggestions = 30,
+                )
+                val correctionSuggestions = if (
+                    isAutoSpellCheckEnabledFor(state.lang) &&
+                    permanentSuggestions.isEmpty() &&
+                    historySuggestions.isEmpty() &&
+                    staticSuggestions.isEmpty()
+                ) {
+                    spellingCorrectionSuggestionsFor(
+                        token = token,
+                        history = state.typingHistory,
+                        additionalPlaces = state.builtInPlaceNames,
+                        lang = state.lang,
+                        selectedLanguages = state.selectedLanguages.filter { it in state.autoSpellCheckLanguages },
+                        multilingual = state.multilanguagePrediction,
+                        maxSuggestions = 3,
+                    )
+                } else {
+                    emptyList()
+                }
+                val typedSuggestions = (correctionSuggestions + listOfNotNull(currentTokenSuggestion) + historySuggestions + staticSuggestions)
+                    .distinctBy { it.lowercase(Locale.ROOT) }
+                    .filterNot {
+                        !it.equals(token, ignoreCase = true) &&
+                            predictionSuggestionKey(it) in state.usedPredictionSuggestions
+                    }
+                    .map { applyKeyboardCase(it, token) }
                 state.predictionSuggestions.addAll(
-                    (correctionSuggestions + listOfNotNull(currentTokenSuggestion) + historySuggestions + staticSuggestions)
-                        .distinctBy { it.lowercase(Locale.ROOT) }
-                        .filterNot {
-                            !it.equals(token, ignoreCase = true) &&
-                                predictionSuggestionKey(it) in state.usedPredictionSuggestions
-                        }
-                        .take(12),
+                    (permanentSuggestions + typedSuggestions)
+                        .distinct()
+                        .take(30),
                 )
                 addNextWordSuggestions(token, exclude = state.predictionSuggestions)
             } else {
-                val previousWord = lastCompletedWordForPrediction.takeIf { it.isNotEmpty() }
-                    ?: previousCompletedWordBeforeCursor()
-                previousWord?.let { addNextWordSuggestions(it) }
+                previousWordBeforeCursor?.let { addNextWordSuggestions(it) }
             }
         }
         if (state.suggestEmojis && emojiToken.isNotEmpty()) {
@@ -1085,9 +1130,57 @@ class KeyboardController(
         }
     }
 
+    private fun dismissSuggestions() {
+        suggestionRefreshJob?.cancel()
+        val token = currentTextShortcutToken()
+        val previousWord = if (token.isEmpty()) previousCompletedWordBeforeCursor() else null
+        state.dismissedSuggestionsKey = if (token.isNotEmpty()) {
+            "token:${predictionSuggestionKey(token)}"
+        } else {
+            previousWord?.let { "next:${predictionSuggestionKey(it)}" } ?: "empty"
+        }
+        pendingSavePredictionKey = ""
+        state.predictionSavePrompt = ""
+        state.predictionSuggestions.clear()
+        state.nextWordPredictionSuggestions.clear()
+        state.emojiSuggestions.clear()
+        state.clipboardSuggestionSuppressed = true
+    }
+
     private fun currentTextShortcutToken(): String {
         val before = target.textBeforeCursor(96)
         return before.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
+    }
+
+    private fun cycleCurrentTokenCase(): Boolean {
+        if (state.layout == KeyboardLayout.OSMANYA) return false
+        if (state.lang in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO)) return false
+        val token = currentTextShortcutToken()
+        val letters = token.filter(Char::isLetter)
+        if (letters.isEmpty()) return false
+
+        val firstLetterIndex = token.indexOfFirst(Char::isLetter)
+        val isAllUppercase = letters.all(Char::isUpperCase)
+        val isTitleCase = token[firstLetterIndex].isUpperCase() &&
+            token.drop(firstLetterIndex + 1).filter(Char::isLetter).all(Char::isLowerCase)
+        val lowercaseToken = token.lowercase(Locale.ROOT)
+        val replacement = when {
+            isAllUppercase -> lowercaseToken
+            isTitleCase -> token.uppercase(Locale.ROOT)
+            else -> lowercaseToken.replaceRange(
+                firstLetterIndex,
+                firstLetterIndex + 1,
+                lowercaseToken[firstLetterIndex].uppercase(Locale.ROOT),
+            )
+        }
+
+        target.replaceBeforeCursor(token.length, replacement)
+        state.charCount = target.length
+        state.shift = if (!isAllUppercase && isTitleCase) ShiftState.CAPS else ShiftState.NONE
+        pendingSavePredictionKey = ""
+        state.predictionSavePrompt = ""
+        refreshTypingSuggestions()
+        return true
     }
 
     private fun shouldSuggestTypedToken(token: String): Boolean =
@@ -1121,6 +1214,7 @@ class KeyboardController(
         state.nextWordPredictionSuggestions.addAll(
             suggestions
                 .filterNot { it.lowercase(Locale.ROOT) in blocked }
+                .map { applyKeyboardCase(it, previousWord) }
                 .take(12),
         )
     }
@@ -1134,21 +1228,14 @@ class KeyboardController(
     private fun isAutoSpellCheckEnabledFor(lang: Lang): Boolean =
         lang in state.autoSpellCheckLanguages
 
-    private fun autoReplaceToken(token: String): String {
-        if (!isAutoReplaceEnabledFor(state.lang)) return token
-        val cleanToken = cleanWordForPrediction(token) ?: return token
-        val correction = spellingCorrectionSuggestionsFor(
-            token = cleanToken,
-            history = state.typingHistory,
-            lang = state.lang,
-            selectedLanguages = state.selectedLanguages,
-            multilingual = false,
-            maxSuggestions = 1,
-        ).firstOrNull() ?: return token
-        if (correction.equals(cleanToken, ignoreCase = true)) return token
-        target.replaceBeforeCursor(token.length, correction)
-        state.charCount = target.length
-        return correction
+    private fun applyKeyboardCase(suggestion: String, typedToken: String): String {
+        if (state.layout == KeyboardLayout.OSMANYA) return suggestion
+        if (state.lang in setOf(Lang.AR, Lang.FA, Lang.JA, Lang.ZH, Lang.KO, Lang.RU, Lang.UK)) return suggestion
+        if (state.shift == ShiftState.CAPS) return suggestion.uppercase(Locale.ROOT)
+        if (state.shift == ShiftState.SINGLE || typedToken.firstOrNull()?.isUpperCase() == true) {
+            return suggestion.replaceFirstChar { it.uppercase(Locale.ROOT) }
+        }
+        return suggestion.lowercase(Locale.ROOT)
     }
 
     private fun toggleLayout() {
@@ -1343,7 +1430,6 @@ class KeyboardController(
         if (lang !in state.selectedLanguages) {
             state.selectedLanguages.add(lang)
             selectedLanguagesSaver?.invoke(state.selectedLanguages.toList())
-            if (lang !in state.autoReplaceLanguages) state.autoReplaceLanguages.add(lang)
             if (lang !in state.autoSpellCheckLanguages) state.autoSpellCheckLanguages.add(lang)
             autoReplaceLanguagesSaver?.invoke(state.autoReplaceLanguages.distinct())
             autoSpellCheckLanguagesSaver?.invoke(state.autoSpellCheckLanguages.distinct())
@@ -1377,7 +1463,6 @@ class KeyboardController(
             if (state.lang == lang) setLanguage(state.selectedLanguages.first())
         } else {
             state.selectedLanguages.add(lang)
-            if (lang !in state.autoReplaceLanguages) state.autoReplaceLanguages.add(lang)
             if (lang !in state.autoSpellCheckLanguages) state.autoSpellCheckLanguages.add(lang)
         }
         selectedLanguagesSaver?.invoke(state.selectedLanguages.toList())

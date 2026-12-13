@@ -47,6 +47,27 @@ private fun previousGraphemeLength(text: CharSequence): Int {
 private fun previousGraphemeLength(text: CharSequence, count: Int): Int {
     if (text.isEmpty()) return 0
     val value = text.toString()
+    var simpleBoundary = value.length
+    var remaining = count.coerceAtLeast(1)
+    var simpleText = true
+    while (remaining > 0 && simpleBoundary > 0) {
+        val codePoint = value.codePointBefore(simpleBoundary)
+        val type = Character.getType(codePoint)
+        val isSimple = Character.charCount(codePoint) == 1 &&
+            codePoint != 0x200D &&
+            type != Character.NON_SPACING_MARK.toInt() &&
+            type != Character.COMBINING_SPACING_MARK.toInt() &&
+            type != Character.ENCLOSING_MARK.toInt()
+        if (!isSimple) {
+            simpleText = false
+            break
+        }
+        simpleBoundary--
+        remaining--
+    }
+    if (simpleText) {
+        return value.length - simpleBoundary
+    }
     val iterator = BreakIterator.getCharacterInstance()
     iterator.setText(value)
     var boundary = value.length
@@ -78,8 +99,9 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
     }
 
     override fun insert(text: String) {
-        service.currentInputConnection?.commitText(text, 1)
-        refreshCount()
+        val ic = service.currentInputConnection ?: return
+        ic.commitText(text, 1)
+        length += text.length
     }
 
     override fun insertImage(imagePath: String, mimeType: String) {
@@ -100,7 +122,7 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         val info = service.currentInputEditorInfo
         if (mode == EnterMode.ENTER && isMultilineText(info)) {
             ic.commitText("\n", 1)
-            refreshCount()
+            length++
             return
         }
 
@@ -115,16 +137,15 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
             requestedAction != EditorInfo.IME_ACTION_NONE &&
             ic.performEditorAction(requestedAction)
         ) {
-            refreshCount()
             return
         }
 
         if (isMultilineText(info) && requestedAction == EditorInfo.IME_ACTION_UNSPECIFIED) {
             ic.commitText("\n", 1)
+            length++
         } else {
             sendEnterKeyEvents(ic)
         }
-        refreshCount()
     }
 
     override fun textBeforeCursor(maxChars: Int): String =
@@ -139,7 +160,7 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
             ic.deleteSurroundingText(deleteChars, 0)
         }
         ic.commitText(replacement, 1)
-        refreshCount()
+        length = (length - deleteChars.coerceAtLeast(0) + replacement.length).coerceAtLeast(0)
     }
 
     override fun backspace(count: Int) {
@@ -147,14 +168,15 @@ class InputConnectionTextTarget(private val service: InputMethodService) : TextT
         val selected = ic.getSelectedText(0)
         if (!selected.isNullOrEmpty()) {
             ic.commitText("", 1)
+            length = (length - selected.length).coerceAtLeast(0)
         } else {
             val before = ic.getTextBeforeCursor(BACKSPACE_LOOKBEHIND_LIMIT, 0)?.toString().orEmpty()
             val deleteLength = previousGraphemeLength(before, count)
             if (deleteLength > 0) {
                 ic.deleteSurroundingText(deleteLength, 0)
+                length = (length - deleteLength).coerceAtLeast(0)
             }
         }
-        refreshCount()
     }
 
     override fun currentText(): String {

@@ -1,11 +1,10 @@
 package com.somalikeyboard.app.keyboard.ui
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +35,8 @@ import com.somalikeyboard.app.keyboard.KeyboardColors
 import com.somalikeyboard.app.keyboard.KeyboardController
 import com.somalikeyboard.app.keyboard.KeyboardState
 
+private const val SHOW_TRANSLATE_TOOLBAR = false
+
 /** The toolbar row shown above the key pages. */
 @Composable
 fun Toolbar(
@@ -48,7 +49,7 @@ fun Toolbar(
     val textShortcut = if (state.translateOpen) null else state.textShortcuts.firstOrNull {
         state.textShortcutToken.isNotEmpty() && it.shortcut.startsWith(state.textShortcutToken, ignoreCase = true)
     }
-    val latestClip = if (state.translateOpen) null else state.clips
+    val latestClip = if (state.translateOpen || state.textShortcutToken.isEmpty()) null else state.clips
             .takeUnless { state.clipboardSuggestionSuppressed }
             .orEmpty()
             .filterNot { it.text == "Image" && it.imagePath == null }
@@ -75,7 +76,7 @@ fun Toolbar(
     }
     val combinedSuggestions = (emojiSuggestions.map { "emojiprediction:$it" to it } +
         predictionItems +
-        nextWordSuggestions.map { "nextprediction:$it" to it }).take(12)
+        nextWordSuggestions.map { "nextprediction:$it" to it }).take(30)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -85,11 +86,14 @@ fun Toolbar(
     ) {
         if (combinedSuggestions.isNotEmpty()) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val suggestionWidth = maxWidth / 3
+                val toolbarWidth = maxWidth
+                val suggestionWidth = toolbarWidth / 3
+                val hasMoreSuggestions = combinedSuggestions.size > 3
+                val scrollState = rememberScrollState()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                        .horizontalScroll(scrollState),
                     horizontalArrangement = if (combinedSuggestions.size < 3) Arrangement.Center else Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -108,12 +112,30 @@ fun Toolbar(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(14.dp))
-                                    .keyPressGesture(keyId, controller)
+                                    .tapOnlyKeyGesture(keyId, controller)
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                             )
                         }
                     }
                 }
+                if (hasMoreSuggestions) {
+                    Text(
+                        "‹",
+                        color = colors.fg,
+                        fontSize = 22.sp,
+                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 2.dp),
+                    )
+                }
+                Text(
+                    "×",
+                    color = colors.fg.copy(alpha = 0.78f),
+                    fontSize = 20.sp,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .clip(RoundedCornerShape(14.dp))
+                        .tapOnlyKeyGesture("dismisssuggestions", controller)
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                )
             }
             return@Row
         }
@@ -133,7 +155,7 @@ fun Toolbar(
                 }
             }
         }
-        if (textShortcut == null && latestClip == null) {
+        if (SHOW_TRANSLATE_TOOLBAR && textShortcut == null && latestClip == null) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 ToolbarIconChip("translate", controller, chipBackground) {
                     val tint = if (state.translateOpen) colors.accent else colors.fg
@@ -165,7 +187,7 @@ fun Toolbar(
                 ) {
                     if (latestClip.imagePath != null) {
                         val bitmap = remember(latestClip.imagePath) {
-                            BitmapFactory.decodeFile(latestClip.imagePath)
+                            decodeSampledBitmap(latestClip.imagePath, requiredWidth = 128, requiredHeight = 128)
                         }
                         if (bitmap != null) {
                             Image(
